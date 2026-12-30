@@ -1,0 +1,115 @@
+/*
+ * Ambient motion shared by the themes. It only runs on `data-motion="full"`, which InvitationShell sets
+ * when the visitor accepts motion and the device is fast enough.
+ */
+@keyframes hw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hw-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes hw-drift {
+  from {
+    transform: translateY(-4%) scale(1.1);
+  }
+  to {
+    transform: translateY(4%) scale(1.1);
+  }
+}
+
+[data-motion="full"] .hw-spin {
+  animation: hw-spin 120s linear infinite;
+  transform-origin: center;
+}
+
+[data-motion="full"] .hw-twinkle {
+  animation: hw-twinkle 4s ease-in-out infinite;
+}
+
+/* Parallax driven by the browser's compositor; browsers without it show a still photo */
+@supports (animation-timeline: view()) {
+  [data-motion="full"] .hw-drift {
+    animation: hw-drift linear both;
+    animation-timeline: view();
+  }
+}
+
+/* A sine line drawn with the theme's own color, so it is a mask rather than an image */
+.hw-wave-x {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16'%3E%3Cpath d='M0 8q15-9 30 0t30 0 30 0 30 0' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E")
+    center / 120px 16px repeat-x;
+}
+
+.hw-wave-y {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='120'%3E%3Cpath d='M8 0q-9 15 0 30t0 30 0 30 0 30' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E")
+    top / 16px 120px repeat-y;
+}
+
+.hw-display {
+  font-family: var(--hw-font-display);
+  /* Cormorant draws old-style digits by default, and its zero reads as the letter "o" */
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/*
+ * Tints mixed from the couple's own palette. The first declaration is what browsers without
+ * color-mix() show.
+ */
+.hw-tint {
+  background-color: var(--hw-surface);
+}
+
+.hw-tint-strong {
+  background-color: var(--hw-surface);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .hw-glow {
+    background-image: radial-gradient(
+      circle at top,
+      color-mix(in srgb, var(--hw-accent) 18%, transparent),
+      transparent 62%
+    );
+  }
+
+  .hw-glow-bottom {
+    background-image: radial-gradient(
+      ellipse at bottom,
+      color-mix(in srgb, var(--hw-primary) 45%, transparent),
+      transparent 68%
+    );
+  }
+
+  .hw-tint {
+    background-color: color-mix(in srgb, var(--hw-accent) 16%, var(--hw-surface));
+  }
+
+  .hw-tint-strong {
+    background-color: color-mix(in srgb, var(--hw-accent) 34%, var(--hw-surface));
+  }
+}
+
+/* Melts the bottom of a photo into the page */
+.hw-fade-to-bg {
+  background-image: linear-gradient(to top, var(--hw-bg) 6%, transparent 62%);
+}
+
+/* Wax catches light from the top left */
+.hw-wax {
+  background-image: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.32), transparent 42%);
+  box-shadow:
+    inset 0 -6px 14px rgb(0 0 0 / 0.28),
+    inset 0 2px 4px rgb(255 255 255 / 0.25);
+}
+
+.hw-text-glow {
+  text-shadow:
+    0 0 10px var(--hw-accent),
+    0 0 32px var(--hw-primary);
+}
