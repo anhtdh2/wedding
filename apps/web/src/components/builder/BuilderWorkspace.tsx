@@ -3,35 +3,60 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Monitor, Smartphone, ArrowLeft, Eye, Save } from "lucide-react";
+import { ArrowLeft, Eye, Monitor, Pencil, Save, Smartphone } from "lucide-react";
 import type { WeddingStatus } from "@happywed/database";
-import {
-  getThemeEntry,
-  type SectionId,
-  type WeddingContent,
-} from "@happywed/themes";
-import { Badge, Button } from "@happywed/ui";
-import type { ThemeDefaults } from "@/lib/theme-defaults";
-import { fromVietnamDateTimeInput, toVietnamDateTimeInput } from "@/lib/wedding-date";
-
-export interface BuilderTheme {
-  id: string;
-  code: string;
-  name: string;
-  defaults: ThemeDefaults;
-}
+import type { WeddingContent } from "@happywed/themes";
+import { Badge, Button, cn } from "@happywed/ui";
+import { useAutoSave, type AutoSaveState } from "@/hooks/use-auto-save";
+import { requestApi } from "@/lib/api-client";
+import { MUSIC_LIBRARY } from "@/lib/music-library";
+import { getImageQuota } from "@/lib/package-tiers";
+import { PanelSection } from "./fields";
+import { LivePreview } from "./LivePreview";
+import { DesignPanel } from "./panels/DesignPanel";
+import { EventsPanel } from "./panels/EventsPanel";
+import { GalleryPanel } from "./panels/GalleryPanel";
+import { GiftPanel } from "./panels/GiftPanel";
+import { HeroPanel } from "./panels/HeroPanel";
+import { LayoutPanel } from "./panels/LayoutPanel";
+import { LoveStoryPanel } from "./panels/LoveStoryPanel";
+import { MusicPanel } from "./panels/MusicPanel";
+import { SettingsPanel } from "./panels/SettingsPanel";
+import { SharePanel } from "./panels/SharePanel";
+import type {
+  BuilderTheme,
+  BuilderWedding,
+  UpdateContent,
+  UpdateSettings,
+  WeddingSettings,
+} from "./types";
+import { UploadContext, type UploadedMedia, type UploadMedia } from "./upload-context";
 
 interface BuilderWorkspaceProps {
   /** Null in demo mode: everything works except saving. */
-  wedding: { id: string; slug: string; status: WeddingStatus } | null;
+  wedding: BuilderWedding | null;
   themes: BuilderTheme[];
   initialThemeCode: string;
   initialContent: WeddingContent;
+  initialSettings: WeddingSettings;
   /** The stored content could not be read, so the defaults are shown instead. */
   contentWasReset?: boolean;
 }
 
-type SaveState = { kind: "idle" | "saving" } | { kind: "error"; message: string };
+interface Draft {
+  themeCode: string;
+  content: WeddingContent;
+  settings: WeddingSettings;
+}
+
+type EditorTab = "design" | "layout" | "content" | "settings";
+
+const EDITOR_TABS: Array<{ id: EditorTab; label: string }> = [
+  { id: "content", label: "Nội dung" },
+  { id: "design", label: "Thiết kế" },
+  { id: "layout", label: "Bố cục" },
+  { id: "settings", label: "Cài đặt" },
+];
 
 const STATUS_LABELS: Record<WeddingStatus, string> = {
   DRAFT: "Bản nháp",
@@ -39,26 +64,38 @@ const STATUS_LABELS: Record<WeddingStatus, string> = {
   ARCHIVED: "Đã khóa",
 };
 
-const SECTION_LABELS: Record<SectionId, string> = {
-  hero: "Ảnh Bìa (Hero)",
-  countdown: "Đếm Ngược (Countdown)",
-  loveStory: "Chuyện Tình Yêu",
-  eventInfo: "Thông Tin Hôn Lễ (2 Nhà)",
-  gallery: "Album Ảnh Cưới",
-  rsvp: "Xác Nhận Tham Dự (RSVP)",
-  guestbook: "Sổ Lưu Bút",
-  weddingGift: "Mừng Cưới (VietQR)",
-};
+const TIME_FORMAT = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
-function TextField({ label, ...inputProps }: React.ComponentProps<"input"> & { label: string }) {
+/** Only the parts that changed, so a save never rewrites fields the user did not touch. */
+function buildPatch(latest: Draft, saved: Draft, themes: BuilderTheme[]) {
+  const settings = Object.fromEntries(
+    (Object.keys(latest.settings) as Array<keyof WeddingSettings>)
+      .filter((key) => latest.settings[key] !== saved.settings[key])
+      .map((key) => [key, latest.settings[key]]),
+  );
+  return {
+    ...settings,
+    ...(latest.content !== saved.content ? { contentJson: latest.content } : {}),
+    ...(latest.themeCode !== saved.themeCode
+      ? { themeId: themes.find((theme) => theme.code === latest.themeCode)?.id }
+      : {}),
+  };
+}
+
+function SaveStatus({ autoSave, hasNames }: { autoSave: AutoSaveState; hasNames: boolean }) {
+  const { error, isSaving, isDirty, savedAt } = autoSave;
+  let message = savedAt ? `Đã lưu lúc ${TIME_FORMAT.format(savedAt)}` : "Đã lưu";
+  if (isSaving) message = "Đang lưu...";
+  else if (error) message = `Lỗi lưu: ${error}`;
+  else if (isDirty) message = hasNames ? "Chưa lưu" : "Chưa lưu: cần nhập đủ tên hai bạn";
+
   return (
-    <label className="block text-xs text-stone-600">
-      {label}
-      <input
-        className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-900"
-        {...inputProps}
-      />
-    </label>
+    <span
+      role="status"
+      className={cn("text-xs", error || !hasNames ? "text-red-700" : "text-stone-500")}
+    >
+      {message}
+    </span>
   );
 }
 
@@ -67,276 +104,342 @@ export function BuilderWorkspace({
   themes,
   initialThemeCode,
   initialContent,
+  initialSettings,
   contentWasReset = false,
 }: BuilderWorkspaceProps) {
   const router = useRouter();
-  const [themeCode, setThemeCode] = React.useState(initialThemeCode);
-  const [content, setContent] = React.useState<WeddingContent>(initialContent);
-  const [viewport, setViewport] = React.useState<"mobile" | "desktop">("mobile");
-
-  const [saved, setSaved] = React.useState({
+  const [draft, setDraft] = React.useState<Draft>({
     themeCode: initialThemeCode,
     content: initialContent,
+    settings: initialSettings,
   });
-  const [saveState, setSaveState] = React.useState<SaveState>({ kind: "idle" });
+  const [slug, setSlug] = React.useState(wedding?.slug ?? null);
+  const [tab, setTab] = React.useState<EditorTab>("content");
+  const [mobilePane, setMobilePane] = React.useState<"edit" | "preview">("edit");
+  const [viewport, setViewport] = React.useState<"mobile" | "desktop">("mobile");
+  const [openingRun, setOpeningRun] = React.useState(0);
 
-  const isDirty = content !== saved.content || themeCode !== saved.themeCode;
+  const { themeCode, content, settings } = draft;
+  const previewContent = React.useDeferredValue(content);
+  const theme = themes.find((item) => item.code === themeCode) ?? themes[0]!;
   const hasNames = Boolean(
     content.heroData.groomName.trim() && content.heroData.brideName.trim(),
   );
+  const packageTier = wedding?.packageTier ?? "FREE";
+  const weddingId = wedding?.id ?? null;
+
+  const autoSave = useAutoSave({
+    value: draft,
+    enabled: weddingId !== null && hasNames,
+    save: async (latest, saved) => {
+      await patchWedding(buildPatch(latest, saved, themes));
+    },
+  });
+  const { saveNow } = autoSave;
+  const hasUnsavedWork = weddingId !== null && (autoSave.isDirty || autoSave.isSaving);
 
   React.useEffect(() => {
-    if (!wedding || !isDirty) return;
+    if (!hasUnsavedWork) return;
     const warnBeforeLeaving = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warnBeforeLeaving);
     return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
-  }, [wedding, isDirty]);
+  }, [hasUnsavedWork]);
 
-  const activeTheme = getThemeEntry(themeCode);
-  const ThemeComponent = activeTheme.component;
-
-  function updateHero(patch: Partial<WeddingContent["heroData"]>) {
-    setContent((prev) => ({ ...prev, heroData: { ...prev.heroData, ...patch } }));
+  async function patchWedding(patch: object) {
+    const updated = await requestApi<{ slug: string }>(`/api/v1/weddings/${weddingId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    // Drop the cached page, or the browser's Back button would reopen the old content
+    router.refresh();
+    return updated;
   }
+
+  const updateContent: UpdateContent = (update) =>
+    setDraft((prev) => ({ ...prev, content: update(prev.content) }));
+
+  const updateSettings: UpdateSettings = (patch) =>
+    setDraft((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));
 
   function changeTheme(nextCode: string) {
-    setThemeCode(nextCode);
-    const defaults = themes.find((theme) => theme.code === nextCode)?.defaults;
-    if (!defaults) return;
+    const defaults = themes.find((item) => item.code === nextCode)?.defaults ?? {};
     // A theme is its palette, fonts, opening and rhythm; what the couple chose to show stays theirs
-    setContent((prev) => ({
+    setDraft((prev) => ({
       ...prev,
-      colorPalette: defaults.colorPalette ?? prev.colorPalette,
-      fonts: defaults.fonts ?? prev.fonts,
-      openingStyle: defaults.openingStyle ?? prev.openingStyle,
-      sectionOrder: defaults.sectionOrder ?? prev.sectionOrder,
-    }));
-  }
-
-  function changeWeddingDate(value: string) {
-    const next = fromVietnamDateTimeInput(value);
-    if (next) updateHero({ weddingDateIso: next.iso, weddingDateLabel: next.label });
-  }
-
-  async function handleSave() {
-    if (!wedding) return;
-    const snapshot = { themeCode, content };
-    setSaveState({ kind: "saving" });
-    try {
-      const response = await fetch(`/api/v1/weddings/${wedding.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          themeId:
-            themeCode !== saved.themeCode
-              ? themes.find((theme) => theme.code === themeCode)?.id
-              : undefined,
-          contentJson: content,
-        }),
-      });
-      const json = (await response.json()) as { success: boolean; error?: { message: string } };
-      if (!response.ok || !json.success) {
-        setSaveState({ kind: "error", message: json.error?.message ?? "Không thể lưu thay đổi." });
-        return;
-      }
-      // Edits made while the request was in flight differ from the snapshot and stay unsaved
-      setSaved(snapshot);
-      setSaveState({ kind: "idle" });
-      // Drop the cached page, or the browser's Back button would reopen the old content
-      router.refresh();
-    } catch {
-      setSaveState({ kind: "error", message: "Lỗi kết nối máy chủ. Vui lòng thử lại." });
-    }
-  }
-
-  let saveMessage = isDirty ? "Có thay đổi chưa lưu" : "Đã lưu";
-  if (!hasNames) saveMessage = "Cần nhập đủ tên hai bạn để lưu";
-  else if (saveState.kind === "saving") saveMessage = "Đang lưu...";
-  else if (saveState.kind === "error") saveMessage = saveState.message;
-
-  function toggleSection(sectionId: SectionId) {
-    setContent((prev) => ({
-      ...prev,
-      enabledSections: {
-        ...prev.enabledSections,
-        [sectionId]: !prev.enabledSections[sectionId],
+      themeCode: nextCode,
+      content: {
+        ...prev.content,
+        colorPalette: defaults.colorPalette ?? prev.content.colorPalette,
+        fonts: defaults.fonts ?? prev.content.fonts,
+        openingStyle: defaults.openingStyle ?? prev.content.openingStyle,
+        sectionOrder: defaults.sectionOrder ?? prev.content.sectionOrder,
       },
     }));
   }
 
+  async function saveSlug(nextSlug: string) {
+    const updated = await patchWedding({ slug: nextSlug });
+    setSlug(updated.slug);
+  }
+
+  const upload = React.useCallback<UploadMedia>(
+    async (file, { type, includeOg }) => {
+      if (!weddingId) {
+        // The demo has no storage: show the file straight from the browser
+        const url = URL.createObjectURL(file);
+        return { originalUrl: url, mobileUrl: url, thumbUrl: url, ogUrl: includeOg ? url : null };
+      }
+      // Photos just removed from the album free their quota only once that removal is saved
+      if (type === "IMAGE") await saveNow();
+
+      const body = new FormData();
+      body.set("file", file, "upload");
+      body.set("type", type);
+      body.set("weddingId", weddingId);
+      if (includeOg) body.set("includeOg", "true");
+      return requestApi<UploadedMedia>("/api/v1/media/upload", { method: "POST", body });
+    },
+    [weddingId, saveNow],
+  );
+
+  async function handleLeave(event: React.MouseEvent) {
+    if (!hasUnsavedWork) return;
+    event.preventDefault();
+    const isSaved = await saveNow();
+    if (isSaved || window.confirm("Thay đổi chưa lưu được. Bạn vẫn muốn rời trang?")) {
+      router.push("/dashboard");
+    }
+  }
+
+  const panelProps = { content, onChange: updateContent };
+  const settingsProps = { settings, onSettingsChange: updateSettings };
+  const musicTitle = content.musicUrl
+    ? (MUSIC_LIBRARY.find((track) => track.url === content.musicUrl)?.title ?? "Nhạc của bạn")
+    : "Chưa chọn";
+
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-stone-100 lg:h-[100dvh]">
-      <header className="sticky top-0 z-40 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-stone-200 bg-white px-4 py-2">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href={wedding ? "/dashboard" : "/"}>
-              <ArrowLeft className="h-4 w-4" /> {wedding ? "Dashboard" : "Trang chủ"}
-            </Link>
-          </Button>
-          {wedding ? (
-            <Badge variant={wedding.status === "PUBLISHED" ? "success" : "warning"}>
-              {STATUS_LABELS[wedding.status]}
-            </Badge>
-          ) : (
-            <span className="text-sm font-medium text-stone-700">Bản dùng thử</span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="hidden rounded-full border border-stone-200 bg-stone-50 p-0.5 lg:flex">
-            <button
-              type="button"
-              onClick={() => setViewport("mobile")}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
-                viewport === "mobile" ? "bg-stone-900 text-white" : "text-stone-600"
-              }`}
-            >
-              <Smartphone className="h-3.5 w-3.5" /> Mobile (390px)
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewport("desktop")}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
-                viewport === "desktop" ? "bg-stone-900 text-white" : "text-stone-600"
-              }`}
-            >
-              <Monitor className="h-3.5 w-3.5" /> Desktop
-            </button>
+    <UploadContext.Provider value={upload}>
+      <div className="flex h-[100dvh] flex-col bg-stone-100">
+        <header className="z-40 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-stone-200 bg-white px-4 py-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Button variant="ghost" size="sm" asChild>
+              <Link href={wedding ? "/dashboard" : "/"} onClick={handleLeave}>
+                <ArrowLeft className="h-4 w-4" /> {wedding ? "Dashboard" : "Trang chủ"}
+              </Link>
+            </Button>
+            {wedding ? (
+              <>
+                <Badge variant={wedding.status === "PUBLISHED" ? "success" : "warning"}>
+                  {STATUS_LABELS[wedding.status]}
+                </Badge>
+                <SaveStatus autoSave={autoSave} hasNames={hasNames} />
+              </>
+            ) : (
+              <span className="text-sm font-medium text-stone-700">Bản dùng thử</span>
+            )}
           </div>
-          <Button size="sm" variant="outline" asChild>
-            <a
-              href={
-                wedding ? `/${wedding.slug}` : `/demo-${themeCode.replace(/-01$/, "")}?g=anh-tuan`
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Eye className="h-3.5 w-3.5" /> Xem thiệp
-            </a>
-          </Button>
-          {wedding ? (
-            <Button
-              size="sm"
-              onClick={handleSave}
-              disabled={!isDirty || !hasNames || saveState.kind === "saving"}
-            >
-              <Save className="h-3.5 w-3.5" /> Lưu thay đổi
+
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              className="hidden lg:flex"
+              value={viewport}
+              onChange={setViewport}
+              options={[
+                { value: "mobile", label: "Mobile", icon: Smartphone },
+                { value: "desktop", label: "Desktop", icon: Monitor },
+              ]}
+            />
+            <Button size="sm" variant="outline" asChild>
+              <a
+                href={slug ? `/${slug}` : `/demo-${themeCode.replace(/-01$/, "")}?g=anh-tuan`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Eye className="h-3.5 w-3.5" /> Xem Public
+              </a>
             </Button>
-          ) : (
-            <Button size="sm" asChild>
-              <Link href="/dashboard/new">Tạo thiệp của bạn</Link>
-            </Button>
-          )}
-        </div>
-      </header>
-
-      <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[380px_1fr]">
-        {/* Left Panel: Structured Section Editor */}
-        <aside className="overflow-y-auto border-r border-stone-200 bg-white p-5">
-          <div className="space-y-6">
-            {wedding && (
-              <p
-                role="status"
-                className={`text-xs ${
-                  saveState.kind === "error" || !hasNames ? "text-red-700" : "text-stone-500"
-                }`}
+            {wedding ? (
+              <Button
+                size="sm"
+                onClick={() => void saveNow()}
+                disabled={!autoSave.isDirty || !hasNames || autoSave.isSaving}
               >
-                {saveMessage}
-              </p>
+                <Save className="h-3.5 w-3.5" /> Lưu ngay
+              </Button>
+            ) : (
+              <Button size="sm" asChild>
+                <Link href="/dashboard/new">Tạo thiệp của bạn</Link>
+              </Button>
             )}
-            {contentWasReset && (
-              <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
-                Không đọc được nội dung đã lưu nên đang hiển thị nội dung mặc định. Nếu bấm Lưu, nội
-                dung cũ sẽ bị thay thế.
-              </p>
+          </div>
+        </header>
+
+        <SegmentedControl
+          className="mx-4 mt-3 lg:hidden"
+          value={mobilePane}
+          onChange={setMobilePane}
+          options={[
+            { value: "edit", label: "Chỉnh sửa", icon: Pencil },
+            { value: "preview", label: "Xem trước", icon: Smartphone },
+          ]}
+        />
+
+        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[400px_1fr]">
+          <aside
+            className={cn(
+              "min-h-0 flex-col border-r border-stone-200 bg-white max-lg:mt-3 lg:flex",
+              mobilePane === "edit" ? "flex" : "hidden",
             )}
-            <div>
-              <label
-                htmlFor="builder-theme"
-                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-stone-500"
-              >
-                Mẫu thiệp
-              </label>
-              <select
-                id="builder-theme"
-                value={themeCode}
-                onChange={(e) => changeTheme(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-              >
-                {themes.map((entry) => (
-                  <option key={entry.code} value={entry.code}>
-                    {entry.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Thông tin Cặp đôi
-              </p>
-              <TextField
-                label="Tên Chú rể"
-                value={content.heroData.groomName}
-                maxLength={100}
-                onChange={(e) => updateHero({ groomName: e.target.value })}
-              />
-              <TextField
-                label="Tên Cô dâu"
-                value={content.heroData.brideName}
-                maxLength={100}
-                onChange={(e) => updateHero({ brideName: e.target.value })}
-              />
-              <TextField
-                label="Ngày giờ cưới"
-                type="datetime-local"
-                value={toVietnamDateTimeInput(content.heroData.weddingDateIso)}
-                onChange={(e) => changeWeddingDate(e.target.value)}
-              />
-              <TextField
-                label="Ngày cưới hiển thị trên thiệp"
-                value={content.heroData.weddingDateLabel}
-                onChange={(e) => updateHero({ weddingDateLabel: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-                Bật / Tắt Section
-              </p>
-              {content.sectionOrder.map((secId) => (
-                <label
-                  key={secId}
-                  className="flex cursor-pointer items-center justify-between rounded-xl border border-stone-200 px-3 py-2 text-sm"
+          >
+            <div role="tablist" className="flex border-b border-stone-200 px-2">
+              {EDITOR_TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`builder-tab-${item.id}`}
+                  aria-selected={tab === item.id}
+                  aria-controls="builder-panel"
+                  onClick={() => setTab(item.id)}
+                  className={cn(
+                    "flex-1 border-b-2 py-3 text-sm transition-colors",
+                    tab === item.id
+                      ? "border-stone-900 font-medium text-stone-900"
+                      : "border-transparent text-stone-500 hover:text-stone-900",
+                  )}
                 >
-                  <span>{SECTION_LABELS[secId]}</span>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(content.enabledSections[secId])}
-                    onChange={() => toggleSection(secId)}
-                    className="h-4 w-4 accent-stone-900"
-                  />
-                </label>
+                  {item.label}
+                </button>
               ))}
             </div>
-          </div>
-        </aside>
 
-        {/* Right Panel: Live Preview Canvas */}
-        <main className="flex items-start justify-center overflow-y-auto p-6">
-          <div
-            className={`overflow-hidden rounded-[2rem] border border-stone-300 bg-white shadow-2xl transition-all ${
-              viewport === "mobile" ? "w-[390px] max-w-full" : "w-full max-w-3xl"
-            }`}
+            <div
+              role="tabpanel"
+              id="builder-panel"
+              aria-labelledby={`builder-tab-${tab}`}
+              className="min-h-0 flex-1 overflow-y-auto p-4"
+            >
+              {contentWasReset && (
+                <p role="alert" className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+                  Không đọc được nội dung đã lưu nên đang hiển thị nội dung mặc định. Nếu bạn chỉnh
+                  sửa, nội dung cũ sẽ bị thay thế.
+                </p>
+              )}
+
+              {tab === "content" && (
+                <div className="space-y-3">
+                  <PanelSection group="builder-content" title="Ảnh bìa & Cặp đôi" defaultOpen>
+                    <HeroPanel {...panelProps} {...settingsProps} />
+                  </PanelSection>
+                  <PanelSection
+                    group="builder-content"
+                    title="Thông tin 2 lễ"
+                    summary={`${content.events.length} lễ`}
+                  >
+                    <EventsPanel {...panelProps} />
+                  </PanelSection>
+                  <PanelSection
+                    group="builder-content"
+                    title="Chuyện tình yêu"
+                    summary={`${content.loveStory.length} mốc`}
+                  >
+                    <LoveStoryPanel {...panelProps} />
+                  </PanelSection>
+                  <PanelSection
+                    group="builder-content"
+                    title="Album ảnh cưới"
+                    summary={`${content.gallery.length}/${getImageQuota(packageTier)} ảnh`}
+                  >
+                    <GalleryPanel {...panelProps} packageTier={packageTier} />
+                  </PanelSection>
+                  <PanelSection group="builder-content" title="Nhạc nền" summary={musicTitle}>
+                    <MusicPanel {...panelProps} />
+                  </PanelSection>
+                  <PanelSection
+                    group="builder-content"
+                    title="Mừng cưới VietQR"
+                    summary={`${content.vietQrData.length} tài khoản`}
+                  >
+                    <GiftPanel {...panelProps} />
+                  </PanelSection>
+                  <PanelSection group="builder-content" title="Thẻ chia sẻ Zalo">
+                    <SharePanel
+                      {...settingsProps}
+                      groomName={content.heroData.groomName}
+                      brideName={content.heroData.brideName}
+                      slug={slug ?? "ten-hai-ban"}
+                    />
+                  </PanelSection>
+                </div>
+              )}
+              {tab === "design" && (
+                <DesignPanel
+                  {...panelProps}
+                  themes={themes}
+                  theme={theme}
+                  onThemeChange={changeTheme}
+                  onPreviewOpening={() => setOpeningRun((run) => run + 1)}
+                />
+              )}
+              {tab === "layout" && <LayoutPanel {...panelProps} />}
+              {tab === "settings" && (
+                <SettingsPanel
+                  {...panelProps}
+                  {...settingsProps}
+                  slug={slug}
+                  onSaveSlug={saveSlug}
+                />
+              )}
+            </div>
+          </aside>
+
+          <main
+            className={cn(
+              "min-h-0 items-center justify-center p-3 lg:flex lg:p-6",
+              mobilePane === "preview" ? "flex" : "hidden",
+            )}
           >
-            <ThemeComponent
-              data={content}
-              guest={{ name: "Anh Tuấn & Gia đình", code: "preview" }}
-              isPreview
+            <LivePreview
+              content={previewContent}
+              themeCode={themeCode}
+              viewport={viewport}
+              openingRun={openingRun}
             />
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
+    </UploadContext.Provider>
+  );
+}
+
+function SegmentedControl<T extends string>({
+  value,
+  onChange,
+  options,
+  className,
+}: {
+  value: T;
+  onChange: (value: T) => void;
+  options: Array<{ value: T; label: string; icon: typeof Eye }>;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex rounded-full border border-stone-200 bg-stone-50 p-0.5", className)}>
+      {options.map(({ value: option, label, icon: Icon }) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === value}
+          onClick={() => onChange(option)}
+          className={cn(
+            "inline-flex flex-1 items-center justify-center gap-1 rounded-full px-3 py-1 text-xs font-medium",
+            option === value ? "bg-stone-900 text-white" : "text-stone-600",
+          )}
+        >
+          <Icon className="h-3.5 w-3.5" /> {label}
+        </button>
+      ))}
     </div>
   );
 }

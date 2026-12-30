@@ -1,8 +1,16 @@
-import { prisma } from "@happywed/database";
+import { Prisma, prisma } from "@happywed/database";
 import { WeddingContentSchema } from "@happywed/themes";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
+import { getGalleryUrls } from "@/lib/gallery-quota";
+import {
+  defaultOgTitle,
+  isStoredImageUrl,
+  MAX_OG_DESCRIPTION_LENGTH,
+  MAX_OG_TITLE_LENGTH,
+} from "@/lib/og";
+import { getImageQuota } from "@/lib/package-tiers";
 import { invalidateCache } from "@/lib/redis";
 import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug } from "@/lib/slug";
@@ -10,15 +18,18 @@ import { isUsableSlug } from "@/lib/slug";
 const updateWeddingSchema = z.object({
   slug: z.string().min(3).max(64).optional(),
   themeId: z.string().optional(),
-  ogImage: z.string().url().optional().nullable(),
-  ogTitle: z.string().max(120).optional().nullable(),
-  ogDescription: z.string().max(240).optional().nullable(),
+  ogImage: z.string().refine(isStoredImageUrl).optional().nullable(),
+  ogTitle: z.string().max(MAX_OG_TITLE_LENGTH).optional().nullable(),
+  ogDescription: z.string().max(MAX_OG_DESCRIPTION_LENGTH).optional().nullable(),
   moderateWishes: z.boolean().optional(),
   contentJson: WeddingContentSchema.optional(),
 });
 
-function defaultOgTitle(groomName: string, brideName: string): string {
-  return `Thiệp cưới ${groomName} & ${brideName}`;
+const SLUG_TAKEN_MESSAGE = "Đường dẫn thiệp (slug) này đã có người sử dụng.";
+
+/** Share-card text: plain, and null (meaning "use the default") once emptied. */
+function cleanShareText(value: string | null, maxLength: number): string | null {
+  return (value && sanitizePlainText(value, maxLength)) || null;
 }
 
 export async function GET(
@@ -74,7 +85,7 @@ export async function PATCH(
       }
       const collision = await prisma.wedding.findUnique({ where: { slug: nextSlug } });
       if (collision) {
-        return apiError("CONFLICT", "Đường dẫn thiệp (slug) này đã có người sử dụng.", 409);
+        return apiError("CONFLICT", SLUG_TAKEN_MESSAGE, 409);
       }
     }
 
@@ -103,6 +114,20 @@ export async function PATCH(
       };
     }
 
+    const galleryUrls = input.contentJson?.gallery.map((image) => image.url);
+    if (galleryUrls) {
+      const quota = getImageQuota(existing.packageTier);
+      // A copy of a paid invitation may start above its own quota: it can shrink but not grow
+      const limit = Math.max(quota, getGalleryUrls(existing.contentJson).length);
+      if (galleryUrls.length > limit) {
+        return apiError(
+          "QUOTA_EXCEEDED",
+          `Gói ${existing.packageTier} chứa tối đa ${quota} ảnh album.`,
+          403,
+        );
+      }
+    }
+
     const updated = await prisma.wedding.update({
       where: { id },
       data: {
@@ -110,13 +135,25 @@ export async function PATCH(
         ...(nextSlug ? { slug: nextSlug } : {}),
         ...(input.themeId ? { themeId: input.themeId } : {}),
         ...(input.ogImage !== undefined ? { ogImage: input.ogImage } : {}),
-        ...(input.ogTitle !== undefined ? { ogTitle: input.ogTitle } : {}),
-        ...(input.ogDescription !== undefined ? { ogDescription: input.ogDescription } : {}),
+        ...(input.ogTitle !== undefined
+          ? { ogTitle: cleanShareText(input.ogTitle, MAX_OG_TITLE_LENGTH) }
+          : {}),
+        ...(input.ogDescription !== undefined
+          ? { ogDescription: cleanShareText(input.ogDescription, MAX_OG_DESCRIPTION_LENGTH) }
+          : {}),
         ...(input.moderateWishes !== undefined ? { moderateWishes: input.moderateWishes } : {}),
         ...(input.contentJson ? { contentJson: input.contentJson } : {}),
       },
       include: { theme: true },
     });
+
+    if (galleryUrls) {
+      // Photos taken out of the album no longer count against the quota
+      await prisma.mediaAsset.updateMany({
+        where: { weddingId: id, type: "IMAGE", originalUrl: { notIn: galleryUrls } },
+        data: { weddingId: null },
+      });
+    }
 
     await invalidateCache(`wedding:public:${existing.slug}`);
     if (nextSlug && nextSlug !== existing.slug) {
@@ -125,6 +162,9 @@ export async function PATCH(
 
     return apiOk(updated);
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return apiError("CONFLICT", SLUG_TAKEN_MESSAGE, 409);
+    }
     return handleApiError(error);
   }
 }

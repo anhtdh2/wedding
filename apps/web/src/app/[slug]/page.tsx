@@ -7,6 +7,7 @@ import {
   type OpeningStyle,
   type WeddingContent,
 } from "@happywed/themes";
+import { defaultOgTitle, DEFAULT_OG_DESCRIPTION } from "@/lib/og";
 import {
   getCachedPublicWedding,
   isWeddingExpired,
@@ -133,7 +134,7 @@ async function loadPublicWedding(slug: string, guestCode?: string) {
       isExpired: true,
       slug: wedding.slug,
       themeCode: wedding.theme.code,
-      ogTitle: wedding.ogTitle || `Thiệp cưới ${wedding.groomName} & ${wedding.brideName}`,
+      ogTitle: wedding.ogTitle || defaultOgTitle(wedding.groomName, wedding.brideName),
       ogDescription: "Thiệp cưới đã hết thời hạn lưu trữ.",
       ogImage: wedding.ogImage,
       content: null,
@@ -158,9 +159,8 @@ async function loadPublicWedding(slug: string, guestCode?: string) {
     isExpired: false,
     slug: wedding.slug,
     themeCode: wedding.theme.code,
-    ogTitle: wedding.ogTitle || `Thiệp cưới ${wedding.groomName} & ${wedding.brideName}`,
-    ogDescription:
-      wedding.ogDescription || "Trân trọng kính mời bạn tới chung vui ngày trọng đại của chúng tôi.",
+    ogTitle: wedding.ogTitle || defaultOgTitle(wedding.groomName, wedding.brideName),
+    ogDescription: wedding.ogDescription || DEFAULT_OG_DESCRIPTION,
     ogImage: wedding.ogImage,
     content,
     guest: guest ? { name: guest.name, code: guest.code } : undefined,

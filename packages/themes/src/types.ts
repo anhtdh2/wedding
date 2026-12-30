@@ -17,6 +17,8 @@ export interface WeddingThemeProps {
   slug?: string;
   isPreview?: boolean;
   isDraft?: boolean;
+  /** Start on the closed cover even in preview, to show the opening effect. */
+  showOpening?: boolean;
   wishes?: PublicWishItem[];
 }
 

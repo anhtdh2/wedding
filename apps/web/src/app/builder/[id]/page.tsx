@@ -7,8 +7,10 @@ import {
   THEME_REGISTRY,
   WeddingContentSchema,
 } from "@happywed/themes";
-import { BuilderWorkspace, type BuilderTheme } from "@/components/builder/BuilderWorkspace";
+import { BuilderWorkspace } from "@/components/builder/BuilderWorkspace";
+import type { BuilderTheme } from "@/components/builder/types";
 import { requireSession } from "@/lib/auth";
+import { defaultOgTitle } from "@/lib/og";
 import { parseThemeDefaults } from "@/lib/theme-defaults";
 
 export const metadata: Metadata = {
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 const DEMO_ID = "demo";
+const DEMO_COUPLE = { groomName: "Tuấn Kiệt", brideName: "Minh Anh" };
 
 /** Active themes, plus the one the invitation already uses even if it has since been retired. */
 async function loadThemes(currentThemeId?: string): Promise<BuilderTheme[]> {
@@ -24,7 +27,7 @@ async function loadThemes(currentThemeId?: string): Promise<BuilderTheme[]> {
     where: currentThemeId
       ? { OR: [{ isActive: true }, { id: currentThemeId }] }
       : { isActive: true },
-    select: { id: true, code: true, name: true, defaultConfig: true },
+    select: { id: true, code: true, name: true, tier: true, defaultConfig: true },
     orderBy: { createdAt: "asc" },
   });
   return themes.map(({ defaultConfig, ...theme }) => ({
@@ -39,7 +42,13 @@ async function DemoBuilder({ themeCode }: { themeCode?: string }) {
   const themes: BuilderTheme[] =
     dbThemes.length > 0
       ? dbThemes
-      : Object.values(THEME_REGISTRY).map(({ code, name }) => ({ id: code, code, name, defaults: {} }));
+      : Object.values(THEME_REGISTRY).map(({ code, name }) => ({
+          id: code,
+          code,
+          name,
+          tier: "SIGNATURE",
+          defaults: {},
+        }));
   const theme =
     themes.find((item) => item.code === themeCode) ??
     themes.find((item) => item.code === DEFAULT_THEME_CODE) ??
@@ -51,11 +60,16 @@ async function DemoBuilder({ themeCode }: { themeCode?: string }) {
       themes={themes}
       initialThemeCode={theme.code}
       initialContent={createDefaultWeddingContent({
-        groomName: "Tuấn Kiệt",
-        brideName: "Minh Anh",
+        ...DEMO_COUPLE,
         astrologyBadge: "Sư Tử (Hỏa) × Song Ngư (Thủy)",
         ...theme.defaults,
       })}
+      initialSettings={{
+        ogTitle: defaultOgTitle(DEMO_COUPLE.groomName, DEMO_COUPLE.brideName),
+        ogDescription: "",
+        ogImage: `/themes/${theme.code}.webp`,
+        moderateWishes: false,
+      }}
     />
   );
 }
@@ -92,10 +106,21 @@ export default async function BuilderPage(props: {
   return (
     <BuilderWorkspace
       key={wedding.id}
-      wedding={{ id: wedding.id, slug: wedding.slug, status: wedding.status }}
+      wedding={{
+        id: wedding.id,
+        slug: wedding.slug,
+        status: wedding.status,
+        packageTier: wedding.packageTier,
+      }}
       themes={await loadThemes(wedding.themeId)}
       initialThemeCode={wedding.theme.code}
       initialContent={content}
+      initialSettings={{
+        ogTitle: wedding.ogTitle ?? "",
+        ogDescription: wedding.ogDescription ?? "",
+        ogImage: wedding.ogImage,
+        moderateWishes: wedding.moderateWishes,
+      }}
       contentWasReset={!parsedContent.success}
     />
   );

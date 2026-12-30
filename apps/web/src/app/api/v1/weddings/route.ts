@@ -4,6 +4,7 @@ import { createDefaultWeddingContent } from "@happywed/themes";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
+import { defaultOgTitle, DEFAULT_OG_DESCRIPTION } from "@/lib/og";
 import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
 import { parseThemeDefaults } from "@/lib/theme-defaults";
@@ -109,8 +110,8 @@ export async function POST(request: Request) {
         brideDob: input.brideDob ? new Date(input.brideDob) : null,
         brideZodiac: brideAstro?.zodiac.sign,
         brideNguHanh: brideAstro?.eastern.nguHanh,
-        ogTitle: `Thiệp cưới ${input.groomName} & ${input.brideName}`,
-        ogDescription: "Trân trọng kính mời bạn tới chung vui ngày trọng đại của chúng tôi.",
+        ogTitle: defaultOgTitle(input.groomName, input.brideName),
+        ogDescription: DEFAULT_OG_DESCRIPTION,
         contentJson,
       },
       include: { theme: true },

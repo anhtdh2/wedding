@@ -9,10 +9,14 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/lib/*.test.ts",
     "clean": "rm -rf .next .turbo"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.780.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@happywed/astrology": "workspace:*",
     "@happywed/database": "workspace:*",
     "@happywed/themes": "workspace:*",
@@ -27,6 +31,7 @@
     "next-auth": "5.0.0-beta.25",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-easy-crop": "^6.3.0",
     "sharp": "^0.33.5",
     "zod": "^3.24.2"
   },
@@ -39,6 +44,7 @@
     "eslint": "^9.24.0",
     "eslint-config-next": "^15.3.0",
     "tailwindcss": "4.1.18",
+    "tsx": "^4.19.3",
     "typescript": "^5.8.2"
   }
 }

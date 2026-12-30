@@ -28,3 +28,6 @@ Thumbs.db
 # Coverage & temp
 coverage
 *.tsbuildinfo
+
+# Local media uploads (development only)
+apps/web/public/uploads/

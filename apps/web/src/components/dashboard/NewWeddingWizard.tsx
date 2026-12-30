@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import type { CoupleSynergyResult, ScoredThemeRecommendation } from "@happywed/astrology";
 import { Badge, Button, Card, cn } from "@happywed/ui";
 import { SynergyCard } from "@/components/astrology/SynergyCard";
+import { getThemeTierLabel } from "@/lib/package-tiers";
 import { slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
 import { isValidBirthDate } from "@/lib/validation";
@@ -160,7 +161,12 @@ function ThemeOption({
         <span className="text-sm text-stone-600">
           {item.matchReasons.join(" • ") || "Thiết kế High-Art chọn lọc"}
         </span>
-        <span className="mt-auto text-xs text-stone-500">Bộ sưu tập {theme.tier}</span>
+        <Badge
+          variant={theme.tier === "COUTURE" ? "default" : "outline"}
+          className="mt-auto w-fit"
+        >
+          {getThemeTierLabel(theme.tier)}
+        </Badge>
       </span>
     </label>
   );

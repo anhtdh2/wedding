@@ -19,3 +19,24 @@ export function isValidBirthDate(value: string): boolean {
 export function birthDateSchema(message: string) {
   return z.string().refine(isValidBirthDate, message);
 }
+
+const DEFAULT_CALLBACK_URL = "/dashboard";
+const INTERNAL_ORIGIN = "http://internal.invalid";
+
+/** Where to go after signing in: only paths of this site, never back to the sign-in pages. */
+export function sanitizeCallbackUrl(raw: string | null): string {
+  if (!raw?.startsWith("/")) return DEFAULT_CALLBACK_URL;
+
+  // Resolve it the way a browser does: `/\evil.com`, `/<tab>/evil.com` and `/x/..//evil.com` all
+  // look internal as text but lead to another site
+  let url: URL;
+  try {
+    url = new URL(raw, INTERNAL_ORIGIN);
+  } catch {
+    return DEFAULT_CALLBACK_URL;
+  }
+  if (url.origin !== INTERNAL_ORIGIN || url.pathname.startsWith("//")) return DEFAULT_CALLBACK_URL;
+  if (/^\/(login|register)(\/|$)/.test(url.pathname)) return DEFAULT_CALLBACK_URL;
+
+  return `${url.pathname}${url.search}${url.hash}`;
+}

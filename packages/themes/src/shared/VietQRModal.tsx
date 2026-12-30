@@ -15,6 +15,9 @@ export function VietQRModal({ open, onClose, accounts }: VietQRModalProps) {
 
   if (!open) return null;
 
+  // An account still being filled in has nothing a guest could use
+  const usableAccounts = accounts.filter((acc) => acc.accountNumber || acc.qrImageUrl);
+
   async function handleCopy(accountNumber: string, key: string) {
     try {
       await navigator.clipboard.writeText(accountNumber);
@@ -47,13 +50,13 @@ export function VietQRModal({ open, onClose, accounts }: VietQRModalProps) {
           </button>
         </div>
 
-        {accounts.length === 0 ? (
+        {usableAccounts.length === 0 ? (
           <p className="py-6 text-center text-sm text-stone-500">
             Cặp đôi chưa cấu hình thông tin mừng cưới trực tuyến.
           </p>
         ) : (
           <div className="space-y-4">
-            {accounts.map((acc) => {
+            {usableAccounts.map((acc) => {
               const key = `${acc.side}-${acc.accountNumber}`;
               return (
                 <div key={key} className="rounded-xl border border-stone-200 p-4">
@@ -94,6 +97,8 @@ export function VietQRModal({ open, onClose, accounts }: VietQRModalProps) {
                     {acc.qrImageUrl && (
                       <a
                         href={acc.qrImageUrl}
+                        target="_blank"
+                        rel="noreferrer"
                         download={`vietqr-${acc.side.toLowerCase()}.png`}
                         className="flex items-center justify-center gap-1.5 rounded-full border border-stone-300 px-3 py-2 text-xs font-medium text-stone-800"
                       >

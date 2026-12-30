@@ -41,7 +41,13 @@ export const CeremonyEventSchema = z.object({
   timeLabel: z.string(), // e.g. "11:00 — Thứ Bảy"
   venueName: z.string(),
   address: z.string(),
-  mapsUrl: z.string().url().optional().or(z.literal("")),
+  // Rendered as a link for guests, so other schemes (e.g. `javascript:`) must not get through
+  mapsUrl: z
+    .string()
+    .url()
+    .regex(/^https?:\/\//i)
+    .optional()
+    .or(z.literal("")),
 });
 
 export const LoveStoryItemSchema = z.object({
