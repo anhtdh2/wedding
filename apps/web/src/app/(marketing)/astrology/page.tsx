@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import type { CoupleSynergyResult, ScoredThemeRecommendation } from "@happywed/astrology";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
+import { SynergyCard } from "@/components/astrology/SynergyCard";
 
 interface AnalyzeResponse {
   success: boolean;
@@ -97,43 +98,7 @@ export default function AstrologyPage() {
 
       {result && (
         <div className="mt-8 space-y-6">
-          <Card className="border-amber-200 bg-amber-50/40">
-            <CardHeader>
-              <CardTitle className="text-2xl font-light [font-family:var(--font-display-serif)]">
-                {result.synergy.headlineVi}
-              </CardTitle>
-              <CardDescription className="text-stone-700">
-                {result.synergy.poeticSummaryVi}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Chú rể</p>
-                <p className="mt-1 font-medium">
-                  {result.synergy.groom.zodiac.symbol} {result.synergy.groom.zodiac.nameVi} (Nguyên tố{" "}
-                  {result.synergy.groom.zodiac.elementVi})
-                </p>
-                <p className="text-sm text-stone-600">
-                  Tuổi {result.synergy.groom.eastern.canChi} • Mệnh{" "}
-                  {result.synergy.groom.eastern.nguHanhVi} ({result.synergy.groom.eastern.napAmVi})
-                </p>
-              </div>
-              <div className="rounded-xl bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">Cô dâu</p>
-                <p className="mt-1 font-medium">
-                  {result.synergy.bride.zodiac.symbol} {result.synergy.bride.zodiac.nameVi} (Nguyên tố{" "}
-                  {result.synergy.bride.zodiac.elementVi})
-                </p>
-                <p className="text-sm text-stone-600">
-                  Tuổi {result.synergy.bride.eastern.canChi} • Mệnh{" "}
-                  {result.synergy.bride.eastern.nguHanhVi} ({result.synergy.bride.eastern.napAmVi})
-                </p>
-              </div>
-              <p className="text-sm font-medium text-amber-900 sm:col-span-2">
-                Ngũ hành giao hòa: {result.synergy.nguHanhRelationVi}
-              </p>
-            </CardContent>
-          </Card>
+          <SynergyCard synergy={result.synergy} />
 
           <div className="grid gap-4 sm:grid-cols-2">
             {result.recommendedThemes.map((item) => (
