@@ -10,6 +10,107 @@ export interface PalettePreset {
 }
 
 // Every palette keeps text readable: see design-presets.test.ts for the contrast each one must meet
+
+/** Colors Vietnamese couples ask for most, whatever the theme. */
+export const CLASSIC_PALETTES: PalettePreset[] = [
+  {
+    id: "PEARL",
+    name: "Kem Ngọc Trai",
+    palette: {
+      bg: "#FAF6EE",
+      surface: "#FFFEFA",
+      primary: "#7C6645",
+      accent: "#83693A",
+      text: "#2B2620",
+      muted: "#6B6255",
+    },
+  },
+  {
+    id: "ROYAL_RED",
+    name: "Đỏ Son Hoàng Gia",
+    palette: {
+      bg: "#7E1118",
+      surface: "#8F1A20",
+      primary: "#E2BE73",
+      accent: "#F0CF8B",
+      text: "#FFF3DC",
+      muted: "#F0CDB8",
+    },
+  },
+  {
+    id: "PEONY",
+    name: "Hồng Mẫu Đơn",
+    palette: {
+      bg: "#FCF0F1",
+      surface: "#FFFAFA",
+      primary: "#A83A5B",
+      accent: "#A4405F",
+      text: "#3A1822",
+      muted: "#7D525E",
+    },
+  },
+  {
+    id: "EUCALYPTUS",
+    name: "Xanh Khuynh Diệp",
+    palette: {
+      bg: "#EEF3EE",
+      surface: "#FBFDFA",
+      primary: "#4C6B58",
+      accent: "#55704E",
+      text: "#1F2D25",
+      muted: "#56675C",
+    },
+  },
+  {
+    id: "MIDNIGHT",
+    name: "Xanh Biển Đêm",
+    palette: {
+      bg: "#0B1730",
+      surface: "#13233F",
+      primary: "#D9BC7C",
+      accent: "#E6CC93",
+      text: "#F5F1E6",
+      muted: "#AEBBCF",
+    },
+  },
+  {
+    id: "CACAO",
+    name: "Nâu Ca Cao Đà Lạt",
+    palette: {
+      bg: "#F3E9DF",
+      surface: "#FDF8F2",
+      primary: "#5B3A29",
+      accent: "#8A5430",
+      text: "#2C1B13",
+      muted: "#6E5547",
+    },
+  },
+  {
+    id: "BLACK_TIE",
+    name: "Đen Vàng Black-Tie",
+    palette: {
+      bg: "#121110",
+      surface: "#1D1B19",
+      primary: "#D4B26A",
+      accent: "#DDBF7E",
+      text: "#F6F1E7",
+      muted: "#B5AB9B",
+    },
+  },
+  {
+    id: "CHAMPAGNE",
+    name: "Vàng Champagne",
+    palette: {
+      bg: "#F7EFDD",
+      surface: "#FFFBF1",
+      primary: "#8E6B2C",
+      accent: "#80601F",
+      text: "#33270F",
+      muted: "#6C5D40",
+    },
+  },
+];
+
 export const NGU_HANH_PALETTES: PalettePreset[] = [
   {
     id: "KIM",
@@ -163,4 +264,8 @@ export function isSamePalette(a: ColorPalette, b: ColorPalette): boolean {
   return (Object.keys(a) as Array<keyof ColorPalette>).every(
     (key) => a[key].toLowerCase() === b[key].toLowerCase(),
   );
+}
+
+export function isSameFonts(a: Fonts, b: Fonts): boolean {
+  return a.display === b.display && a.body === b.body;
 }
