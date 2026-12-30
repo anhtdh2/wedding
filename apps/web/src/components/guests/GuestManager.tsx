@@ -44,7 +44,7 @@ export function GuestManager({
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <Button variant="ghost" size="sm" className="-ml-3" asChild>
         <Link href="/dashboard">
-          <ArrowLeft className="h-4 w-4" /> Dashboard
+          <ArrowLeft className="h-4 w-4" /> Thiệp của tôi
         </Link>
       </Button>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">

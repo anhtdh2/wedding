@@ -158,9 +158,14 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
         <Button variant="outline" onClick={() => setModal({ type: "import" })}>
           <Upload className="h-4 w-4" /> Nhập CSV
         </Button>
-        <Button variant="outline" asChild>
-          <a href={`/api/v1/weddings/${wedding.id}/guests/export`} download>
-            <Download className="h-4 w-4" /> Xuất Excel (CSV)
+        <Button asChild>
+          <a href={`/api/v1/weddings/${wedding.id}/guests/export?format=xlsx`} download>
+            <Download className="h-4 w-4" /> Xuất Excel (.xlsx)
+          </a>
+        </Button>
+        <Button variant="ghost" asChild>
+          <a href={`/api/v1/weddings/${wedding.id}/guests/export?format=csv`} download>
+            Xuất CSV
           </a>
         </Button>
         <Button variant="ghost" onClick={() => void reload("Đã cập nhật danh sách.")}>

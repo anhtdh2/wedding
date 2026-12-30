@@ -1,3 +1,4 @@
+import { getAppUrl } from "./app-url";
 import { formatVnd } from "./format";
 import type { OrderAction } from "./orders";
 import { PACKAGE_NAMES, toPackageTier } from "./package-tiers";
@@ -24,10 +25,6 @@ export interface EmailContent {
 }
 
 const REQUEST_TIMEOUT_MS = 8000;
-
-function getAppUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
-}
 
 function describePackage(order: SubmittedOrder): string {
   return `${PACKAGE_NAMES[toPackageTier(order.packageTier)]} (${formatVnd(order.amount)})`;

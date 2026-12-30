@@ -4,10 +4,14 @@ const DELIMITERS = [",", ";", "\t"] as const;
 /** Excel runs a cell starting with one of these as a formula. */
 const FORMULA_START = /^\s*[=+\-@\t\r]/;
 
+/** A leading apostrophe makes Excel read the cell as text. */
+export function escapeFormula(value: string): string {
+  return FORMULA_START.test(value) ? `'${value}` : value;
+}
+
 function toCsvCell(value: string | number): string {
   if (typeof value === "number") return String(value);
-  // A leading apostrophe makes Excel read the cell as text
-  const safe = FORMULA_START.test(value) ? `'${value}` : value;
+  const safe = escapeFormula(value);
   return /[",;\t\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
