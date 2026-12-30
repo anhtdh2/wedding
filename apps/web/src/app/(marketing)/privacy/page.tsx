@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 import { SupportContact } from "@/components/legal/SupportContact";
+import { BRAND_NAME } from "@/lib/brand";
 
 // The contact details come from the server's settings
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Chính sách bảo mật",
-  description: "HappyWed lưu những thông tin gì, ai xem được và cách yêu cầu xóa dữ liệu.",
+  description: `${BRAND_NAME} lưu những thông tin gì, ai xem được và cách yêu cầu xóa dữ liệu.`,
 };
 
 const SECTIONS: LegalSection[] = [
   {
     id: "thong-tin",
-    title: "HappyWed lưu những gì",
+    title: `${BRAND_NAME} lưu những gì`,
     content: (
       <ul>
         <li>
           <strong>Tài khoản:</strong> tên, email, số điện thoại nếu bạn nhập. Mật khẩu được mã hóa một
-          chiều, HappyWed không đọc được.
+          chiều, {BRAND_NAME} không đọc được.
         </li>
         <li>
           <strong>Thiệp:</strong> tên, ngày sinh nếu bạn nhập để xem cung mệnh, ngày giờ và địa điểm
@@ -40,8 +41,8 @@ const SECTIONS: LegalSection[] = [
     content: (
       <>
         <p>
-          Danh sách khách chỉ hiện với chủ thiệp sau khi đăng nhập, và với quản trị viên HappyWed khi
-          cần hỗ trợ. HappyWed không bán, không gọi điện hay nhắn tin quảng cáo tới khách của bạn.
+          Danh sách khách chỉ hiện với chủ thiệp sau khi đăng nhập, và với quản trị viên {BRAND_NAME} khi
+          cần hỗ trợ. {BRAND_NAME} không bán, không gọi điện hay nhắn tin quảng cáo tới khách của bạn.
         </p>
         <p>
           Link cá nhân có mã ngẫu nhiên và chỉ hiện tên của đúng khách đó. Trang thiệp không hiện số
@@ -73,17 +74,17 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Ảnh biên lai chuyển khoản được lưu ở kho riêng, không có link công khai. Chỉ chủ đơn và quản
-          trị viên HappyWed xem được sau khi đăng nhập.
+          trị viên {BRAND_NAME} xem được sau khi đăng nhập.
         </p>
       </>
     ),
   },
   {
     id: "ben-thu-ba",
-    title: "Các dịch vụ HappyWed dùng",
+    title: `Các dịch vụ ${BRAND_NAME} dùng`,
     content: (
       <>
-        <p>HappyWed chỉ gửi phần thông tin mà mỗi dịch vụ cần để làm việc của nó:</p>
+        <p>{BRAND_NAME} chỉ gửi phần thông tin mà mỗi dịch vụ cần để làm việc của nó:</p>
         <ul>
           <li>Nhà cung cấp máy chủ và Cloudflare: chạy trang web, lưu dữ liệu và ảnh.</li>
           <li>VietQR: tạo ảnh mã QR từ ngân hàng, số tài khoản và tên chủ tài khoản bạn nhập.</li>
@@ -99,7 +100,7 @@ const SECTIONS: LegalSection[] = [
     title: "Cookie và địa chỉ mạng",
     content: (
       <p>
-        HappyWed dùng cookie để giữ bạn đăng nhập, không dùng cookie quảng cáo. Địa chỉ mạng của người
+        {BRAND_NAME} dùng cookie để giữ bạn đăng nhập, không dùng cookie quảng cáo. Địa chỉ mạng của người
         xem được giữ tạm, lâu nhất 30 phút, để đếm lượt xem và chặn việc gửi lời chúc hàng loạt.
       </p>
     ),
@@ -125,9 +126,9 @@ const SECTIONS: LegalSection[] = [
           lúc nào.
         </p>
         <p>
-          Bạn có quyền yêu cầu HappyWed cho xem, sửa hoặc xóa dữ liệu của mình, kể cả cả thiệp và tài
-          khoản. Khách mời cũng có thể yêu cầu xóa thông tin của họ. Hãy gửi từ email đã đăng ký để
-          HappyWed xác nhận đúng người.
+          Bạn có quyền yêu cầu {BRAND_NAME} cho xem, sửa hoặc xóa dữ liệu của mình, kể cả cả thiệp và tài
+          khoản. Khách mời cũng có thể yêu cầu xóa thông tin của họ. Hãy gửi từ email đã đăng ký để{" "}
+          {BRAND_NAME} xác nhận đúng người.
         </p>
       </>
     ),
@@ -139,7 +140,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Chính sách bảo mật"
-      intro="Thiệp cưới có tên, số điện thoại và địa chỉ của nhiều người. Trang này nói rõ HappyWed giữ những gì, ai xem được và cách yêu cầu xóa."
+      intro={`Thiệp cưới có tên, số điện thoại và địa chỉ của nhiều người. Trang này nói rõ ${BRAND_NAME} giữ những gì, ai xem được và cách yêu cầu xóa.`}
       updatedAt="30/12/2026"
       sections={SECTIONS}
     />

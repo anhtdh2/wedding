@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { ThemeRenderer } from "@/components/themes/ThemeRenderer";
 import { getClientIp } from "@/lib/api-response";
+import { BRAND_NAME } from "@/lib/brand";
 import { loadInvitation } from "@/lib/invitation";
 import { recordWeddingView } from "@/lib/public-wedding";
 
@@ -31,6 +32,8 @@ export async function generateMetadata(props: {
     openGraph: {
       title,
       description: record.ogDescription,
+      siteName: BRAND_NAME,
+      locale: "vi_VN",
       type: "website",
       ...(record.ogImage
         ? {
@@ -64,12 +67,12 @@ export default async function PublicWeddingPage(props: {
     return (
       <div className="flex min-h-[100dvh] items-center justify-center bg-[#FAF8F5] px-6 text-center">
         <div className="max-w-md space-y-3 rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.25em] text-stone-400">HappyWed</p>
+          <p className="text-xs tracking-[0.12em] text-stone-500">{BRAND_NAME}</p>
           <h1 className="text-2xl font-light [font-family:var(--font-display-serif)]">
             {record.ogTitle}
           </h1>
           <p className="text-sm text-stone-600">
-            Thiệp này đã hết hạn lưu trên HappyWed. Bạn nhắn cô dâu chú rể nếu muốn xem lại nhé.
+            Thiệp này đã hết hạn lưu trên {BRAND_NAME}. Bạn nhắn cô dâu chú rể nếu muốn xem lại nhé.
           </p>
         </div>
       </div>

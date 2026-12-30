@@ -1,5 +1,6 @@
 import type { WeddingStatus } from "@happywed/database";
 import { formatVnd } from "./format";
+import { BRAND_NAME } from "./brand";
 
 export type PackageTier = "FREE" | "SIGNATURE" | "COUTURE";
 export type PaidTier = Exclude<PackageTier, "FREE">;
@@ -29,13 +30,13 @@ export const PACKAGE_FEATURES: Record<PaidTier, string[]> = {
     "Khách bấm báo đi hay không, tự cộng số người",
     "Album tối đa 30 ảnh, nhạc nền tự chọn",
     "Mã QR mừng cưới riêng cho Nhà Trai và Nhà Gái",
-    "Giữ thiệp online 2 năm từ ngày cưới, không còn dòng chữ HappyWed trên thiệp",
+    `Giữ thiệp online 2 năm từ ngày cưới, không còn dòng chữ ${BRAND_NAME} trên thiệp`,
   ],
   COUTURE: [
     "Có đủ mọi thứ của gói Signature",
     "Dùng được cả các mẫu Couture",
     "Album tối đa 80 ảnh",
-    "HappyWed giúp bạn sửa lời mời và chọn ảnh",
+    `${BRAND_NAME} giúp bạn sửa lời mời và chọn ảnh`,
     "Giữ thiệp online mãi mãi",
   ],
 };

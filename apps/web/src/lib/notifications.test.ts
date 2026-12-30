@@ -94,7 +94,7 @@ test("without keys nothing is sent and a dry run is logged without personal data
   assert.equal(info.mock.callCount(), 2);
   for (const call of info.mock.calls) {
     const line = (call.arguments as unknown[]).join(" ");
-    assert.ok(line.startsWith("[HappyWed Notification Dry-Run]"));
+    assert.ok(line.startsWith("[ThiepHong Notification Dry-Run]"));
     assert.ok(line.includes("HW849201"));
     assert.equal(line.includes(ORDER.email), false);
   }

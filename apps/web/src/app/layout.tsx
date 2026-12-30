@@ -16,6 +16,7 @@ import {
   WindSong,
 } from "next/font/google";
 import "./globals.css";
+import { BRAND_NAME } from "@/lib/brand";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
@@ -147,11 +148,13 @@ const FONT_VARIABLES = [
 
 export const metadata: Metadata = {
   title: {
-    default: "HappyWed: Thiệp cưới online, gửi Zalo kèm tên từng khách",
-    template: "%s | HappyWed",
+    default: `${BRAND_NAME}: Thiệp cưới online, gửi Zalo kèm tên từng khách`,
+    template: `%s | ${BRAND_NAME}`,
   },
   description:
     "Chọn mẫu, điền tên, gửi qua Zalo kèm đúng tên từng khách. Khách bấm báo đi hay không, gửi lời chúc và mừng cưới qua mã QR.",
+  applicationName: BRAND_NAME,
+  openGraph: { siteName: BRAND_NAME, locale: "vi_VN", type: "website" },
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
 };
 

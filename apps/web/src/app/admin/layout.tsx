@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { Navbar } from "@/components/layout/Navbar";
 import { requireAdminPage } from "@/lib/admin-page";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { default: "Quản trị", template: "%s | Quản trị HappyWed" },
+  title: { default: "Quản trị", template: `%s | Quản trị ${BRAND_NAME}` },
   robots: { index: false, follow: false },
 };
 

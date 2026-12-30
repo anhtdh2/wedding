@@ -2,6 +2,7 @@ import { prisma, type Prisma } from "@happywed/database";
 import { z } from "zod";
 import { ApiFailure, apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 import { ORDER_SELECT, toOrderRecord } from "@/lib/order-records";
 import { createOrderCode, OPEN_ORDER_STATUSES } from "@/lib/orders";
 import {
@@ -45,7 +46,7 @@ async function findOrCreateOrder(
       "CONFLICT",
       wedding.status === "PUBLISHED"
         ? `Thiệp đã xuất bản với gói ${owned}.`
-        : `Thiệp đã có gói ${owned}. Hãy liên hệ HappyWed để xuất bản lại.`,
+        : `Thiệp đã có gói ${owned}. Hãy liên hệ ${BRAND_NAME} để xuất bản lại.`,
       409,
     );
   }

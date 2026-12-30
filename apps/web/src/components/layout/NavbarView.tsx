@@ -7,6 +7,7 @@ import { signOut } from "next-auth/react";
 import { LogOut, Menu, X } from "lucide-react";
 import type { UserRole } from "@happywed/database";
 import { Badge, Button } from "@happywed/ui";
+import { Wordmark } from "./Wordmark";
 
 interface NavbarViewProps {
   user: { name: string; role: UserRole } | null;
@@ -90,9 +91,9 @@ export function NavbarView({ user }: NavbarViewProps) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
-          className="text-2xl font-semibold tracking-wider [font-family:var(--font-display-serif)]"
+          className="shrink-0 rounded-sm text-[1.7rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
         >
-          HAPPYWED
+          <Wordmark />
         </Link>
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-6 text-sm md:flex">
           {navLinks}

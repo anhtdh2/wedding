@@ -1,6 +1,6 @@
-# HappyWed — Digital Wedding Hub (High-Art & Astrology)
+# Thiệp Hồng — Digital Wedding Hub (High-Art & Astrology)
 
-Monorepo Fullstack TypeScript cho nền tảng thiệp cưới kỹ thuật số **HappyWed**, triển khai theo đặc tả [happywed---software-requirements-specification-srs.md](./happywed---software-requirements-specification-srs.md).
+Monorepo Fullstack TypeScript cho nền tảng thiệp cưới kỹ thuật số **Thiệp Hồng** (tên kỹ thuật của gói, bảng và kho ảnh vẫn là `happywed`), triển khai theo đặc tả [happywed---software-requirements-specification-srs.md](./happywed---software-requirements-specification-srs.md).
 
 ## Kiến trúc Monorepo
 

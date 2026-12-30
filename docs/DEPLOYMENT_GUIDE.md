@@ -1,6 +1,6 @@
-# Hướng dẫn triển khai HappyWed
+# Hướng dẫn triển khai Thiệp Hồng
 
-Dành cho người đưa `happywed.vn` lên máy chủ thật. Làm lần lượt từ mục 1 đến mục 7, rồi đánh dấu hết [danh sách mở bán](#8-danh-sách-trước-khi-mở-bán).
+Dành cho người đưa `thiephong.vn` lên máy chủ thật. Làm lần lượt từ mục 1 đến mục 7, rồi đánh dấu hết [danh sách mở bán](#8-danh-sách-trước-khi-mở-bán).
 
 ## 1. Cần chuẩn bị
 
@@ -24,7 +24,7 @@ cp .env.example .env.production && chmod 600 .env.production
 | Biến | Giá trị | Bắt buộc |
 | :--- | :--- | :---: |
 | `NODE_ENV` | `production` | Có |
-| `NEXT_PUBLIC_APP_URL` | `https://happywed.vn`, không có dấu `/` ở cuối. Đổi thì phải build lại | Có |
+| `NEXT_PUBLIC_APP_URL` | `https://thiephong.vn`, không có dấu `/` ở cuối. Đổi thì phải build lại | Có |
 | `POSTGRES_PASSWORD` | Mật khẩu của PostgreSQL chạy kèm. Dùng `openssl rand -hex 24` để không vướng ký tự đặc biệt | Khi chạy kèm |
 | `DATABASE_URL` | Chạy kèm: `postgresql://happywed:<POSTGRES_PASSWORD>@postgres:5432/happywed?schema=public` | Có |
 | `REDIS_URL` | Upstash: `rediss://default:<mật khẩu>@<tên>.upstash.io:6379` (hai chữ `s`). Chạy kèm: `redis://redis:6379` | Có |
@@ -32,17 +32,17 @@ cp .env.example .env.production && chmod 600 .env.production
 | `AUTH_TRUST_HOST` | `true`, vì web đứng sau reverse proxy | Có |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Khóa API có quyền đọc và ghi cả hai bucket | Có |
 | `R2_BUCKET_NAME` | Bucket công khai cho ảnh cưới và nhạc | Có |
-| `R2_PUBLIC_URL` | Tên miền gắn với bucket công khai, ví dụ `https://cdn.happywed.vn`. Đổi thì phải build lại | Có |
+| `R2_PUBLIC_URL` | Tên miền gắn với bucket công khai, ví dụ `https://cdn.thiephong.vn`. Đổi thì phải build lại | Có |
 | `R2_PRIVATE_BUCKET_NAME` | Bucket riêng tư cho ảnh biên lai, khác bucket trên | Có |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Khóa Resend và địa chỉ gửi, ví dụ `HappyWed <no-reply@happywed.vn>` | Nên có |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Khóa Resend và địa chỉ gửi, ví dụ `Thiệp Hồng <no-reply@thiephong.vn>` | Nên có |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID` | Token của bot và mã nhóm quản trị | Nên có |
 | `SUPPORT_EMAIL`, `SUPPORT_PHONE` | Cách khách liên hệ, hiện ở `/terms` và `/privacy` | Ít nhất một |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Đăng nhập Google. Địa chỉ gọi lại: `https://happywed.vn/api/auth/callback/google` | Nếu dùng |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Đăng nhập Google. Địa chỉ gọi lại: `https://thiephong.vn/api/auth/callback/google` | Nếu dùng |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Tài khoản quản trị đầu tiên. Lệnh seed từ chối mật khẩu mẫu | Lần đầu |
 
 ### Hai bucket R2
 
-1. Tạo bucket công khai, ví dụ `happywed-media`, rồi gắn tên miền `cdn.happywed.vn` trong **Settings > Custom Domains**.
+1. Tạo bucket công khai, ví dụ `happywed-media`, rồi gắn tên miền `cdn.thiephong.vn` trong **Settings > Custom Domains**.
 2. Tạo bucket riêng tư, ví dụ `happywed-private`. **Không** gắn tên miền và **không** bật địa chỉ `r2.dev`.
 3. Tạo khóa API với quyền **Object Read & Write** cho đúng hai bucket này.
 
@@ -98,7 +98,7 @@ Mẫu `/etc/caddy/Caddyfile` khi đứng sau Cloudflare (đám mây màu cam). C
 	}
 }
 
-happywed.vn {
+thiephong.vn {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
 	request_body {
@@ -119,7 +119,7 @@ Nếu bật Cloudflare Web Analytics, script của nó bị Content-Security-Pol
 ## 5. Kiểm tra sau khi chạy
 
 ```bash
-curl -i https://happywed.vn/api/v1/health
+curl -i https://thiephong.vn/api/v1/health
 ```
 
 - `200`, `"database":"ok"`, `"redis":"ok"`: mọi thứ ổn.
@@ -159,7 +159,7 @@ find /var/backups/happywed -name '*.dump' -mtime +14 -delete
 Cho chạy lúc 3 giờ sáng hằng ngày bằng `crontab -e`:
 
 ```cron
-0 3 * * * /usr/local/bin/happywed-backup || echo "Sao lưu HappyWed lỗi" | logger -t happywed
+0 3 * * * /usr/local/bin/happywed-backup || echo "Sao lưu Thiệp Hồng lỗi" | logger -t happywed
 ```
 
 - Chép thêm một bản ra ngoài máy chủ, ví dụ bằng `rclone` sang một bucket R2 riêng tư khác. Mất máy chủ thì bản nằm trên máy đó cũng mất.
@@ -177,9 +177,9 @@ docker compose --env-file .env.production -f docker-compose.prod.yml exec -T pos
 
 **Uptime Monitor.** Tạo một mục kiểm tra trong UptimeRobot, Better Stack hoặc dịch vụ tương tự:
 
-- Địa chỉ `https://happywed.vn/api/v1/health`, mỗi phút một lần, chờ tối đa 10 giây.
+- Địa chỉ `https://thiephong.vn/api/v1/health`, mỗi phút một lần, chờ tối đa 10 giây.
 - Báo động khi mã trả về khác `200` hai lần liên tiếp, gửi về nhóm Telegram quản trị.
-- Nên thêm một mục mở trang thiệp demo `https://happywed.vn/demo-royal-curtain`.
+- Nên thêm một mục mở trang thiệp demo `https://thiephong.vn/demo-royal-curtain`.
 
 **Cập nhật phiên bản.** Sao lưu trước, lấy đúng tag rồi build lại:
 
@@ -223,7 +223,7 @@ Nếu pháp luật buộc giữ chứng từ thanh toán, hãy lưu riêng số 
 - [ ] Uptime Monitor đã báo thử được.
 - [ ] `SUPPORT_EMAIL` hoặc `SUPPORT_PHONE` hiện đúng ở `/terms` và `/privacy`.
 - [ ] Người am hiểu pháp luật đã đọc `/terms`, `/privacy`, và đã rà các thủ tục cho website bán hàng.
-- [ ] Đã gửi `https://happywed.vn/sitemap.xml` lên Google Search Console.
+- [ ] Đã gửi `https://thiephong.vn/sitemap.xml` lên Google Search Console.
 
 ### Thử trên điện thoại thật
 

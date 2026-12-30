@@ -57,7 +57,7 @@ export async function cleanOrphanMedia(): Promise<CleanupResult> {
           await Promise.all(getMediaFileUrls(orphan).map(deleteMedia));
           deletedIds.add(orphan.id);
         } catch (error) {
-          console.error(`[HappyWed Media] could not delete asset ${orphan.id}`, error);
+          console.error(`[ThiepHong Media] could not delete asset ${orphan.id}`, error);
         }
       }),
     );

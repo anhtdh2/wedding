@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import type { WeddingStatus } from "@happywed/database";
 import { Button, Card } from "@happywed/ui";
 import { requestApi } from "@/lib/api-client";
+import { BRAND_NAME } from "@/lib/brand";
 import type { OrderRecord } from "@/lib/order-records";
 import { getCheckoutLabel, PACKAGE_NAMES, toPackageTier, type PaidTier } from "@/lib/package-tiers";
 import type { PriceQuote, PriceQuotes } from "@/lib/pricing";
@@ -75,7 +76,7 @@ export function CheckoutFlow({ wedding, quotes: initialQuotes, payment, initialO
     step = (
       <Card className="p-8 text-center text-stone-600">
         {wedding.status === "ARCHIVED"
-          ? "Thiệp đang bị khóa nên chưa thể thanh toán. Vui lòng liên hệ HappyWed."
+          ? `Thiệp đang bị khóa nên chưa thể thanh toán. Vui lòng liên hệ ${BRAND_NAME}.`
           : `Thiệp đã có gói ${PACKAGE_NAMES[toPackageTier(wedding.packageTier)]}, gói cao nhất. Bạn không cần thanh toán thêm.`}
       </Card>
     );

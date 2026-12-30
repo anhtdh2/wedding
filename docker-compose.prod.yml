@@ -1,4 +1,4 @@
-# Runs HappyWed on one server. See docs/DEPLOYMENT_GUIDE.md.
+# Runs Thiệp Hồng on one server. See docs/DEPLOYMENT_GUIDE.md.
 #
 #   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
 #

@@ -3,7 +3,7 @@ export interface SupportContact {
   phone: string | null;
 }
 
-/** How customers reach HappyWed. Read when a page is shown, so it can change without a new build. */
+/** How customers reach us. Read when a page is shown, so it can change without a new build. */
 export function getSupportContact(): SupportContact {
   return {
     email: process.env.SUPPORT_EMAIL?.trim() || null,

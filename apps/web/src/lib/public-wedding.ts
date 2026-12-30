@@ -141,6 +141,6 @@ export async function recordWeddingView(weddingId: string, ip: string): Promise<
     // Raw SQL: Prisma's update would also bump `updatedAt`, which the dashboard shows as "last edited"
     await prisma.$executeRaw`UPDATE "Wedding" SET "viewCount" = "viewCount" + 1 WHERE "id" = ${weddingId}`;
   } catch (error) {
-    console.error("[HappyWed view count]", error);
+    console.error("[ThiepHong view count]", error);
   }
 }
