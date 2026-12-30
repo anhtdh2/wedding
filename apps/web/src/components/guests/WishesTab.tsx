@@ -3,9 +3,9 @@
 import * as React from "react";
 import { Check, EyeOff, Trash2 } from "lucide-react";
 import { Badge, Button, Card, cn } from "@happywed/ui";
+import { toErrorNotice, type Notify } from "@/components/shared/notice";
 import { requestApi } from "@/lib/api-client";
 import type { WishRecord } from "@/lib/wishes";
-import { toErrorNotice, type Notify } from "./types";
 
 interface WishesTabProps {
   weddingId: string;

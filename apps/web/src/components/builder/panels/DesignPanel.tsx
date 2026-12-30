@@ -27,6 +27,8 @@ const SWATCH_KEYS = ["bg", "primary", "accent", "text"] as const satisfies Reado
 interface DesignPanelProps extends ContentPanelProps {
   themes: BuilderTheme[];
   theme: BuilderTheme;
+  /** Whether a theme of this tier needs a higher package first. */
+  isThemeLocked: (tier: string) => boolean;
   onThemeChange: (code: string) => void;
   onPreviewOpening: () => void;
 }
@@ -36,6 +38,7 @@ export function DesignPanel({
   onChange,
   themes,
   theme,
+  isThemeLocked,
   onThemeChange,
   onPreviewOpening,
 }: DesignPanelProps) {
@@ -67,13 +70,20 @@ export function DesignPanel({
           className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
         >
           {themes.map((entry) => (
-            <option key={entry.code} value={entry.code}>
+            <option
+              key={entry.code}
+              value={entry.code}
+              disabled={entry.code !== theme.code && isThemeLocked(entry.tier)}
+            >
               {entry.name}
+              {isThemeLocked(entry.tier) && " (cần gói Couture)"}
             </option>
           ))}
         </select>
         <p className="text-xs text-stone-500">
-          Bạn được dùng thử mọi mẫu ở bản nháp. Gói tương ứng chỉ cần khi xuất bản.
+          {themes.some((entry) => isThemeLocked(entry.tier))
+            ? "Thiệp đã xuất bản với gói Signature. Nâng cấp lên Couture để dùng mẫu Couture."
+            : "Bạn được dùng thử mọi mẫu ở bản nháp. Gói tương ứng chỉ cần khi xuất bản."}
         </p>
       </div>
 

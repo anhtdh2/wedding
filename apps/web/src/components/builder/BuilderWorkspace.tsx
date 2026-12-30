@@ -3,14 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Eye, Monitor, Pencil, Save, Smartphone, Users } from "lucide-react";
-import type { WeddingStatus } from "@happywed/database";
+import { ArrowLeft, Eye, Monitor, Pencil, Rocket, Save, Smartphone, Users } from "lucide-react";
 import type { WeddingContent } from "@happywed/themes";
 import { Badge, Button, cn } from "@happywed/ui";
 import { useAutoSave, type AutoSaveState } from "@/hooks/use-auto-save";
 import { requestApi } from "@/lib/api-client";
 import { MUSIC_LIBRARY } from "@/lib/music-library";
-import { getImageQuota } from "@/lib/package-tiers";
+import { getCheckoutLabel, getImageQuota, isThemeLocked } from "@/lib/package-tiers";
+import { WEDDING_STATUS_BADGES } from "@/lib/wedding-status";
 import { PanelSection } from "./fields";
 import { LivePreview } from "./LivePreview";
 import { DesignPanel } from "./panels/DesignPanel";
@@ -57,12 +57,6 @@ const EDITOR_TABS: Array<{ id: EditorTab; label: string }> = [
   { id: "layout", label: "Bố cục" },
   { id: "settings", label: "Cài đặt" },
 ];
-
-const STATUS_LABELS: Record<WeddingStatus, string> = {
-  DRAFT: "Bản nháp",
-  PUBLISHED: "Đã xuất bản",
-  ARCHIVED: "Đã khóa",
-};
 
 const TIME_FORMAT = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
@@ -127,6 +121,7 @@ export function BuilderWorkspace({
   );
   const packageTier = wedding?.packageTier ?? "FREE";
   const weddingId = wedding?.id ?? null;
+  const checkoutLabel = wedding && getCheckoutLabel(wedding);
 
   const autoSave = useAutoSave({
     value: draft,
@@ -232,8 +227,8 @@ export function BuilderWorkspace({
             </Button>
             {wedding ? (
               <>
-                <Badge variant={wedding.status === "PUBLISHED" ? "success" : "warning"}>
-                  {STATUS_LABELS[wedding.status]}
+                <Badge variant={WEDDING_STATUS_BADGES[wedding.status].variant}>
+                  {WEDDING_STATUS_BADGES[wedding.status].label}
                 </Badge>
                 <SaveStatus autoSave={autoSave} hasNames={hasNames} />
               </>
@@ -268,9 +263,17 @@ export function BuilderWorkspace({
                 <Eye className="h-3.5 w-3.5" /> Xem Public
               </a>
             </Button>
+            {wedding && checkoutLabel && (
+              <Button size="sm" asChild>
+                <Link href={`/dashboard/weddings/${wedding.id}/checkout`} onClick={handleLeave}>
+                  <Rocket className="h-3.5 w-3.5" /> {checkoutLabel}
+                </Link>
+              </Button>
+            )}
             {wedding ? (
               <Button
                 size="sm"
+                variant={checkoutLabel ? "outline" : "primary"}
                 onClick={() => void saveNow()}
                 disabled={!autoSave.isDirty || !hasNames || autoSave.isSaving}
               >
@@ -387,6 +390,7 @@ export function BuilderWorkspace({
                   {...panelProps}
                   themes={themes}
                   theme={theme}
+                  isThemeLocked={(tier) => wedding !== null && isThemeLocked(wedding, tier)}
                   onThemeChange={changeTheme}
                   onPreviewOpening={() => setOpeningRun((run) => run + 1)}
                 />

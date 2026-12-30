@@ -32,12 +32,22 @@ export function NavbarView({ user }: NavbarViewProps) {
 
   const links = [
     ...MARKETING_LINKS,
-    ...(user ? [{ href: "/dashboard", label: "Dashboard" }] : []),
+    ...(user
+      ? [
+          { href: "/dashboard", label: "Dashboard" },
+          { href: "/dashboard/orders", label: "Đơn hàng" },
+        ]
+      : []),
     ...(user?.role === "ADMIN" ? [{ href: "/admin", label: "Admin" }] : []),
   ];
 
+  // "/dashboard/orders" also starts with "/dashboard": the longest match is the current section
+  const activeHref = links
+    .filter(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
+    .reduce((longest, { href }) => (href.length > longest.length ? href : longest), "");
+
   const navLinks = links.map((link) => {
-    const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+    const isActive = link.href === activeHref;
     return (
       <Link
         key={link.href}
