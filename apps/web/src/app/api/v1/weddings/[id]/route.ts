@@ -1,4 +1,4 @@
-import { Prisma, prisma } from "@happywed/database";
+import { prisma } from "@happywed/database";
 import { WeddingContentSchema } from "@happywed/themes";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
@@ -11,6 +11,7 @@ import {
   MAX_OG_TITLE_LENGTH,
 } from "@/lib/og";
 import { getImageQuota } from "@/lib/package-tiers";
+import { isUniqueViolation } from "@/lib/prisma-error";
 import { invalidateCache } from "@/lib/redis";
 import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug } from "@/lib/slug";
@@ -162,7 +163,7 @@ export async function PATCH(
 
     return apiOk(updated);
   } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if (isUniqueViolation(error)) {
       return apiError("CONFLICT", SLUG_TAKEN_MESSAGE, 409);
     }
     return handleApiError(error);

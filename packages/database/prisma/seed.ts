@@ -116,7 +116,7 @@ const INITIAL_THEMES = [
         muted: "#78716C",
       },
       fonts: {
-        display: "Bodoni Moda",
+        display: "Prata",
         body: "Plus Jakarta Sans",
       },
       openingStyle: "ENVELOPE",

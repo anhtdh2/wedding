@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { isMissingRow } from "./prisma-error";
 
 export interface ApiSuccess<T> {
   success: true;
@@ -42,14 +43,18 @@ export function handleApiError(error: unknown) {
       error.flatten().fieldErrors,
     );
   }
+  // The row to change or delete is gone, or belongs to another invitation
+  if (isMissingRow(error)) {
+    return apiError("NOT_FOUND", "Không tìm thấy dữ liệu cần thao tác.", 404);
+  }
   console.error("[HappyWed API Error]", error);
   return apiError("INTERNAL_ERROR", "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.", 500);
 }
 
-export function getClientIp(request: Request): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
+export function getClientIp(headers: Headers): string {
+  const forwardedFor = headers.get("x-forwarded-for");
   if (forwardedFor) {
     return forwardedFor.split(",")[0]?.trim() || "unknown";
   }
-  return request.headers.get("x-real-ip") || "unknown";
+  return headers.get("x-real-ip") || "unknown";
 }

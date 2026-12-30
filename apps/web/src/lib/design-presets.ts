@@ -78,9 +78,8 @@ export const FONT_PAIRINGS: Array<{ fonts: Fonts; note: string }> = [
   { fonts: { display: "Cormorant Garamond", body: "Plus Jakarta Sans" }, note: "Thanh, hiện đại" },
   { fonts: { display: "Playfair Display", body: "Be Vietnam Pro" }, note: "Sang trọng, rõ nét" },
   { fonts: { display: "Playfair Display", body: "Plus Jakarta Sans" }, note: "Trang nhã, gọn" },
-  // Bodoni Moda ships no Vietnamese subset, so accented letters come from the fallback serif
-  { fonts: { display: "Bodoni Moda", body: "Plus Jakarta Sans" }, note: "Tạp chí, hợp tên ít dấu" },
-  { fonts: { display: "Bodoni Moda", body: "Be Vietnam Pro" }, note: "Đậm nét, hợp tên ít dấu" },
+  { fonts: { display: "Prata", body: "Plus Jakarta Sans" }, note: "Tạp chí, tương phản cao" },
+  { fonts: { display: "Prata", body: "Be Vietnam Pro" }, note: "Thời trang, đậm nét" },
 ];
 
 export const OPENING_STYLES: Array<{ value: OpeningStyle; label: string }> = [

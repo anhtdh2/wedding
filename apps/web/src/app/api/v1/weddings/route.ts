@@ -1,10 +1,11 @@
 import { analyzePerson } from "@happywed/astrology";
-import { prisma, Prisma } from "@happywed/database";
+import { prisma } from "@happywed/database";
 import { createDefaultWeddingContent } from "@happywed/themes";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
 import { defaultOgTitle, DEFAULT_OG_DESCRIPTION } from "@/lib/og";
+import { isUniqueViolation } from "@/lib/prisma-error";
 import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
 import { parseThemeDefaults } from "@/lib/theme-defaults";
@@ -120,7 +121,7 @@ export async function POST(request: Request) {
     return apiOk(wedding, 201);
   } catch (error) {
     // Two requests can pass the availability check at once; the unique index has the last word
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    if (isUniqueViolation(error)) {
       return slugConflict();
     }
     return handleApiError(error);

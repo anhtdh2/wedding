@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
+import type { CeremonyMode } from "../schema";
 
 interface RSVPModalProps {
   open: boolean;
@@ -9,8 +10,18 @@ interface RSVPModalProps {
   slug?: string;
   defaultGuestName?: string;
   guestCode?: string;
+  ceremonyMode: CeremonyMode;
   isPreview?: boolean;
 }
+
+type AttendingSide = "GROOM" | "BRIDE" | "BOTH";
+
+/** An invitation of one family has a single party, so there is nothing to choose. */
+const DEFAULT_SIDES: Record<CeremonyMode, AttendingSide> = {
+  COMBINED: "BOTH",
+  GROOM_ONLY: "GROOM",
+  BRIDE_ONLY: "BRIDE",
+};
 
 export function RSVPModal({
   open,
@@ -18,13 +29,14 @@ export function RSVPModal({
   slug,
   defaultGuestName = "",
   guestCode,
+  ceremonyMode,
   isPreview = false,
 }: RSVPModalProps) {
   const [name, setName] = React.useState(defaultGuestName);
   const [phone, setPhone] = React.useState("");
   const [rsvpStatus, setRsvpStatus] = React.useState<"ATTENDING" | "NOT_ATTENDING" | "MAYBE">("ATTENDING");
   const [attendingCount, setAttendingCount] = React.useState(1);
-  const [sideAttending, setSideAttending] = React.useState<"GROOM" | "BRIDE" | "BOTH">("BOTH");
+  const [sideAttending, setSideAttending] = React.useState(DEFAULT_SIDES[ceremonyMode]);
   const [note, setNote] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const [feedback, setFeedback] = React.useState<string | null>(null);
@@ -112,7 +124,7 @@ export function RSVPModal({
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-stone-700">Số người đi cùng</label>
+              <label className="mb-1 block font-medium text-stone-700">Số người (gồm bạn)</label>
               <input
                 type="number"
                 min={1}
@@ -148,18 +160,20 @@ export function RSVPModal({
             </div>
           </div>
 
-          <div>
-            <label className="mb-1 block font-medium text-stone-700">Tham dự tiệc</label>
-            <select
-              value={sideAttending}
-              onChange={(e) => setSideAttending(e.target.value as typeof sideAttending)}
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
-            >
-              <option value="BOTH">Cả hai bên gia đình</option>
-              <option value="GROOM">Tiệc Nhà Trai</option>
-              <option value="BRIDE">Tiệc Nhà Gái</option>
-            </select>
-          </div>
+          {ceremonyMode === "COMBINED" && (
+            <div>
+              <label className="mb-1 block font-medium text-stone-700">Tham dự tiệc</label>
+              <select
+                value={sideAttending}
+                onChange={(e) => setSideAttending(e.target.value as typeof sideAttending)}
+                className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
+              >
+                <option value="BOTH">Cả hai bên gia đình</option>
+                <option value="GROOM">Tiệc Nhà Trai</option>
+                <option value="BRIDE">Tiệc Nhà Gái</option>
+              </select>
+            </div>
+          )}
 
           <div>
             <label className="mb-1 block font-medium text-stone-700">

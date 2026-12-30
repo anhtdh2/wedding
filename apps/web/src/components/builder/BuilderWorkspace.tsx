@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Eye, Monitor, Pencil, Save, Smartphone } from "lucide-react";
+import { ArrowLeft, Eye, Monitor, Pencil, Save, Smartphone, Users } from "lucide-react";
 import type { WeddingStatus } from "@happywed/database";
 import type { WeddingContent } from "@happywed/themes";
 import { Badge, Button, cn } from "@happywed/ui";
@@ -203,12 +203,14 @@ export function BuilderWorkspace({
     [weddingId, saveNow],
   );
 
-  async function handleLeave(event: React.MouseEvent) {
+  /** Saves pending edits before following a link of the header. */
+  async function handleLeave(event: React.MouseEvent<HTMLAnchorElement>) {
     if (!hasUnsavedWork) return;
     event.preventDefault();
+    const destination = event.currentTarget.pathname;
     const isSaved = await saveNow();
     if (isSaved || window.confirm("Thay đổi chưa lưu được. Bạn vẫn muốn rời trang?")) {
-      router.push("/dashboard");
+      router.push(destination);
     }
   }
 
@@ -250,6 +252,13 @@ export function BuilderWorkspace({
                 { value: "desktop", label: "Desktop", icon: Monitor },
               ]}
             />
+            {wedding && (
+              <Button size="sm" variant="outline" asChild>
+                <Link href={`/dashboard/weddings/${wedding.id}/guests`} onClick={handleLeave}>
+                  <Users className="h-3.5 w-3.5" /> Khách mời
+                </Link>
+              </Button>
+            )}
             <Button size="sm" variant="outline" asChild>
               <a
                 href={slug ? `/${slug}` : `/demo-${themeCode.replace(/-01$/, "")}?g=anh-tuan`}

@@ -17,7 +17,7 @@ import type { BuilderTheme, ContentPanelProps } from "../types";
 const FONT_VARIABLES: Record<string, string> = {
   "Cormorant Garamond": "var(--font-cormorant)",
   "Playfair Display": "var(--font-playfair)",
-  "Bodoni Moda": "var(--font-bodoni)",
+  Prata: "var(--font-prata)",
 };
 
 const SWATCH_KEYS = ["bg", "primary", "accent", "text"] as const satisfies ReadonlyArray<

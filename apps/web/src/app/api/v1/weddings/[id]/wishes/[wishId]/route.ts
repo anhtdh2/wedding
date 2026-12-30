@@ -1,38 +1,44 @@
 import { prisma } from "@happywed/database";
 import { z } from "zod";
-import { apiError, apiOk, handleApiError } from "@/lib/api-response";
-import { requireSession } from "@/lib/auth";
+import { apiOk, handleApiError } from "@/lib/api-response";
 import { invalidateCache } from "@/lib/redis";
+import { authorizeWedding } from "@/lib/wedding-access";
+import { toWishRecord, WISH_SELECT } from "@/lib/wishes";
+
+type RouteContext = { params: Promise<{ id: string; wishId: string }> };
 
 const moderateWishSchema = z.object({
   isApproved: z.boolean(),
 });
 
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ id: string; wishId: string }> },
-) {
+export async function PATCH(request: Request, context: RouteContext) {
   try {
-    const session = await requireSession();
-    if (!session) return apiError("UNAUTHORIZED", "Vui lòng đăng nhập.", 401);
-
     const { id, wishId } = await context.params;
-    const wedding = await prisma.wedding.findUnique({ where: { id } });
-    if (!wedding) return apiError("NOT_FOUND", "Không tìm thấy thiệp cưới.", 404);
-    if (wedding.userId !== session.user.id && session.user.role !== "ADMIN") {
-      return apiError("FORBIDDEN", "Bạn không có quyền duyệt lời chúc cho thiệp này.", 403);
-    }
+    const { wedding, denied } = await authorizeWedding(id);
+    if (denied) return denied;
 
-    const body = await request.json();
-    const { isApproved } = moderateWishSchema.parse(body);
-
+    const { isApproved } = moderateWishSchema.parse(await request.json());
     const wish = await prisma.wish.update({
-      where: { id: wishId, weddingId: id },
+      where: { id: wishId, weddingId: wedding.id },
       data: { isApproved },
+      select: WISH_SELECT,
     });
-
     await invalidateCache(`wedding:public:${wedding.slug}`);
-    return apiOk(wish);
+    return apiOk(toWishRecord(wish));
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function DELETE(_request: Request, context: RouteContext) {
+  try {
+    const { id, wishId } = await context.params;
+    const { wedding, denied } = await authorizeWedding(id);
+    if (denied) return denied;
+
+    await prisma.wish.delete({ where: { id: wishId, weddingId: wedding.id } });
+    await invalidateCache(`wedding:public:${wedding.slug}`);
+    return apiOk({ id: wishId });
   } catch (error) {
     return handleApiError(error);
   }

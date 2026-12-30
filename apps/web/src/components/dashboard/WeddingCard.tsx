@@ -94,6 +94,11 @@ export function WeddingCard({ wedding }: { wedding: WeddingCardData }) {
               <PenLine className="h-3.5 w-3.5" /> Chỉnh sửa
             </Link>
           </Button>
+          <Button size="sm" variant="outline" asChild>
+            <Link href={`/dashboard/weddings/${wedding.id}/guests`}>
+              <Users className="h-3.5 w-3.5" /> Khách mời
+            </Link>
+          </Button>
           {isViewable && (
             <Button size="sm" variant="outline" asChild>
               <a href={`/${wedding.slug}`} target="_blank" rel="noreferrer">
