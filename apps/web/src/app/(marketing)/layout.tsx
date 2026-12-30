@@ -1,3 +1,4 @@
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 
 export default function MarketingLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -5,6 +6,7 @@ export default function MarketingLayout({ children }: Readonly<{ children: React
     <div className="flex min-h-[100dvh] flex-col">
       <Navbar />
       <main className="flex-1">{children}</main>
+      <Footer />
     </div>
   );
 }

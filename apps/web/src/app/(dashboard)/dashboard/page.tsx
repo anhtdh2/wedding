@@ -8,7 +8,7 @@ import { Button, Card } from "@happywed/ui";
 import { WeddingCard, type WeddingCardData } from "@/components/dashboard/WeddingCard";
 import { requireSession } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Dashboard" };
+export const metadata: Metadata = { title: "Thiệp của tôi" };
 
 async function loadWeddings(userId: string): Promise<WeddingCardData[]> {
   const weddings = await prisma.wedding.findMany({
@@ -47,10 +47,10 @@ export default async function CoupleDashboardPage() {
 
   const weddings = await loadWeddings(session.user.id);
   const stats = [
-    { label: "Tổng số thiệp", value: weddings.length },
+    { label: "Thiệp", value: weddings.length },
     { label: "Đã xuất bản", value: weddings.filter((w) => w.status === "PUBLISHED").length },
-    { label: "Tổng khách mời", value: weddings.reduce((sum, w) => sum + w.guestCount, 0) },
-    { label: "Tổng lời chúc", value: weddings.reduce((sum, w) => sum + w.wishCount, 0) },
+    { label: "Khách mời", value: weddings.reduce((sum, w) => sum + w.guestCount, 0) },
+    { label: "Lời chúc", value: weddings.reduce((sum, w) => sum + w.wishCount, 0) },
   ];
 
   return (
@@ -61,7 +61,7 @@ export default async function CoupleDashboardPage() {
             Thiệp cưới của bạn
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Chỉnh sửa, xem trước và tách thiệp riêng cho Nhà Trai, Nhà Gái.
+            Sửa thiệp, thêm khách, hoặc nhân bản một thiệp riêng cho Nhà Trai, Nhà Gái.
           </p>
         </div>
         {weddings.length > 0 && (
@@ -87,11 +87,11 @@ export default async function CoupleDashboardPage() {
       {weddings.length === 0 ? (
         <Card className="px-6 py-14 text-center">
           <h2 className="text-2xl font-light [font-family:var(--font-display-serif)]">
-            Bắt đầu tấm thiệp đầu tiên
+            Hai bạn chưa có thiệp nào
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">
-            Nhập tên và ngày sinh của hai bạn, HappyWed sẽ gợi ý mẫu hợp Cung &amp; Mệnh. Bản nháp
-            hoàn toàn miễn phí.
+            Điền tên và ngày sinh, HappyWed gợi ý mẫu hợp cung mệnh. Làm nháp miễn phí, ưng rồi
+            mới trả tiền.
           </p>
           <Button className="mt-6" asChild>
             <Link href="/dashboard/new">
