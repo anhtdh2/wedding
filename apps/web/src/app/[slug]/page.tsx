@@ -26,9 +26,8 @@ export async function generateMetadata(props: {
   return {
     title,
     description: record.ogDescription,
-    ...(record.isDraft || record.isDemo || record.isExpired
-      ? { robots: { index: false, follow: false } }
-      : {}),
+    // Keep personal addresses & VietQR bank numbers out of search engines while preserving Zalo/Messenger OG tags
+    robots: { index: false, follow: false },
     openGraph: {
       title,
       description: record.ogDescription,

@@ -17,8 +17,8 @@ export async function POST(
     const { slug } = await context.params;
     const ip = getClientIp(request.headers);
 
-    // Rate limit per SRS Section 4.3: max 5 wishes / 10 minutes per IP
-    const limit = await checkRateLimit(`ratelimit:wish:${slug}:${ip}`, 5, 600);
+    // Rate limit: max 20 wishes / 10 minutes per IP (handles shared office Wi-Fi & VN 4G CGNAT)
+    const limit = await checkRateLimit(`ratelimit:wish:${slug}:${ip}`, 20, 600);
     if (!limit.allowed) {
       return apiError(
         "RATE_LIMITED",

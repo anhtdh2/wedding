@@ -83,7 +83,7 @@ Lưu ý:
 
 ## 4. HTTPS và địa chỉ thật của khách
 
-Web giới hạn 5 lần trả lời và 5 lời chúc trong 10 phút cho mỗi địa chỉ IP, đọc từ header `X-Forwarded-For`. Cấu hình sai chỗ này gây một trong hai lỗi:
+Web giới hạn 20 lần trả lời và 20 lời chúc trong 10 phút cho mỗi địa chỉ IP, đọc từ header `X-Forwarded-For`. Cấu hình sai chỗ này gây một trong hai lỗi:
 
 - Proxy chuyển nguyên header khách gửi lên: người xấu tự đặt IP giả để vượt giới hạn.
 - Proxy ghi IP của Cloudflare: mọi khách bị tính chung một IP và bị chặn oan (lỗi 429).
@@ -112,7 +112,7 @@ happywed.vn {
 
 Không dùng Cloudflare Proxy thì bỏ khối `servers`. Tường lửa chỉ mở cổng 80, 443 và SSH.
 
-Kiểm tra sau khi chạy: gửi trả lời từ hai điện thoại dùng hai mạng khác nhau. Máy thứ nhất gửi tới lần thứ 6 thì bị chặn, máy thứ hai vẫn gửi được.
+Kiểm tra sau khi chạy: gửi trả lời từ hai điện thoại dùng hai mạng khác nhau. Máy thứ nhất gửi tới lần thứ 21 thì bị chặn (429), máy thứ hai vẫn gửi được.
 
 Nếu bật Cloudflare Web Analytics, script của nó bị Content-Security-Policy chặn. Muốn dùng thì thêm nguồn vào `apps/web/src/lib/security-headers.ts` rồi build lại.
 
