@@ -29,7 +29,7 @@ export const PACKAGE_FEATURES: Record<PaidTier, string[]> = {
     "Khách bấm báo đi hay không, tự cộng số người",
     "Album tối đa 30 ảnh, nhạc nền tự chọn",
     "Mã QR mừng cưới riêng cho Nhà Trai và Nhà Gái",
-    "Giữ thiệp online 2 năm, không còn dòng chữ HappyWed trên thiệp",
+    "Giữ thiệp online 2 năm từ ngày cưới, không còn dòng chữ HappyWed trên thiệp",
   ],
   COUTURE: [
     "Có đủ mọi thứ của gói Signature",

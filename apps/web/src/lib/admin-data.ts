@@ -52,6 +52,7 @@ export interface AdminWedding {
   themeName: string;
   themeTier: string;
   viewCount: number;
+  expiresAt: string | null;
   createdAt: string;
 }
 
@@ -225,6 +226,7 @@ export async function findAdminWeddings(filter: {
         groomName: true,
         brideName: true,
         viewCount: true,
+        expiresAt: true,
         createdAt: true,
         user: { select: { email: true } },
         theme: { select: { name: true, tier: true } },
@@ -232,12 +234,13 @@ export async function findAdminWeddings(filter: {
     }),
   ]);
   const items = weddings.map(
-    ({ groomName, brideName, createdAt, user, theme, ...wedding }): AdminWedding => ({
+    ({ groomName, brideName, expiresAt, createdAt, user, theme, ...wedding }): AdminWedding => ({
       ...wedding,
       coupleName: `${groomName} & ${brideName}`,
       ownerEmail: user.email,
       themeName: theme.name,
       themeTier: theme.tier,
+      expiresAt: expiresAt?.toISOString() ?? null,
       createdAt: createdAt.toISOString(),
     }),
   );

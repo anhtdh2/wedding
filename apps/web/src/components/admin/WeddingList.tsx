@@ -11,6 +11,7 @@ import type { AdminWedding } from "@/lib/admin-data";
 import { requestApi } from "@/lib/api-client";
 import { formatDateTime } from "@/lib/format";
 import { canPublishTheme } from "@/lib/package-tiers";
+import { getRetentionLabel } from "@/lib/wedding-expiry";
 import { WEDDING_STATUS_BADGES } from "@/lib/wedding-status";
 
 /** An unlocked invitation goes live again only when its package still pays for its theme. */
@@ -66,6 +67,7 @@ export function WeddingList({ weddings }: { weddings: AdminWedding[] }) {
         {weddings.map((wedding) => {
           const status = WEDDING_STATUS_BADGES[wedding.status];
           const isLocked = wedding.status === "ARCHIVED";
+          const retention = getRetentionLabel(wedding);
           const LockIcon = isLocked ? LockOpen : Lock;
           return (
             <li key={wedding.id} className="grid gap-3 p-5 lg:grid-cols-[1fr_auto] lg:items-center">
@@ -82,7 +84,8 @@ export function WeddingList({ weddings }: { weddings: AdminWedding[] }) {
                 </p>
                 <p className="text-xs text-stone-500">
                   {wedding.themeName}. {wedding.viewCount} lượt xem. Tạo{" "}
-                  {formatDateTime(wedding.createdAt)}
+                  {formatDateTime(wedding.createdAt)}.{" "}
+                  {retention && <strong className="font-medium text-stone-700">{retention}</strong>}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

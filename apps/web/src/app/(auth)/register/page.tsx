@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
+import { LegalConsent } from "@/components/shared/LegalConsent";
 import { withCallbackUrl } from "@/lib/auth-links";
 import { sanitizeCallbackUrl } from "@/lib/validation";
 
@@ -169,6 +170,7 @@ function RegisterForm() {
           <Button type="submit" disabled={loading} className="w-full">
             {loading ? "Đang tạo tài khoản..." : "Đăng ký miễn phí"}
           </Button>
+          <LegalConsent action="Đăng ký" />
         </form>
 
         <div className="flex justify-between pt-2 text-xs text-stone-500">

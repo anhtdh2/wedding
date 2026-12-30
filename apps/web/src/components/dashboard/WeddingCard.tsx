@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ExternalLink, MessageCircleHeart, PenLine, Rocket, Users } from "lucide-react";
+import { CalendarClock, ExternalLink, MessageCircleHeart, PenLine, Rocket, Users } from "lucide-react";
 import type { WeddingStatus } from "@happywed/database";
 import type { CeremonyMode } from "@happywed/themes";
 import { Badge, Button, Card } from "@happywed/ui";
 import { getCheckoutLabel, PACKAGE_NAMES, toPackageTier } from "@/lib/package-tiers";
+import { getRetentionLabel } from "@/lib/wedding-expiry";
 import { WEDDING_STATUS_BADGES } from "@/lib/wedding-status";
 import { DuplicateWeddingButton } from "./DuplicateWeddingButton";
 
@@ -19,6 +20,7 @@ export interface WeddingCardData {
   previewImage: string;
   guestCount: number;
   wishCount: number;
+  expiresAt: Date | null;
   updatedAt: Date;
 }
 
@@ -37,6 +39,7 @@ export function WeddingCard({ wedding }: { wedding: WeddingCardData }) {
   const coupleName = `${wedding.groomName} & ${wedding.brideName}`;
   const status = WEDDING_STATUS_BADGES[wedding.status];
   const packageTier = toPackageTier(wedding.packageTier);
+  const retention = getRetentionLabel(wedding);
   const checkoutLabel = getCheckoutLabel(wedding);
   const isViewable = wedding.status !== "ARCHIVED";
 
@@ -81,6 +84,11 @@ export function WeddingCard({ wedding }: { wedding: WeddingCardData }) {
           <span className="inline-flex items-center gap-1">
             <MessageCircleHeart className="h-3.5 w-3.5" /> {wedding.wishCount} lời chúc
           </span>
+          {retention && (
+            <span className="inline-flex items-center gap-1">
+              <CalendarClock className="h-3.5 w-3.5" /> {retention}
+            </span>
+          )}
           <span>Cập nhật {DATE_FORMAT.format(wedding.updatedAt)}</span>
         </div>
 
