@@ -1,0 +1,71 @@
+# Runs HappyWed on one server. See docs/DEPLOYMENT_GUIDE.md.
+#
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+#
+# With a managed PostgreSQL or Upstash Redis, delete that service here, its lines under
+# `depends_on`, and put the provider's address in .env.production.
+
+name: happywed-prod
+
+services:
+  migrate:
+    build:
+      context: .
+      target: migrate
+      args: &build-args
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?missing in .env.production}
+        R2_PUBLIC_URL: ${R2_PUBLIC_URL:?missing in .env.production}
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      target: web
+      args: *build-args
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped
+    # Only this machine can reach it: the reverse proxy in front handles HTTPS
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: happywed
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing in .env.production}
+      POSTGRES_DB: happywed
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U happywed -d happywed"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # A cache: when full it drops the oldest entries instead of refusing new ones
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

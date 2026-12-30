@@ -10,11 +10,11 @@
 
 ```mermaid
 flowchart LR
-    M0["M0: Foundation\nv0.1.0 (Done)"] --> M1["M1: Auth & Core DB\nv0.2.0 (Tuần 1)"]
-    M1 --> M2["M2: Hybrid Builder & R2\nv0.3.0 (Tuần 2-3)"]
-    M2 --> M3["M3: High-Art Themes & Guests\nv0.4.0 (Tuần 4-5)"]
-    M3 --> M4["M4: Manual QR & Admin\nv0.5.0 (Tuần 6)"]
-    M4 --> M5["M5: Zalo QA, Load & Go-Live\nv1.0.0 (Tuần 7-8)"]
+    M0["M0: Foundation\nv0.1.0 (Done)"] --> M1["M1: Auth & Core DB\nv0.2.0 (Done)"]
+    M1 --> M2["M2: Hybrid Builder & R2\nv0.3.0 (Done)"]
+    M2 --> M3["M3: High-Art Themes & Guests\nv0.4.0 (Done)"]
+    M3 --> M4["M4: Manual QR & Admin\nv0.5.0 (Done)"]
+    M4 --> M5["M5: Zalo QA, Load & Go-Live\nv0.6.0 (Done), v1.0.0 (chờ QA máy thật)"]
     M5 --> P2["P2: B2B Partner & SePay/PayOS"]
     P2 --> P3["P3: Live Photo Wall & AI Story"]
 ```
@@ -62,22 +62,22 @@ flowchart LR
 #### Danh sách công việc (Work Breakdown)
 
 1. **Khởi chạy & Xác minh Hạ tầng Local**
-   - [ ] Tạo `.env` từ `.env.example`, khởi chạy `docker compose up -d` (PostgreSQL 16 + Redis 7).
-   - [ ] Chạy `pnpm db:push && pnpm db:seed` và xác minh 4 themes + Super Admin + `PaymentConfig` trong Prisma Studio.
+   - [x] Tạo `.env` từ `.env.example`, khởi chạy `docker compose up -d` (PostgreSQL 16 + Redis 7).
+   - [x] Chạy `pnpm db:push && pnpm db:seed` và xác minh 4 themes + Super Admin + `PaymentConfig` trong Prisma Studio.
 2. **Hoàn thiện Authentication & RBAC (`apps/web`)**
-   - [ ] Tạo API `POST /api/v1/auth/register` (validate email/password bằng Zod, hash `bcryptjs`, chống trùng email, gán role `USER`).
-   - [ ] Nâng cấp giao diện `/login` và `/register` kết nối trực tiếp NextAuth v5 (Email/Password + nút đăng nhập Google OAuth).
-   - [ ] Tạo `src/middleware.ts` bảo vệ route:
+   - [x] Tạo API `POST /api/v1/auth/register` (validate email/password bằng Zod, hash `bcryptjs`, chống trùng email, gán role `USER`).
+   - [x] Nâng cấp giao diện `/login` và `/register` kết nối trực tiếp NextAuth v5 (Email/Password + nút đăng nhập Google OAuth).
+   - [x] Tạo `src/middleware.ts` bảo vệ route:
      - `/dashboard/*`, `/builder/*`: yêu cầu đã đăng nhập.
      - `/admin/*`: yêu cầu `role === "ADMIN"`.
-   - [ ] Thêm thanh điều hướng hiển thị trạng thái User + nút Đăng xuất.
+   - [x] Thêm thanh điều hướng hiển thị trạng thái User + nút Đăng xuất.
 3. **Couple Dashboard & Khởi tạo Thiệp (`(dashboard)`)**
-   - [ ] Kết nối `/dashboard` với `GET /api/v1/weddings`: hiển thị thẻ thiệp (ảnh bìa, slug, trạng thái `DRAFT`/`PUBLISHED`, gói hiện tại, số khách mời, số lời chúc).
-   - [ ] Luồng **Tạo thiệp mới (Onboarding Wizard 3 bước)**:
+   - [x] Kết nối `/dashboard` với `GET /api/v1/weddings`: hiển thị thẻ thiệp (ảnh bìa, slug, trạng thái `DRAFT`/`PUBLISHED`, gói hiện tại, số khách mời, số lời chúc).
+   - [x] Luồng **Tạo thiệp mới (Onboarding Wizard 3 bước)**:
      1. Nhập tên & ngày sinh Cô dâu – Chú rể → gọi `POST /api/v1/astrology/analyze`.
      2. Hiển thị kết quả Cung Hoàng Đạo, Ngũ Hành, Couple Synergy + danh sách Theme xếp hạng có nhãn *"Gợi ý theo Cung & Mệnh của bạn"*.
      3. Chọn Theme (hoặc chọn tự do mẫu bất kỳ) → gọi `POST /api/v1/weddings` → chuyển thẳng vào `/builder/[id]`.
-   - [ ] Thêm nút **Nhân bản thiệp (Tách Nhà Trai / Nhà Gái)** gọi `POST /api/v1/weddings/:id/duplicate`.
+   - [x] Thêm nút **Nhân bản thiệp (Tách Nhà Trai / Nhà Gái)** gọi `POST /api/v1/weddings/:id/duplicate`.
 
 **Tiêu chí nghiệm thu M1:** User mới đăng ký → nhập ngày sinh → nhận gợi ý Theme → tạo thiệp mới → thấy thiệp trong Dashboard → nhân bản thành 2 thiệp riêng cho 2 nhà, toàn bộ dữ liệu bền vững trong PostgreSQL.
 
@@ -90,22 +90,22 @@ flowchart LR
 #### Danh sách công việc
 
 1. **Kết nối Hybrid Builder với Dữ liệu Thật (`/builder/[id]`)**
-   - [ ] Server Component `/builder/[id]` load đúng bản ghi `Wedding` từ DB (kiểm tra quyền sở hữu `userId === session.user.id || ADMIN`).
-   - [ ] Tích hợp `useAutoSave` debounce 1.5s gọi `PATCH /api/v1/weddings/:id` + nút "Lưu ngay" + badge trạng thái (*Đang lưu... / Đã lưu / Lỗi lưu*).
-   - [ ] Hỗ trợ tùy chỉnh `slug` (kiểm tra trùng lặp real-time) và chuyển đổi chế độ 2 lễ (`COMBINED` / `GROOM_ONLY` / `BRIDE_ONLY`).
+   - [x] Server Component `/builder/[id]` load đúng bản ghi `Wedding` từ DB (kiểm tra quyền sở hữu `userId === session.user.id || ADMIN`).
+   - [x] Tích hợp `useAutoSave` debounce 1.5s gọi `PATCH /api/v1/weddings/:id` + nút "Lưu ngay" + badge trạng thái (*Đang lưu... / Đã lưu / Lỗi lưu*).
+   - [x] Hỗ trợ tùy chỉnh `slug` (kiểm tra trùng lặp real-time) và chuyển đổi chế độ 2 lễ (`COMBINED` / `GROOM_ONLY` / `BRIDE_ONLY`).
 2. **Đầy đủ Panel Biên tập 8 Section (Structured Form)**
-   - [ ] **Kéo-thả sắp xếp thứ tự Section** (Drag-to-reorder bằng `@dnd-kit/core` + `@dnd-kit/sortable`) và bật/tắt từng Section.
-   - [ ] **Giao diện & Bảng màu:** Cho phép đổi giữa các **Color Palette Preset** tinh chỉnh theo Theme/Ngũ hành và **Typography Pairing** (giữ nguyên cấu trúc lưới High-Art).
-   - [ ] **Hero & OG Zalo:** Nhập tên, ngày cưới, tagline, upload ảnh bìa + tự sinh ảnh OG `1200x630`, xem trước thẻ Preview khi dán link vào Zalo.
-   - [ ] **Thông tin 2 Lễ (`eventInfo`):** Form cho Lễ Vu Quy & Lễ Thành Hôn (ngày dương, tự gợi ý ngày âm từ `@happywed/astrology`, giờ, địa điểm, link Google Maps).
-   - [ ] **Love Story:** Thêm/sửa/xóa/sắp xếp các mốc kỷ niệm kèm ảnh.
-   - [ ] **Gallery & Image Cropper:** Tích hợp công cụ cắt ảnh (`react-easy-crop`) đúng tỷ lệ khung hình của Theme (3:4, 4:5, 1:1) trước khi upload.
-   - [ ] **Âm nhạc:** Chọn nhạc từ thư viện MP3 hệ thống (seed 5–8 bản nhạc không bản quyền) hoặc upload MP3 cá nhân (≤ 10MB).
-   - [ ] **VietQR Mừng cưới:** Cấu hình tài khoản Nhà Trai & Nhà Gái (tự động tạo hoặc upload ảnh mã VietQR).
+   - [x] **Kéo-thả sắp xếp thứ tự Section** (Drag-to-reorder bằng `@dnd-kit/core` + `@dnd-kit/sortable`) và bật/tắt từng Section.
+   - [x] **Giao diện & Bảng màu:** Cho phép đổi giữa các **Color Palette Preset** tinh chỉnh theo Theme/Ngũ hành và **Typography Pairing** (giữ nguyên cấu trúc lưới High-Art).
+   - [x] **Hero & OG Zalo:** Nhập tên, ngày cưới, tagline, upload ảnh bìa + tự sinh ảnh OG `1200x630`, xem trước thẻ Preview khi dán link vào Zalo.
+   - [x] **Thông tin 2 Lễ (`eventInfo`):** Form cho Lễ Vu Quy & Lễ Thành Hôn (ngày dương, tự gợi ý ngày âm từ `@happywed/astrology`, giờ, địa điểm, link Google Maps).
+   - [x] **Love Story:** Thêm/sửa/xóa/sắp xếp các mốc kỷ niệm kèm ảnh.
+   - [x] **Gallery & Image Cropper:** Tích hợp công cụ cắt ảnh (`react-easy-crop`) đúng tỷ lệ khung hình của Theme (3:4, 4:5, 1:1) trước khi upload.
+   - [x] **Âm nhạc:** Chọn nhạc từ thư viện MP3 hệ thống (seed 5–8 bản nhạc không bản quyền) hoặc upload MP3 cá nhân (≤ 10MB).
+   - [x] **VietQR Mừng cưới:** Cấu hình tài khoản Nhà Trai & Nhà Gái (tự động tạo hoặc upload ảnh mã VietQR).
 3. **Cloudflare R2 + Sharp Image Pipeline**
-   - [ ] Tạo bucket Cloudflare R2 + Custom Domain CDN (`cdn.happywed.vn` hoặc R2 public dev URL).
-   - [ ] Kiểm thử `POST /api/v1/media/upload` với ảnh cưới thực tế 10–20MB: xác minh sinh đủ 3 cỡ WebP (`400px`, `1080px`, `1920px`) và OG JPEG (`1200x630`, < 300KB), lưu `MediaAsset` vào DB.
-   - [ ] Thêm giới hạn số lượng ảnh theo gói cước (VD: Draft/Free 6 ảnh, Signature 25 ảnh, Couture 60 ảnh).
+   - [ ] *(Chủ dự án, khi go-live)* Tạo bucket Cloudflare R2 công khai và bucket riêng tư cho biên lai + Custom Domain CDN (`cdn.happywed.vn` hoặc R2 public dev URL).
+   - [x] Kiểm thử `POST /api/v1/media/upload` với ảnh cưới thực tế 10–20MB: xác minh sinh đủ 3 cỡ WebP (`400px`, `1080px`, `1920px`) và OG JPEG (`1200x630`, < 300KB), lưu `MediaAsset` vào DB.
+   - [x] Thêm giới hạn số lượng ảnh theo gói cước (Bản nháp 6 ảnh, Signature 30 ảnh, Couture 80 ảnh).
 
 **Tiêu chí nghiệm thu M2:** Chỉnh sửa trọn bộ nội dung 1 thiệp cưới thực tế (ảnh cưới 15MB, nhạc nền, 2 lễ, QR mừng cưới), F5 không mất dữ liệu, Live Preview Mobile (`390x844`) & Desktop đồng bộ tức thì.
 
@@ -118,23 +118,23 @@ flowchart LR
 #### Danh sách công việc
 
 1. **Nâng cấp 4 Mẫu Theme-as-Code lên chuẩn High-Art (`packages/themes`)**
-   - [ ] **`editorial-vogue-01` (Atelier Blanc — Couture):** Bố cục bìa tạp chí Vogue/Kinfolk, typography serif tương phản cao, Scrollytelling với GSAP ScrollTrigger + Lenis, màn mở phong bì giấy mỹ thuật.
-   - [ ] **`zodiac-fire-01` (Solstice Flame — Signature):** Cảm hứng ánh dương & vàng đồng, hiệu ứng chạm sáp niêm phong (Wax Seal) tương tác, ánh sáng gradient mềm & motion mượt.
-   - [ ] **`zodiac-water-01` (Lunar Tide — Signature):** Màn mở bản đồ sao (Star Map) tương tác theo cung cặp đôi, chuyển động lượn sóng mềm mại, bố cục điện ảnh tối giản.
-   - [ ] **`neo-traditional-01` (Son Sắt — Signature):** Tân cổ điển Đông Dương (son trầm & vàng kim), họa tiết vector sắc nét, trang trọng cho cả phụ huynh lẫn khách trẻ.
-   - [ ] Xác minh **Graceful Degradation**: tự tắt parallax/blur nặng khi `navigator.hardwareConcurrency <= 4` hoặc `prefers-reduced-motion`.
+   - [x] **`editorial-vogue-01` (Atelier Blanc — Couture):** Bố cục bìa tạp chí Vogue/Kinfolk, typography serif tương phản cao, chuyển động khi cuộn bằng Framer Motion, màn mở phong bì giấy mỹ thuật.
+   - [x] **`zodiac-fire-01` (Solstice Flame — Signature):** Cảm hứng ánh dương & vàng đồng, hiệu ứng chạm sáp niêm phong (Wax Seal) tương tác, ánh sáng gradient mềm & motion mượt.
+   - [x] **`zodiac-water-01` (Lunar Tide — Signature):** Màn mở bản đồ sao (Star Map) tương tác theo cung cặp đôi, chuyển động lượn sóng mềm mại, bố cục điện ảnh tối giản.
+   - [x] **`neo-traditional-01` (Son Sắt — Signature):** Tân cổ điển Đông Dương (son trầm & vàng kim), họa tiết vector sắc nét, trang trọng cho cả phụ huynh lẫn khách trẻ.
+   - [x] Xác minh **Graceful Degradation**: tự tắt parallax/blur nặng khi `navigator.hardwareConcurrency <= 4` hoặc `prefers-reduced-motion`.
 2. **Hoàn thiện Trang Public Invitation (`/[slug]`)**
-   - [ ] Chế độ **Watermark cho bản `DRAFT`** (banner mờ tinh tế + thông báo bản nháp, không index Google `robots: noindex` khi chưa `PUBLISHED`).
-   - [ ] Album **Gallery Lightbox** toàn màn hình hỗ trợ vuốt (swipe) trên Mobile.
-   - [ ] Nút **"Thêm vào Lịch"** sinh file `.ics` chuẩn (iOS/Apple Calendar) & link Google Calendar cho từng lễ.
-   - [ ] Cập nhật bộ đếm lượt xem (`viewCount` debounce theo Redis để tránh ghi DB liên tục).
-   - [ ] Xác minh luồng gửi RSVP & Sổ lưu bút (có chế độ kiểm duyệt lời chúc `moderateWishes`).
+   - [x] Chế độ **Watermark cho bản `DRAFT`** (banner mờ tinh tế + thông báo bản nháp, không index Google `robots: noindex` khi chưa `PUBLISHED`).
+   - [x] Album **Gallery Lightbox** toàn màn hình hỗ trợ vuốt (swipe) trên Mobile.
+   - [x] Nút **"Thêm vào Lịch"** sinh file `.ics` chuẩn (iOS/Apple Calendar) & link Google Calendar cho từng lễ.
+   - [x] Cập nhật bộ đếm lượt xem (`viewCount` debounce theo Redis để tránh ghi DB liên tục).
+   - [x] Xác minh luồng gửi RSVP & Sổ lưu bút (có chế độ kiểm duyệt lời chúc `moderateWishes`).
 3. **Hệ thống Quản lý Khách mời & Chốt bàn (`/dashboard/weddings/[id]/guests`)**
-   - [ ] CRUD khách mời (Tên danh xưng, SĐT, Nhóm: Nhà Trai / Nhà Gái / Bạn bè).
-   - [ ] **Import Excel/CSV** (`xlsx` / `papaparse`) kèm file mẫu tải về → gọi `POST /api/v1/weddings/:id/guests/import`.
-   - [ ] Sinh link cá nhân hóa `https://happywed.vn/{slug}?g={code}` cho từng khách + nút **Copy Link** + nút **Copy mẫu tin nhắn mời cưới Zalo** (có thể tùy chỉnh template tin nhắn).
-   - [ ] Bảng Dashboard thống kê trực quan: Tổng khách mời, Đã mở thiệp (`openedAt`), Xác nhận đi, Không đi, Chưa chắc, **Tổng số suất ăn dự kiến (chốt bàn)** phân theo Nhà Trai/Nhà Gái, danh sách ghi chú ăn chay/dị ứng + nút **Export Excel**.
-   - [ ] Tab **Quản lý Lời chúc**: duyệt/ẩn lời chúc (`PATCH /api/v1/weddings/:id/wishes/:wishId`).
+   - [x] CRUD khách mời (Tên danh xưng, SĐT, Nhóm: Nhà Trai / Nhà Gái / Bạn bè).
+   - [x] **Import CSV** (lưu từ Excel hoặc Google Sheets) kèm file mẫu tải về → gọi `POST /api/v1/weddings/:id/guests/import`.
+   - [x] Sinh link cá nhân hóa `https://happywed.vn/{slug}?g={code}` cho từng khách + nút **Copy Link** + nút **Copy mẫu tin nhắn mời cưới Zalo** (có thể tùy chỉnh template tin nhắn).
+   - [x] Bảng Dashboard thống kê trực quan: Tổng khách mời, Đã mở thiệp (`openedAt`), Xác nhận đi, Không đi, Chưa chắc, **Tổng số suất ăn dự kiến (chốt bàn)** phân theo Nhà Trai/Nhà Gái, danh sách ghi chú ăn chay/dị ứng + nút **Xuất Excel (.xlsx)** hai sheet và **Xuất CSV**.
+   - [x] Tab **Quản lý Lời chúc**: duyệt/ẩn lời chúc (`PATCH /api/v1/weddings/:id/wishes/:wishId`).
 
 **Tiêu chí nghiệm thu M3:** Mời thử 10 khách qua link `?g={code}`, kiểm tra lời chào đúng tên từng người, xác nhận RSVP cập nhật ngay vào bảng chốt bàn, trải nghiệm cuộn mượt 60fps trên điện thoại tầm trung.
 
@@ -147,16 +147,16 @@ flowchart LR
 #### Danh sách công việc
 
 1. **Luồng Thanh toán phía Khách hàng (`/dashboard/weddings/[id]/checkout` & `/dashboard/orders`)**
-   - [ ] Màn hình chọn gói (*Signature 499k* / *Couture 1.990k*) so sánh rõ quyền lợi → bấm "Thanh toán ngay" → `POST /api/v1/orders` tạo mã `HWxxxxxx`.
-   - [ ] Hiển thị **Ảnh QR cá nhân của Admin** (lấy từ `GET /api/v1/payment-config`), tên ngân hàng, STK, Chủ TK, số tiền, nút **Copy STK** và **Copy nội dung chuyển khoản (`HW {ORDER_CODE}`)**.
-   - [ ] Khu vực **Upload ảnh chụp biên lai** (`POST /api/v1/media/upload` với `type=QR_PROOF`) + nút **"Tôi đã chuyển khoản"** → gọi `PATCH /api/v1/orders/:id/proof` chuyển sang `WAITING_VERIFY`.
-   - [ ] Trang lịch sử đơn hàng hiển thị trạng thái thời gian thực (`Chờ chuyển khoản` / `Đang chờ duyệt` / `Đã xuất bản` / `Bị từ chối + lý do`).
+   - [x] Màn hình chọn gói (*Signature 299k* / *Couture 990k*, trừ tiền đã trả khi nâng cấp, thiệp thứ hai *149k*) so sánh rõ quyền lợi → bấm "Thanh toán ngay" → `POST /api/v1/orders` tạo mã `HWxxxxxx`.
+   - [x] Hiển thị **Ảnh QR cá nhân của Admin** (lấy từ `GET /api/v1/payment-config`), tên ngân hàng, STK, Chủ TK, số tiền, nút **Copy STK** và **Copy nội dung chuyển khoản (`HW {ORDER_CODE}`)**.
+   - [x] Khu vực **Upload ảnh chụp biên lai** (`POST /api/v1/media/upload` với `type=QR_PROOF`) + nút **"Tôi đã chuyển khoản"** → gọi `PATCH /api/v1/orders/:id/proof` chuyển sang `WAITING_VERIFY`.
+   - [x] Trang lịch sử đơn hàng hiển thị trạng thái thời gian thực (`Chờ chuyển khoản` / `Đang chờ duyệt` / `Đã xuất bản` / `Bị từ chối + lý do`).
 2. **Super Admin Portal (`/admin`)**
-   - [ ] **Admin Dashboard:** Thẻ KPI doanh thu hôm nay / tháng này, tổng số thiệp, số đơn `WAITING_VERIFY` đang chờ xử lý.
-   - [ ] **Quản lý Đơn hàng (`/admin/orders`):** Bảng lọc theo trạng thái, modal xem ảnh biên lai phóng to, đối chiếu mã `HWxxxxxx`, nút **Duyệt (Approve)** và **Từ chối (Reject + lý do)** kết nối `PATCH /api/v1/admin/orders/:id/verify`.
-   - [ ] **Thông báo đơn mới & Email xác nhận:** Tích hợp **Resend** (email transactional) + Telegram/Discord Webhook báo Admin ngay khi có đơn `WAITING_VERIFY` mới; tự gửi email xác nhận cho Couple ngay khi Approve.
-   - [ ] **Cấu hình QR Thanh toán (`/admin/payment-config`):** Form upload ảnh QR Admin lên R2 + chỉnh sửa Tên ngân hàng, STK, Chủ TK, cú pháp chuyển khoản (`PUT /api/v1/admin/payment-config`).
-   - [ ] **Quản lý Theme & Hỗ trợ Khách hàng (`/admin/themes`, `/admin/weddings`):** Bật/tắt Theme, chỉnh tag Cung/Ngũ hành/Tier; tìm kiếm thiệp của khách và mở Builder ở chế độ Admin hỗ trợ chỉnh sửa cho khách gói Couture, hoặc khóa thiệp (`ARCHIVED`) nếu vi phạm.
+   - [x] **Admin Dashboard:** Thẻ KPI doanh thu hôm nay / tháng này, tổng số thiệp, số đơn `WAITING_VERIFY` đang chờ xử lý.
+   - [x] **Quản lý Đơn hàng (`/admin/orders`):** Bảng lọc theo trạng thái, modal xem ảnh biên lai phóng to, đối chiếu mã `HWxxxxxx`, nút **Duyệt (Approve)** và **Từ chối (Reject + lý do)** kết nối `PATCH /api/v1/admin/orders/:id/verify`.
+   - [x] **Thông báo đơn mới & Email xác nhận:** Tích hợp **Resend** (email transactional) + Telegram báo Admin ngay khi có đơn `WAITING_VERIFY` mới; tự gửi email xác nhận cho Couple ngay khi Approve.
+   - [x] **Cấu hình QR Thanh toán (`/admin/payment-config`):** Form upload ảnh QR Admin lên R2 + chỉnh sửa Tên ngân hàng, STK, Chủ TK, cú pháp chuyển khoản (`PUT /api/v1/admin/payment-config`).
+   - [x] **Quản lý Theme & Hỗ trợ Khách hàng (`/admin/themes`, `/admin/weddings`):** Bật/tắt Theme, chỉnh tag Cung/Ngũ hành/Tier; tìm kiếm thiệp của khách và mở Builder ở chế độ Admin hỗ trợ chỉnh sửa cho khách gói Couture, hoặc khóa thiệp (`ARCHIVED`) nếu vi phạm.
 
 **Tiêu chí nghiệm thu M4:** Chạy trọn vẹn 1 giao dịch mẫu: Couple nâng cấp Signature → upload bill → Admin nhận thông báo → Admin bấm Approve → thiệp tự động chuyển `PUBLISHED`, gỡ watermark, xóa cache Redis và Couple nhận email chúc mừng.
 
@@ -164,12 +164,14 @@ flowchart LR
 
 ### MILESTONE 5: Kiểm Thử Zalo/Mobile, Bảo Mật, Tối Ưu Hiệu Năng & Go-Live (`v1.0.0-launch` — Tuần 7–8)
 
+> **Trạng thái:** phần kỹ thuật xong ở Đợt 5A (`v0.6.0`: 10 mẫu, trang chủ, giá mới) và Đợt 5B. Việc còn lại nằm trong [danh sách trước khi mở bán](DEPLOYMENT_GUIDE.md#8-danh-sách-trước-khi-mở-bán).
+
 **Mục tiêu:** Đảm bảo hệ thống chịu tải tốt trong ngày cưới thật, hiển thị hoàn hảo trên Zalo/Messenger và sẵn sàng nhận khách hàng trả tiền.
 
 #### Danh sách công việc
 
 1. **Zalo & Messenger In-App Browser QA Matrix (Bắt buộc)**
-   - [ ] Test gửi link `happywed.vn/{slug}` và `happywed.vn/{slug}?g=anh-tuan` trên:
+   - [ ] *(Chủ dự án, trên máy thật)* Test gửi link `happywed.vn/{slug}` và `happywed.vn/{slug}?g=anh-tuan` trên:
      - Zalo iOS (Safari WebKit), Zalo Android (Chrome WebView)
      - Messenger iOS & Android
      - Mobile Safari & Mobile Chrome
@@ -177,18 +179,20 @@ flowchart LR
    - [ ] Kiểm tra không giật khung khi thanh địa chỉ ẩn/hiện (`100dvh`), chạm mở thiệp phát nhạc ngay trên iOS, nút tải ảnh QR mừng cưới hoạt động trơn tru.
 2. **Hiệu năng & Kiểm thử Tải (Performance & Stress Test)**
    - [ ] Đo **Core Web Vitals (Mobile 4G)**: đảm bảo **LCP < 2.5s**, CLS < 0.1, INP < 200ms.
-   - [ ] Kiểm thử tải (k6 / Autocannon): giả lập **500 khách mở cùng lúc 1 link thiệp** → xác nhận Redis cache hoạt động ổn định, không quá tải kết nối PostgreSQL.
-   - [ ] Kiểm thử chống spam: xác minh Rate Limit Redis chặn request thứ 6 trong 10 phút cho RSVP và Lời chúc (HTTP 429).
+   - [x] Kiểm thử tải (`node scripts/load-test-public.mjs --create-sample`): giả lập **500 khách mở cùng lúc 1 link thiệp** → xác nhận Redis cache hoạt động ổn định, không quá tải kết nối PostgreSQL.
+   - [x] Kiểm thử chống spam: xác minh Rate Limit Redis chặn request thứ 6 trong 10 phút cho RSVP và Lời chúc (HTTP 429).
 3. **Bảo mật & Triển khai Production (Production Readiness)**
-   - [ ] Review bảo mật toàn bộ API: kiểm tra RBAC ownership (`wedding.userId === session.user.id`), XSS sanitization, cấu hình security headers (`CSP`, `X-Frame-Options`, `Referrer-Policy`) trong `next.config.ts`.
-   - [ ] Thiết lập Hạ tầng Production:
+   - [x] Review bảo mật toàn bộ API: kiểm tra RBAC ownership (`wedding.userId === session.user.id`), XSS sanitization, cấu hình security headers (`CSP`, `X-Frame-Options`, `Referrer-Policy`) trong `next.config.ts`.
+   - [x] Bộ triển khai: `Dockerfile`, `docker-compose.prod.yml`, health check thật và [hướng dẫn triển khai](DEPLOYMENT_GUIDE.md).
+   - [ ] *(Chủ dự án)* Thiết lập Hạ tầng Production:
      - **App Hosting:** Vercel Pro hoặc VPS Docker + Cloudflare Proxy.
      - **PostgreSQL:** Neon / Supabase / Managed PostgreSQL có **Automated Daily Backup** & Connection Pooling.
      - **Redis:** Upstash Redis (region Singapore `ap-southeast-1` cho độ trễ thấp tại Việt Nam).
      - **Media Storage:** Cloudflare R2 + Custom CDN Domain.
    - [ ] Thiết lập Observability: **Sentry** (error tracking), Uptime Monitor (`/api/v1/health`), Google Analytics / PostHog.
-   - [ ] Hoàn thiện nội dung thương mại: Trang Điều khoản sử dụng (`/terms`), Chính sách bảo mật (`/privacy`), Hướng dẫn tạo thiệp, 4 bộ ảnh cưới demo bản quyền sạch cho 4 mẫu High-Art, cấu hình Zalo OA / Hotline CSKH.
-   - [ ] Chạy **Soft Launch (Beta)** với 5–10 cặp đôi thật, thu thập phản hồi sửa lỗi trước khi mở bán rộng rãi (`v1.0.0`).
+   - [x] Nội dung thương mại: Điều khoản sử dụng (`/terms`), Chính sách bảo mật (`/privacy`), ảnh demo cho 10 mẫu, trang 404 và trang lỗi, `robots.txt`, `sitemap.xml`.
+   - [ ] *(Chủ dự án)* Điền hotline / Zalo OA (`SUPPORT_PHONE`, `SUPPORT_EMAIL`), nhờ người am hiểu pháp luật đọc hai trang pháp lý, viết hướng dẫn tạo thiệp.
+   - [ ] *(Chủ dự án)* Chạy **Soft Launch (Beta)** với 5–10 cặp đôi thật, thu thập phản hồi sửa lỗi trước khi mở bán rộng rãi (`v1.0.0`).
 
 ---
 

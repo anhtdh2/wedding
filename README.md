@@ -65,3 +65,7 @@ pnpm test        # Unit tests cho @happywed/astrology (Zodiac, Âm lịch Giao t
 pnpm typecheck   # Kiểm tra TypeScript toàn bộ Monorepo
 pnpm build       # Build production Next.js 15 + tất cả packages
 ```
+
+## Đưa lên máy chủ thật
+
+Xem [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md): biến môi trường, Docker, sao lưu, theo dõi và danh sách kiểm tra trước khi mở bán.

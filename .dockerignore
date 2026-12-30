@@ -1,0 +1,14 @@
+.git
+.github
+.claude
+**/node_modules
+**/.next
+**/.turbo
+**/*.tsbuildinfo
+docs
+
+# Keys and customers' files never go into an image
+**/.env
+**/.env.*
+apps/web/public/uploads
+apps/web/.private-uploads

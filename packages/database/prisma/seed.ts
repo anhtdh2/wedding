@@ -4,12 +4,22 @@ import { PrismaClient, UserRole } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+/** Printed in .env.example, so everybody knows it. */
+const DEFAULT_ADMIN_PASSWORD = "ChangeMe123!";
+
 async function main() {
   console.log("Seeding HappyWed database...");
 
   // 1. Seed Super Admin
   const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@happywed.vn";
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "ChangeMe123!";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD;
+  if (
+    process.env.NODE_ENV === "production" &&
+    adminPassword === DEFAULT_ADMIN_PASSWORD &&
+    !(await prisma.user.findUnique({ where: { email: adminEmail } }))
+  ) {
+    throw new Error("Set SEED_ADMIN_PASSWORD to a password of your own before seeding production.");
+  }
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 
   await prisma.user.upsert({
