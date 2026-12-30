@@ -1,0 +1,555 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!--
+  Lotus and peony in the manner of gongbi, the fine-brush painting of East Asia: each petal gets washes of
+  pigment from tip and base, hair-thin veins, and an ink line that swells and thins.
+  Opened by flowers.mjs, which saves what `paint(name)` returns.
+-->
+<canvas id="canvas"></canvas>
+<script>
+  let seed = 7;
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const between = (low, high) => low + random() * (high - low);
+  const mix = (a, b, t) => a + (b - a) * t;
+  const TAU = Math.PI * 2;
+  let ctx;
+
+  function rgba(hex, alpha = 1) {
+    const value = parseInt(hex.slice(1), 16);
+    return `rgba(${value >> 16},${(value >> 8) & 255},${value & 255},${alpha})`;
+  }
+
+  /** A brush line through points; `width(t)` lets it swell and thin. */
+  function brush(points, width, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    const left = [];
+    const right = [];
+    for (let i = 0; i < points.length; i++) {
+      const [x, y] = points[i];
+      const [ax, ay] = points[Math.max(0, i - 1)];
+      const [bx, by] = points[Math.min(points.length - 1, i + 1)];
+      const length = Math.hypot(bx - ax, by - ay) || 1;
+      const half = width(i / (points.length - 1)) / 2;
+      left.push([x - ((by - ay) / length) * half, y + ((bx - ax) / length) * half]);
+      right.push([x + ((by - ay) / length) * half, y - ((bx - ax) / length) * half]);
+    }
+    [...left, ...right.reverse()].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.fill();
+  }
+
+  /**
+   * A petal as a small coordinate system: `at(u, v)` maps u (-1..1 across) and v (0 base .. 1 tip) to the
+   * canvas. Everything on the petal (washes, veins, outline) is drawn through it, so it all bends together.
+   */
+  function petalShape({ x, y, angle, length, width, bend = 0, cup = 0, tip = 0.55, base = 0.16, ruffle = 0, curl = 0, isPointed = false }) {
+    const phase = between(0, TAU);
+    const notch = between(-0.4, 0.4);
+    return (u, v) => {
+      const profile = mix(base, 1, Math.sin(Math.min(1, v / tip) * (Math.PI / 2)) ** 0.9);
+      const past = Math.max(0, (v - tip) / (1 - tip));
+      // Round shoulders that turn inward just before the tip, or a plain round end
+      const taper = isPointed
+        ? Math.max(0, 1 - past ** 1.9) * (1 - 0.16 * Math.sin(past * Math.PI))
+        : Math.sqrt(Math.max(0, 1 - past ** 2));
+      let reach = v * length * (1 - cup * u * u * v);
+      if (ruffle) {
+        const wave = Math.sin(u * 5 + phase) * 0.6 + Math.sin(u * 9 + phase * 2.3) * 0.3 + Math.sin(u * 17 + phase) * 0.1;
+        reach += wave * ruffle * length * v ** 5;
+        reach -= Math.exp(-(((u - notch) * 6) ** 2)) * ruffle * 1.1 * length * v ** 6;
+      }
+      const side = u * width * profile * taper + bend * length * v * v + curl * length * v ** 3 * u * u;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      return [x + side * -sin + reach * cos, y + side * cos + reach * sin];
+    };
+  }
+
+  function outlinePoints(shape, blunt, isPointed) {
+    const points = [];
+    if (isPointed) {
+      for (let i = 0; i <= 70; i++) points.push(shape(-1, i / 70));
+      for (let i = 69; i >= 0; i--) points.push(shape(1, i / 70));
+      return points;
+    }
+    const steps = 46;
+    for (let i = 0; i <= steps; i++) points.push(shape(-1, (i / steps) * blunt));
+    for (let i = 1; i < steps; i++) points.push(shape(-1 + (i / steps) * 2, blunt + (1 - blunt) * Math.sin((i / steps) * Math.PI) ** 0.5));
+    for (let i = steps; i >= 0; i--) points.push(shape(1, (i / steps) * blunt));
+    return points;
+  }
+
+  function trace(points) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+  }
+
+  function petal(options) {
+    const { colors, veins = 22, blunt = 0.86, shadow = 0.28, line = 2.4, isBack = false } = options;
+    const shape = petalShape(options);
+    const points = outlinePoints(shape, blunt, options.isPointed);
+    const [baseX, baseY] = shape(0, 0);
+    const [tipX, tipY] = shape(0, 1);
+
+    // The petal lies on the ones below it
+    ctx.save();
+    ctx.shadowColor = rgba(colors.shade, shadow);
+    ctx.shadowBlur = options.length * 0.11;
+    ctx.shadowOffsetY = options.length * 0.025;
+    trace(points);
+    ctx.fillStyle = colors.paper;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    trace(points);
+    ctx.clip();
+    const along = ctx.createLinearGradient(baseX, baseY, tipX, tipY);
+    along.addColorStop(0, rgba(colors.base, 0.95));
+    along.addColorStop(0.3, rgba(colors.base, 0.35));
+    along.addColorStop(0.52, rgba(colors.base, 0));
+    ctx.fillStyle = along;
+    ctx.fillRect(-2000, -2000, 4000, 4000);
+
+    // Pigment pushed in from the rim, wash over wash
+    for (const [reach, strength] of [[0.95, 0.2], [0.68, 0.26], [0.42, 0.34], [0.2, 0.3]]) {
+      const wash = ctx.createRadialGradient(tipX, tipY, 0, tipX, tipY, options.length * reach);
+      wash.addColorStop(0, rgba(colors.tip, strength));
+      wash.addColorStop(0.55, rgba(colors.tip, strength * 0.55));
+      wash.addColorStop(1, rgba(colors.tip, 0));
+      ctx.fillStyle = wash;
+      ctx.fillRect(-2000, -2000, 4000, 4000);
+    }
+    // One side turns away from the light
+    const [lx, ly] = shape(-1, 0.6);
+    const [rx, ry] = shape(1, 0.6);
+    const turn = ctx.createLinearGradient(lx, ly, rx, ry);
+    const lean = options.lean ?? 0;
+    turn.addColorStop(0, rgba(colors.shade, lean < 0 ? 0.34 : 0.05));
+    turn.addColorStop(0.35, rgba(colors.shade, 0));
+    turn.addColorStop(0.65, rgba(colors.shade, 0));
+    turn.addColorStop(1, rgba(colors.shade, lean > 0 ? 0.34 : 0.05));
+    ctx.fillStyle = turn;
+    ctx.fillRect(-2000, -2000, 4000, 4000);
+
+    // Uneven pigment, as water leaves it
+    for (let i = 0; i < 14; i++) {
+      const [px, py] = shape(between(-0.9, 0.9), between(0.15, 0.95));
+      const size = options.length * between(0.06, 0.24);
+      const bloom = ctx.createRadialGradient(px, py, size * 0.2, px, py, size);
+      const color = random() > 0.45 ? colors.paper : colors.tip;
+      bloom.addColorStop(0, rgba(color, 0.1));
+      bloom.addColorStop(0.8, rgba(color, 0.06));
+      bloom.addColorStop(1, rgba(color, 0));
+      ctx.fillStyle = bloom;
+      ctx.fillRect(px - size, py - size, size * 2, size * 2);
+    }
+
+    for (let i = 0; i < veins; i++) {
+      const u = mix(-0.94, 0.94, (i + between(0.2, 0.8)) / veins);
+      const end = between(0.78, 0.985);
+      const vein = [];
+      for (let step = 0; step <= 20; step++) vein.push(shape(u * mix(0.72, 1, step / 20), mix(0.06, end, step / 20)));
+      brush(vein, (t) => mix(1.5, 0.35, t) * (line / 2.4), rgba(colors.line, isBack ? 0.13 : 0.2));
+    }
+    ctx.restore();
+
+    // A light edge inside the ink line, as in mineral-pigment painting
+    ctx.save();
+    trace(points);
+    ctx.clip();
+    trace(points);
+    ctx.strokeStyle = rgba(colors.paper, 0.6);
+    ctx.lineWidth = line * 3;
+    ctx.stroke();
+    ctx.restore();
+    const wobble = between(0, TAU);
+    brush(points, (t) => line * (0.55 + 0.5 * Math.abs(Math.sin(t * Math.PI * 3 + wobble))), rgba(colors.line, 0.82));
+  }
+
+  // --- Lotus -------------------------------------------------------------------------------------
+
+  const LOTUS = { paper: "#fffaf5", base: "#f3e9c4", tip: "#d9486f", shade: "#93324f", line: "#8c2f4a" };
+  const LOTUS_BACK = { ...LOTUS, paper: "#fdeeed", tip: "#cc3a64" };
+
+  function lotus(x, y, size, turn = 0) {
+    const up = -Math.PI / 2 + turn;
+    const ring = (count, spread, length, width, options) => {
+      // From the sides to the middle, so the middle petals lie on top
+      const order = Array.from({ length: count }, (_, i) => i).sort(
+        (a, b) => Math.abs(b - (count - 1) / 2) - Math.abs(a - (count - 1) / 2),
+      );
+      for (const i of order) {
+        const t = count === 1 ? 0 : (i / (count - 1)) * 2 - 1;
+        const angle = up + t * spread + between(-0.035, 0.035);
+        petal({
+          x: x + Math.cos(up + Math.PI / 2) * t * size * 0.13,
+          y: y + Math.abs(t) * -size * 0.03,
+          angle,
+          length: size * length * between(0.95, 1.04) * (1 - Math.abs(t) * (options.shorten ?? 0)),
+          width: size * width,
+          bend: t * (options.bend ?? 0.1),
+          lean: t,
+          cup: 0,
+          tip: 0.46,
+          isPointed: true,
+          line: size / 210,
+          ...options,
+        });
+      }
+    };
+    ring(7, 1.02, 1, 0.21, { colors: LOTUS_BACK, isBack: true, bend: 0.1 });
+    ring(6, 0.72, 0.98, 0.23, { colors: LOTUS_BACK, isBack: true, bend: 0.05 });
+    seedPod(x, y - size * 0.34, size * 0.2, turn);
+    ring(6, 1.36, 0.92, 0.235, { colors: LOTUS, bend: 0.17, shorten: 0.05 });
+    ring(4, 0.78, 0.74, 0.25, { colors: LOTUS, bend: 0.16 });
+    ring(3, 1.72, 0.7, 0.2, { colors: LOTUS, bend: 0.3, shorten: 0.12 });
+    ring(2, 0.36, 0.56, 0.25, { colors: LOTUS, bend: 0.2 });
+  }
+
+  function seedPod(x, y, size, turn) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    for (let i = 0; i < 90; i++) {
+      const angle = mix(Math.PI * 1.03, Math.PI * 1.97, random());
+      const reach = size * between(1, 1.75);
+      const root = [Math.cos(angle) * size * 0.7, Math.sin(angle) * size * 0.2 + size * 0.35];
+      const end = [Math.cos(angle) * reach, Math.sin(angle) * reach * 0.62];
+      const thread = Array.from({ length: 9 }, (_, s) => [mix(root[0], end[0], s / 8), mix(root[1], end[1], s / 8) - Math.sin((s / 8) * Math.PI) * size * 0.1]);
+      brush(thread, () => size * 0.022, rgba("#e8bd4b", 0.95));
+      ctx.fillStyle = random() > 0.5 ? "#f3d77c" : "#c98f22";
+      ctx.beginPath();
+      ctx.ellipse(end[0], end[1], size * 0.055, size * 0.03, angle, 0, TAU);
+      ctx.fill();
+    }
+    const body = ctx.createLinearGradient(0, -size * 0.3, 0, size);
+    body.addColorStop(0, "#e9d469");
+    body.addColorStop(1, "#8fa04a");
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.8, 0);
+    ctx.quadraticCurveTo(-size * 0.5, size, 0, size);
+    ctx.quadraticCurveTo(size * 0.5, size, size * 0.8, 0);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 0.8, size * 0.27, 0, 0, TAU);
+    ctx.fillStyle = "#eddc83";
+    ctx.fill();
+    ctx.lineWidth = size * 0.025;
+    ctx.strokeStyle = "#7c7a2c";
+    ctx.stroke();
+    for (const [dx, dy] of [[0, 0], [-0.4, -0.02], [0.4, 0.02], [-0.2, -0.13], [0.2, -0.13], [-0.2, 0.13], [0.2, 0.13], [-0.62, 0], [0.62, 0]]) {
+      ctx.beginPath();
+      ctx.ellipse(dx * size, dy * size, size * 0.075, size * 0.04, 0, 0, TAU);
+      ctx.fillStyle = "#a5a13f";
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function lotusBud(x, y, size, turn) {
+    const up = -Math.PI / 2 + turn;
+    const common = { x, y, length: size, line: size / 120, cup: 0, tip: 0.36, base: 0.3, isPointed: true };
+    petal({ ...common, angle: up - 0.1, width: size * 0.27, bend: 0.05, colors: LOTUS_BACK, lean: -1 });
+    petal({ ...common, angle: up + 0.1, width: size * 0.27, bend: -0.05, colors: LOTUS_BACK, lean: 1 });
+    petal({ ...common, angle: up, width: size * 0.25, length: size * 0.97, colors: LOTUS, lean: 1 });
+  }
+
+  /** A lotus leaf seen from the side of the pond: a wavy disc in perspective. */
+  function lotusLeaf({ x, y, radius, squash = 0.42, turn = 0, colors = ["#7f9d86", "#2f5a4d", "#173a35"], alpha = 1 }) {
+    const phase = between(0, TAU);
+    const edge = (angle) =>
+      1 + 0.045 * Math.sin(angle * 5 + phase) + 0.03 * Math.sin(angle * 9 + phase * 2) + 0.012 * Math.sin(angle * 21 + phase);
+    const heart = [radius * 0.06, -radius * squash * 0.1];
+    const at = (angle, r) => {
+      const wave = Math.sin(angle * 4 + phase) * radius * 0.05 * r * r;
+      return [
+        heart[0] * (1 - r) + Math.cos(angle) * radius * edge(angle) * r,
+        heart[1] * (1 - r) + Math.sin(angle) * radius * squash * edge(angle) * r + wave,
+      ];
+    };
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.globalAlpha = alpha;
+    const rim = Array.from({ length: 241 }, (_, i) => at((i / 240) * TAU, 1));
+    trace(rim);
+    const wash = ctx.createRadialGradient(heart[0], heart[1], 0, 0, 0, radius * 1.05);
+    wash.addColorStop(0, colors[0]);
+    wash.addColorStop(0.45, colors[1]);
+    wash.addColorStop(1, colors[2]);
+    ctx.fillStyle = wash;
+    ctx.fill();
+    ctx.clip();
+    const ribs = 19;
+    for (let i = 0; i < ribs; i++) {
+      const a0 = (i / ribs) * TAU + phase;
+      const a1 = ((i + 1) / ribs) * TAU + phase;
+      // Between two ribs the leaf rises, then falls into shade
+      for (let k = 0; k < 9; k++) {
+        const t = k / 8;
+        const shade = Math.abs(t - 0.4) * 0.34;
+        ctx.beginPath();
+        ctx.moveTo(...heart);
+        ctx.lineTo(...at(mix(a0, a1, t), 1.02));
+        ctx.lineTo(...at(mix(a0, a1, t + 0.14), 1.02));
+        ctx.fillStyle = t < 0.45 ? rgba("#d7e6cf", 0.2 - shade * 0.5) : rgba(colors[2], shade * 0.9);
+        ctx.fill();
+      }
+    }
+    for (let i = 0; i < 26; i++) {
+      const [px, py] = at(between(0, TAU), Math.sqrt(random()));
+      const size = radius * between(0.08, 0.3);
+      const bloom = ctx.createRadialGradient(px, py, 0, px, py, size);
+      const color = random() > 0.5 ? "#a9c4a4" : colors[2];
+      bloom.addColorStop(0, rgba(color, 0.2));
+      bloom.addColorStop(0.85, rgba(color, 0.1));
+      bloom.addColorStop(1, rgba(color, 0));
+      ctx.fillStyle = bloom;
+      ctx.fillRect(px - size, py - size, size * 2, size * 2);
+    }
+    for (let i = 0; i < ribs; i++) {
+      const angle = (i / ribs) * TAU + phase;
+      const rib = Array.from({ length: 20 }, (_, s) => at(angle + Math.sin((s / 19) * 3) * 0.03, 0.04 + (s / 19) * 0.95));
+      brush(rib, (t) => radius * mix(0.013, 0.003, t), rgba("#dbe8c8", 0.6));
+      for (const side of [-1, 1]) {
+        const fork = Array.from({ length: 12 }, (_, s) => at(angle + side * (s / 11) ** 1.4 * 0.13, 0.6 + (s / 11) * 0.39));
+        brush(fork, (t) => radius * mix(0.007, 0.002, t), rgba("#dbe8c8", 0.42));
+      }
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.globalAlpha = alpha;
+    brush(rim, (t) => radius * 0.011 * (0.5 + 0.6 * Math.abs(Math.sin(t * 20))), rgba("#12302b", 0.8));
+    ctx.restore();
+  }
+
+  function stem(from, control, to, width, color = "#5b7a57") {
+    const points = Array.from({ length: 60 }, (_, i) => {
+      const t = i / 59;
+      return [0, 1].map((axis) => (1 - t) ** 2 * from[axis] + 2 * t * (1 - t) * control[axis] + t * t * to[axis]);
+    });
+    brush(points, () => width, color);
+    brush(points.map(([x, y]) => [x - width * 0.22, y]), () => width * 0.28, rgba("#c5d6ab", 0.6));
+    brush(points.map(([x, y]) => [x + width * 0.45, y]), () => width * 0.13, rgba("#1d3a2e", 0.8));
+    for (const [x, y] of points.filter((_, i) => i % 3 === 1)) {
+      ctx.fillStyle = rgba("#2c4a35", 0.8);
+      ctx.beginPath();
+      ctx.arc(x + between(-0.4, 0.4) * width, y + between(-3, 3), width * 0.07, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  // --- Peony -------------------------------------------------------------------------------------
+
+  const PEONIES = {
+    blush: { paper: "#ffeeea", base: "#d4526f", tip: "#f7cfcd", shade: "#a23b52", line: "#a8475c" },
+    crimson: { paper: "#cf3344", base: "#6d0716", tip: "#ec7f78", shade: "#43020d", line: "#ffd9a0" },
+    ivory: { paper: "#fffdf6", base: "#edc98f", tip: "#fbeedd", shade: "#a87f52", line: "#a9865a" },
+  };
+
+  /** Seen three-quarters from above: rings of ruffled petals closing over a golden heart. */
+  function peony(x, y, size, colors, turn = 0, squash = 0.84) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.scale(1, squash);
+    const rings = [
+      { count: 7, from: 0.12, length: 0.92, width: 0.47, ruffle: 0.05 },
+      { count: 7, from: 0.1, length: 0.8, width: 0.42, ruffle: 0.055 },
+      { count: 7, from: 0.08, length: 0.68, width: 0.35, ruffle: 0.06 },
+      { count: 6, from: 0.07, length: 0.56, width: 0.32, ruffle: 0.065 },
+      { count: 6, from: 0.05, length: 0.44, width: 0.26, ruffle: 0.07 },
+      { count: 5, from: 0.04, length: 0.33, width: 0.21, ruffle: 0.08 },
+    ];
+    rings.forEach((ring, depth) => {
+      const start = depth * 0.42 + between(0, 0.3);
+      for (let i = 0; i < ring.count; i++) {
+        const angle = start + (i / ring.count) * TAU + between(-0.1, 0.1);
+        petal({
+          x: Math.cos(angle) * size * ring.from,
+          y: Math.sin(angle) * size * ring.from - depth * size * 0.022,
+          angle,
+          length: size * ring.length * between(0.92, 1.07),
+          width: size * ring.width * between(0.92, 1.1),
+          bend: between(-0.09, 0.09),
+          cup: 0.24,
+          tip: 0.7,
+          base: 0.26,
+          blunt: 0.74,
+          ruffle: ring.ruffle,
+          veins: 20,
+          shadow: 0.5,
+          lean: Math.cos(angle),
+          line: size / 190,
+          colors,
+        });
+      }
+    });
+    for (let i = 0; i < 120; i++) {
+      const angle = between(0, TAU);
+      const reach = size * between(0.05, 0.2);
+      const end = [Math.cos(angle) * reach, Math.sin(angle) * reach - size * 0.11];
+      brush([[0, -size * 0.07], [end[0] * 0.6, end[1] * 0.75], end], () => size * 0.006, rgba("#d99a2b", 0.9));
+      ctx.fillStyle = random() > 0.4 ? "#f6d473" : "#d9971f";
+      ctx.beginPath();
+      ctx.ellipse(end[0], end[1], size * 0.018, size * 0.011, angle, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function peonyLeaf(x, y, angle, length, colors) {
+    const greens = colors ?? { paper: "#7d9a72", base: "#24473a", tip: "#2f5b48", shade: "#122d26", line: "#d9e3bd" };
+    for (const [lean, scale] of [[-0.62, 0.72], [0.62, 0.72], [0, 1]]) {
+      petal({
+        x, y, angle: angle + lean, length: length * scale, width: length * 0.15 * scale,
+        bend: lean * 0.16, cup: 0, tip: 0.34, base: 0.1, isPointed: true, veins: 0, shadow: 0.2,
+        lean: 1, line: length / 160, colors: greens,
+      });
+      const shape = petalShape({ x, y, angle: angle + lean, length: length * scale, width: length * 0.15 * scale, bend: lean * 0.16, tip: 0.34, base: 0.1, isPointed: true });
+      brush(Array.from({ length: 24 }, (_, i) => shape(0, i / 24)), (t) => (length / 90) * (1 - t * 0.8), rgba(greens.line, 0.75));
+      for (let i = 1; i < 8; i++) {
+        for (const side of [-1, 1]) {
+          brush(Array.from({ length: 10 }, (_, s) => shape(side * (s / 9) * 0.88, i / 9 + (s / 9) * 0.13)), (t) => (length / 210) * (1 - t * 0.7), rgba(greens.line, 0.5));
+        }
+      }
+    }
+  }
+
+  // --- Orchid ------------------------------------------------------------------------------------
+
+  const ORCHID = { paper: "#fffefb", base: "#e8d9b8", tip: "#fdf6ee", shade: "#8d8a78", line: "#a59a80" };
+
+  /** A white moth orchid, facing the viewer. */
+  function orchid(x, y, size, turn = 0) {
+    const common = { x, y, colors: ORCHID, line: size / 130, veins: 16, shadow: 0.42 };
+    for (const angle of [-Math.PI / 2, Math.PI * 0.2, Math.PI * 0.8]) {
+      petal({ ...common, angle: angle + turn, length: size * 0.92, width: size * 0.3, tip: 0.55, base: 0.3, blunt: 0.8 });
+    }
+    for (const side of [-1, 1]) {
+      petal({
+        ...common, angle: turn + (side < 0 ? Math.PI : 0) + side * -0.2, length: size, width: size * 0.62,
+        tip: 0.62, base: 0.14, blunt: 0.62, ruffle: 0.02, lean: side, veins: 24,
+      });
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    const lip = { ...ORCHID, paper: "#fff6da", base: "#c98e2c", tip: "#f3d48d", line: "#a8762e" };
+    for (const side of [-1, 1]) {
+      petal({ x: 0, y: size * 0.04, angle: Math.PI / 2 - side * 0.75, length: size * 0.32, width: size * 0.13, tip: 0.6, blunt: 0.75, colors: lip, line: size / 170, veins: 8 });
+    }
+    petal({ x: 0, y: size * 0.05, angle: Math.PI / 2, length: size * 0.42, width: size * 0.11, tip: 0.3, isPointed: true, colors: lip, line: size / 170, veins: 7 });
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 0.065, size * 0.085, 0, 0, TAU);
+    ctx.fillStyle = "#fffaf0";
+    ctx.fill();
+    ctx.lineWidth = size / 170;
+    ctx.strokeStyle = ORCHID.line;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function orchidSpray() {
+    stem([1290, 60], [620, 40], [150, 760], 11, "#7d8f5f");
+    for (const [x, y, size, turn] of [
+      [130, 800, 62, 0.3], [205, 690, 95, 0.25], [330, 560, 135, 0.18], [520, 420, 175, 0.06],
+      [1010, 210, 185, -0.2], [770, 300, 205, -0.1],
+    ]) orchid(x, y, size, turn);
+  }
+
+  /** Silver-green round leaves along a twig. */
+  function eucalyptus(from, control, to, count, size) {
+    const greens = { paper: "#b9c9b5", base: "#6f8c7a", tip: "#d5dfcd", shade: "#3f5c4f", line: "#5d7a69" };
+    stem(from, control, to, size * 0.07, "#86937a");
+    for (let i = 1; i <= count; i++) {
+      const t = i / count;
+      const x = (1 - t) ** 2 * from[0] + 2 * t * (1 - t) * control[0] + t * t * to[0];
+      const y = (1 - t) ** 2 * from[1] + 2 * t * (1 - t) * control[1] + t * t * to[1];
+      const heading = Math.atan2(to[1] - control[1], to[0] - control[0]);
+      const side = i % 2 ? 1 : -1;
+      petal({
+        x, y, angle: heading + side * between(0.7, 1.15), length: size * mix(1.1, 0.6, t), width: size * mix(0.46, 0.27, t),
+        tip: 0.55, base: 0.12, blunt: 0.85, colors: greens, veins: 9, line: size / 60, shadow: 0.3, lean: side,
+      });
+    }
+  }
+
+  // --- Compositions ------------------------------------------------------------------------------
+
+  const SCENES = {
+    /** Rises from the bottom edge of a page. */
+    "lotus-pond": {
+      width: 1600,
+      height: 1150,
+      draw() {
+        lotusLeaf({ x: 1240, y: 640, radius: 400, squash: 0.36, turn: -0.1, colors: ["#b6c9b4", "#86a592", "#6b8f80"], alpha: 0.6 });
+        lotusLeaf({ x: 300, y: 700, radius: 370, squash: 0.34, turn: 0.12, colors: ["#b6c9b4", "#86a592", "#6b8f80"], alpha: 0.6 });
+        stem([760, 1160], [720, 900], [690, 590], 17);
+        stem([1190, 1160], [1220, 820], [1160, 420], 14);
+        stem([370, 1160], [330, 860], [350, 470], 12);
+        lotusBud(1160, 430, 235, 0.1);
+        lotus(690, 610, 460, -0.05);
+        lotusBud(350, 480, 175, -0.14);
+        lotusLeaf({ x: 1130, y: 930, radius: 440, squash: 0.4, turn: -0.06 });
+        lotusLeaf({ x: 330, y: 960, radius: 400, squash: 0.42, turn: 0.08 });
+        lotusLeaf({ x: 760, y: 1080, radius: 330, squash: 0.36, turn: 0 });
+      },
+    },
+    "lotus-single": {
+      width: 1000,
+      height: 860,
+      draw() {
+        lotus(500, 610, 440, 0);
+      },
+    },
+    /** Fills a corner: the flowers point to the middle of the page. */
+    "peony-crimson": { width: 1300, height: 1000, draw: () => peonyCorner(PEONIES.crimson, PEONIES.ivory) },
+    "peony-ivory": {
+      width: 1300,
+      height: 1000,
+      draw() {
+        eucalyptus([420, 560], [700, 170], [1130, 170], 14, 165);
+        eucalyptus([520, 640], [880, 640], [1180, 460], 12, 150);
+        eucalyptus([400, 600], [250, 330], [330, 130], 9, 140);
+        eucalyptus([480, 700], [700, 890], [1030, 860], 10, 140);
+        peony(780, 620, 215, PEONIES.blush, 0.5, 0.84);
+        peony(410, 590, 370, PEONIES.ivory, 0.1, 0.86);
+      },
+    },
+    orchid: { width: 1300, height: 900, draw: orchidSpray },
+    "peony-blush": { width: 1300, height: 1000, draw: () => peonyCorner(PEONIES.blush, PEONIES.ivory) },
+  };
+
+  function peonyCorner(main, second) {
+    for (const [x, y, angle, length] of [
+      [640, 560, -0.5, 420], [560, 700, 0.35, 430], [420, 420, -1.5, 330], [300, 380, -2, 280],
+      [820, 720, 0.1, 400], [780, 560, -0.95, 330], [250, 800, 2.4, 260], [560, 380, -1.05, 330],
+    ]) peonyLeaf(x, y, angle, length);
+    peony(810, 660, 235, second, 0.5, 0.8);
+    peony(400, 560, 385, main, 0.1, 0.86);
+    peony(1040, 800, 120, main, 0.3, 0.85);
+  }
+
+  function paint(name) {
+    const scene = SCENES[name];
+    const canvas = document.querySelector("canvas");
+    canvas.width = scene.width;
+    canvas.height = scene.height;
+    ctx = canvas.getContext("2d");
+    ctx.lineJoin = "round";
+    seed = name.length * 97;
+    scene.draw();
+    return canvas.toDataURL("image/png");
+  }
+</script>
