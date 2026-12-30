@@ -14,7 +14,9 @@ import { PhoneFrame } from "./PhoneFrame";
 const LiveInvitation = dynamic(() => import("./LiveInvitation"), { ssr: false });
 
 /** The page is readable first; the working invitation is only fetched after this. */
-const LIVE_DELAY_MS = 1200;
+const LIVE_DELAY_MS = 1500;
+/** The picture stays on top until the invitation under it has finished its entrance. */
+const SETTLE_MS = 1800;
 
 export interface HeroStyle {
   code: ThemeCode;
@@ -22,8 +24,8 @@ export interface HeroStyle {
   /** The sample couple of this theme, shown until the visitor types. */
   groomName: string;
   brideName: string;
-  /** The theme's colors and fonts: the whole hero wears them. */
-  cssVars: React.CSSProperties;
+  /** Stands behind the phone. */
+  photo: string;
 }
 
 function HeroField({
@@ -34,28 +36,59 @@ function HeroField({
   const id = React.useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm text-(--hw-muted)">
+      <label htmlFor={id} className="block text-sm text-stone-600">
         {label}
       </label>
       <input
         id={id}
         autoComplete="off"
-        className="h-12 w-full rounded-xl border border-(--hw-muted)/50 bg-(--hw-surface) px-3.5 text-base text-(--hw-text) outline-none placeholder:text-(--hw-muted) focus:border-(--hw-accent) focus:ring-1 focus:ring-(--hw-accent)"
+        className="h-12 w-full border-b border-stone-400 bg-transparent text-lg outline-none placeholder:text-stone-500 focus:border-stone-900"
         {...inputProps}
       />
     </div>
   );
 }
 
+/** Every picture shown so far stays mounted, so going back and forth is a plain cross-fade. */
+function CrossFade({
+  styles,
+  current,
+  getSrc,
+  className,
+}: {
+  styles: HeroStyle[];
+  current: HeroStyle;
+  getSrc: (style: HeroStyle) => string;
+  className: string;
+}) {
+  const [seen, setSeen] = React.useState<ThemeCode[]>([current.code]);
+  if (!seen.includes(current.code)) setSeen([...seen, current.code]);
+  return styles
+    .filter((style) => seen.includes(style.code))
+    .map((style) => (
+      <img
+        key={style.code}
+        src={getSrc(style)}
+        alt=""
+        fetchPriority={style === styles[0] ? "high" : undefined}
+        className={cn(
+          "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 starting:opacity-0",
+          style.code === current.code ? "opacity-100" : "opacity-0",
+          className,
+        )}
+      />
+    ));
+}
+
 export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
   const router = useRouter();
-  const formId = React.useId();
   const formRef = React.useRef<HTMLFormElement>(null);
   const [style, setStyle] = React.useState(styles[0]!);
+  const [isNaming, setIsNaming] = React.useState(false);
   const [groomName, setGroomName] = React.useState("");
   const [brideName, setBrideName] = React.useState("");
   const [guestName, setGuestName] = React.useState("");
-  const [isLive, setIsLive] = React.useState(false);
+  const [stage, setStage] = React.useState<"picture" | "loading" | "live">("picture");
   const [openingRun, setOpeningRun] = React.useState(0);
   // Typing stays quick: the invitation catches up right after
   const names = React.useDeferredValue(
@@ -63,18 +96,27 @@ export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
   );
 
   React.useEffect(() => {
-    const timer = setTimeout(() => setIsLive(true), LIVE_DELAY_MS);
+    if (stage === "live") return;
+    const timer = setTimeout(
+      () => setStage(stage === "picture" ? "loading" : "live"),
+      stage === "picture" ? LIVE_DELAY_MS : SETTLE_MS,
+    );
     return () => clearTimeout(timer);
-  }, []);
+  }, [stage, style]);
 
   function chooseStyle(next: HeroStyle) {
+    if (next.code === style.code) return;
     setStyle(next);
     setOpeningRun(0);
-    setIsLive(true);
+    setStage("picture");
+  }
+
+  function startNaming() {
+    setIsNaming(true);
+    setStage((current) => (current === "picture" ? "loading" : current));
   }
 
   function handleFocus(event: React.FocusEvent) {
-    setIsLive(true);
     const isTyping = event.target instanceof HTMLInputElement;
     if (!isTyping || !window.matchMedia("(max-width: 1023px) and (pointer: coarse)").matches) return;
     // Bring the phone above the keyboard, once the keyboard has opened
@@ -88,124 +130,148 @@ export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
   }
 
   return (
-    <section
-      style={style.cssVars}
-      className="overflow-hidden bg-(--hw-bg) text-(--hw-text) transition-colors duration-700"
-    >
-      <div className="mx-auto grid max-w-6xl items-center gap-7 px-4 pt-10 pb-14 sm:px-6 lg:min-h-[46rem] lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[auto_auto] lg:content-center lg:gap-x-16 lg:gap-y-8 lg:py-16">
-        <div className="min-w-0 lg:self-end">
-          <h1 className="max-w-xl text-[2.6rem] leading-[1.1] font-light text-balance [font-family:var(--font-display-serif)] sm:text-6xl">
-            Thiệp cưới gửi qua Zalo, ghi đúng tên từng khách
+    <section className="relative overflow-hidden bg-[#F8F3EA] text-stone-900">
+      <div aria-hidden="true" className="hw-paper absolute inset-0" />
+      <div className="relative grid items-center gap-9 pt-9 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-0">
+        <div className="min-w-0 px-5 sm:px-6 lg:py-16 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
+          <h1 className="max-w-[11ch] text-[clamp(2.9rem,13vw,4.25rem)] leading-[1.06] font-light [font-family:var(--font-display-serif)] lg:text-[clamp(3.75rem,5.6vw,5.75rem)]">
+            Ngày cưới bắt đầu từ <em>tấm thiệp</em>
           </h1>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-(--hw-muted)">
-            Khách chạm mở thiệp, nghe nhạc nhẹ, bấm báo đi hay không. Hai bạn thử điền tên xem.
+          <p className="mt-5 max-w-md text-base leading-relaxed text-stone-600 sm:text-lg">
+            Gửi qua Zalo, ghi đúng tên từng người thân. Khách chạm mở phong bì, nghe bài hát của
+            hai bạn, rồi báo có tới hay không.
           </p>
 
           <form
             ref={formRef}
-            id={formId}
             onSubmit={handleSubmit}
             onFocus={handleFocus}
-            className="mt-7 max-w-lg scroll-mt-20"
+            className="mt-7 max-w-md scroll-mt-20"
           >
-            <div className="grid grid-cols-2 gap-3">
-              <HeroField
-                label="Chú rể"
-                value={groomName}
-                maxLength={40}
-                placeholder={style.groomName}
-                onChange={(event) => setGroomName(event.target.value)}
-              />
-              <HeroField
-                label="Cô dâu"
-                value={brideName}
-                maxLength={40}
-                placeholder={style.brideName}
-                onChange={(event) => setBrideName(event.target.value)}
-              />
-              <HeroField
-                className="col-span-2"
-                label="Gửi tới khách"
-                value={guestName}
-                maxLength={60}
-                placeholder="Cô Hạnh và gia đình"
-                onChange={(event) => setGuestName(event.target.value)}
-              />
-            </div>
-
-            <fieldset className="mt-5">
-              <legend className="mb-2 text-sm text-(--hw-muted)">Đổi kiểu thiệp</legend>
-              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-                {styles.map((item) => (
-                  <button
-                    key={item.code}
-                    type="button"
-                    aria-pressed={item.code === style.code}
-                    onClick={() => chooseStyle(item)}
-                    className={cn(
-                      "flex h-11 shrink-0 items-center gap-2 rounded-full border pr-4 pl-2 text-sm whitespace-nowrap",
-                      item.code === style.code
-                        ? "border-(--hw-accent) ring-1 ring-(--hw-accent)"
-                        : "border-(--hw-muted)/50 hover:border-(--hw-text)",
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      style={item.cssVars}
-                      className="h-7 w-7 rounded-full border border-(--hw-accent) bg-linear-135 from-(--hw-bg) from-50% to-(--hw-accent) to-50%"
-                    />
-                    {item.name}
-                  </button>
-                ))}
+            {isNaming && (
+              <div className="mb-7 grid grid-cols-2 gap-x-6 gap-y-5">
+                <HeroField
+                  label="Chú rể"
+                  autoFocus
+                  value={groomName}
+                  maxLength={40}
+                  placeholder={style.groomName}
+                  onChange={(event) => setGroomName(event.target.value)}
+                />
+                <HeroField
+                  label="Cô dâu"
+                  value={brideName}
+                  maxLength={40}
+                  placeholder={style.brideName}
+                  onChange={(event) => setBrideName(event.target.value)}
+                />
+                <HeroField
+                  className="col-span-2"
+                  label="Gửi tới khách"
+                  value={guestName}
+                  maxLength={60}
+                  placeholder="Cô Hạnh và gia đình"
+                  onChange={(event) => setGuestName(event.target.value)}
+                />
               </div>
-            </fieldset>
+            )}
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+              <button
+                type="submit"
+                className="inline-flex h-13 items-center gap-2 rounded-full bg-[#7A2430] px-7 text-base font-medium text-white transition-colors hover:bg-[#651B26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A2430]"
+              >
+                Làm thiệp của hai bạn <ArrowRight className="h-4 w-4" />
+              </button>
+              {isNaming ? (
+                <Link
+                  href={`/builder/demo?theme=${style.code}`}
+                  className="py-2.5 text-base underline underline-offset-4"
+                >
+                  Sửa thử, chưa cần tài khoản
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={startNaming}
+                  className="py-2.5 text-base underline underline-offset-4"
+                >
+                  Thử với tên hai bạn
+                </button>
+              )}
+            </div>
           </form>
         </div>
 
-        <div className="flex flex-col items-center gap-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <PhoneFrame className="w-[17.5rem] sm:w-[19rem]">
-            <img
-              src={getThemePhoneImage(style.code)}
-              alt={`Thiệp mẫu ${style.name}`}
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
+        <div className="relative flex flex-col items-center gap-6 self-stretch px-5 pt-9 pb-9 lg:justify-center lg:py-6">
+          <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+            <CrossFade
+              styles={styles}
+              current={style}
+              getSrc={(item) => item.photo}
+              className="scale-105 object-[50%_30%] blur-[3px]"
             />
-            {isLive && (
-              <LiveInvitation
-                key={`${style.code}-${openingRun}`}
-                themeCode={style.code}
-                {...names}
-                showOpening={openingRun > 0}
-                isTouchScrollable={false}
-              />
-            )}
-          </PhoneFrame>
-          <button
-            type="button"
-            onClick={() => {
-              setIsLive(true);
-              setOpeningRun((run) => run + 1);
-            }}
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-(--hw-muted)/50 px-5 text-sm hover:border-(--hw-text)"
-          >
-            <Play className="h-4 w-4" /> Xem lúc khách mở thiệp
-          </button>
-        </div>
+            <div className="absolute inset-0 bg-[#F8F3EA]/25" />
+            <div className="hw-leaf-light absolute -inset-10 opacity-60" />
+          </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start lg:self-start">
-          <button
-            type="submit"
-            form={formId}
-            className="inline-flex h-12 items-center gap-2 rounded-full bg-(--hw-text) px-6 text-base font-medium text-(--hw-bg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--hw-accent)"
-          >
-            Làm thiệp này <ArrowRight className="h-4 w-4" />
-          </button>
-          <Link
-            href={`/builder/demo?theme=${style.code}`}
-            className="py-2 text-sm underline underline-offset-4"
-          >
-            Sửa thử, chưa cần tài khoản
-          </Link>
+          <div className="relative">
+            <PhoneFrame className="w-[17rem] sm:w-[19rem] lg:w-[clamp(14rem,calc((100dvh-19rem)*0.46),20rem)]">
+              {stage !== "picture" && (
+                <LiveInvitation
+                  key={`${style.code}-${openingRun}`}
+                  themeCode={style.code}
+                  {...names}
+                  showOpening={openingRun > 0}
+                  isTouchScrollable={false}
+                />
+              )}
+              <div
+                className={cn(
+                  "pointer-events-none absolute inset-0 transition-opacity duration-700",
+                  stage === "live" && "opacity-0",
+                )}
+              >
+                <CrossFade
+                  styles={styles}
+                  current={style}
+                  getSrc={(item) => getThemePhoneImage(item.code)}
+                  className="object-top"
+                />
+              </div>
+            </PhoneFrame>
+          </div>
+
+          <div className="relative flex flex-col items-center gap-4 rounded-[1.75rem] bg-white/80 px-4 pt-4 pb-2 shadow-[0_18px_40px_-20px_rgb(70_45_25/0.5)] backdrop-blur-xl">
+            <div role="group" aria-label="Đổi kiểu thiệp" className="flex gap-2.5">
+              {styles.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  aria-label={item.name}
+                  aria-pressed={item.code === style.code}
+                  onClick={() => chooseStyle(item)}
+                  className={cn(
+                    "h-19 w-12 overflow-hidden rounded-lg ring-offset-2 transition-transform duration-300",
+                    item.code === style.code
+                      ? "-translate-y-1 ring-2 ring-[#7A2430]"
+                      : "ring-1 ring-stone-900/10 hover:-translate-y-0.5",
+                  )}
+                >
+                  <img src={getThemePhoneImage(item.code)} alt="" className="h-full w-full object-cover object-top" />
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setStage("live");
+                setOpeningRun((run) => run + 1);
+              }}
+              className="inline-flex h-11 items-center gap-2 px-3 text-sm font-medium"
+            >
+              <Play className="h-4 w-4" /> Xem lúc khách mở thiệp
+            </button>
+          </div>
         </div>
       </div>
     </section>
