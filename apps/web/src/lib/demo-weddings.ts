@@ -31,6 +31,22 @@ const PHOTOS = {
   "golden-solstice": PORTRAIT,
   "pine-veil": SQUARE,
   "pine-forest": LANDSCAPE,
+  "hanoi-bw": LANDSCAPE,
+  "hanoi-bw-detail": PORTRAIT,
+  "phuquoc-beach": LANDSCAPE,
+  "phuquoc-portrait": PORTRAIT,
+  "ivory-orchid": PORTRAIT,
+  "ivory-orchid-close": PORTRAIT,
+  "ivory-orchid-garden": LANDSCAPE,
+  "navy-harbor": PORTRAIT,
+  "navy-harbor-wide": LANDSCAPE,
+  "burgundy-candle": PORTRAIT,
+  "burgundy-candle-close": SQUARE,
+  "ocean-cliff": PORTRAIT,
+  "ocean-cliff-smile": PORTRAIT,
+  "ocean-cliff-wide": LANDSCAPE,
+  "garnet-velvet": PORTRAIT,
+  "garnet-camellia": SQUARE,
 } satisfies Record<string, Pick<GalleryImage, "aspectRatio">>;
 
 type PhotoName = keyof typeof PHOTOS;
@@ -239,14 +255,14 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
       address: "Quận Hoàn Kiếm, Hà Nội",
     },
     tagline: "Hai gia đình trân trọng kính mời bạn tới chung vui",
-    cover: "newsprint-bw",
+    cover: "hanoi-bw",
     story: [
       {
         dateLabel: "Số ra tháng 4, 2020",
         title: "Hàng xóm bỗng thành người yêu",
         story:
           "Sống đối diện nhau bốn năm, hai nhân vật chính chỉ chào nhau trong thang máy. Tới đợt cả khu phải ở nhà, anh Huy mang sang một ổ bánh mì tự nướng cháy cạnh. Chị Chi ăn hết và nhận xét là ngon. Mối quan hệ bắt đầu từ lời nói dối dễ thương đó.",
-        photo: "editorial-studio",
+        photo: "hanoi-bw-detail",
       },
       {
         dateLabel: "Số ra tháng 2, 2027",
@@ -255,8 +271,8 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
       },
     ],
     gallery: [
-      ["newsprint-bw", "Hai nhân vật chính trên phố"],
-      ["editorial-studio", "Chuẩn bị họp báo"],
+      ["hanoi-bw", "Hai nhân vật chính trên phố cổ"],
+      ["hanoi-bw-detail", "Bó tulip trắng trên đường Phan Đình Phùng"],
       ["bw-bouquet", "Bó hoa sắp được tung"],
     ],
     families: {
@@ -284,25 +300,25 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
       address: "Quận 7, TP. Hồ Chí Minh",
     },
     tagline: "Hành lý chỉ cần một nụ cười và cái bụng đói",
-    cover: "pine-forest",
+    cover: "phuquoc-beach",
     story: [
       {
         dateLabel: "Đà Nẵng, 2022",
         title: "Trễ chuyến bay",
         story: "Hai người lạ cùng lỡ chuyến 21 giờ, ngồi ăn chung một tô mì ở sân bay tới sáng.",
-        photo: "film-moment",
+        photo: "phuquoc-portrait",
       },
       {
-        dateLabel: "Đà Lạt, 2025",
+        dateLabel: "Phú Quốc, 2026",
         title: "Chuyến đi thứ mười hai",
-        story: "Lạc trong rừng thông hai tiếng. Phi bảo cố tình, để có chỗ vắng mà cầu hôn.",
-        photo: "pine-forest",
+        story: "Đi dạo chân trần lúc hoàng hôn. Phi bảo cố tình chọn bãi vắng để cầu hôn.",
+        photo: "phuquoc-beach",
       },
     ],
     gallery: [
-      ["pine-forest", "Đà Lạt, tháng 11"],
-      ["pine-veil", "Trước giờ lên đường"],
-      ["golden-solstice", "Điểm dừng số 12"],
+      ["phuquoc-beach", "An Thới lúc 5 giờ chiều"],
+      ["phuquoc-portrait", "Chân trần trên cát ướt"],
+      ["ocean-cliff-wide", "Đường ven biển miền Trung"],
       ["film-moment", "Ảnh dán hộ chiếu, bản không được duyệt"],
     ],
     dressCode: {
@@ -326,13 +342,13 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
       address: "Quận 2, TP. Hồ Chí Minh",
     },
     astrologyBadge: "Sư Tử (Lửa) × Bạch Dương (Lửa)",
-    cover: "pine-veil",
+    cover: "garnet-velvet",
     story: [
       {
         dateLabel: "Tháng 8, 2022",
         title: "Hai đứa nóng tính",
         story: "Lần đầu gặp đã cãi nhau vì một chỗ đậu xe. Lần thứ hai thì đi chung xe.",
-        photo: "pine-veil",
+        photo: "garnet-camellia",
       },
       {
         dateLabel: "Tháng 1, 2027",
@@ -341,9 +357,9 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
       },
     ],
     gallery: [
+      ["garnet-velvet", "Bó trà mi đỏ của Minh Anh"],
+      ["garnet-camellia", "Ánh đèn ấm"],
       ["golden-solstice", "Nắng cuối ngày"],
-      ["pine-forest", "Sáng sớm trên đồi"],
-      ["pine-veil"],
       ["luxury-lights", "Đèn vàng, tiệc tối"],
     ],
     dressCode: {
@@ -367,13 +383,13 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
       address: "Quận Sơn Trà, Đà Nẵng",
     },
     astrologyBadge: "Bọ Cạp (Nước) × Song Ngư (Nước)",
-    cover: "luxury-steps",
+    cover: "navy-harbor",
     story: [
       {
         dateLabel: "Tháng 7, 2021",
         title: "Tin nhắn lúc nửa đêm",
         story: "Nam hỏi Linh còn thức không. Linh bảo ngủ rồi. Hai đứa nhắn tới bốn giờ sáng.",
-        photo: "luxury-lights",
+        photo: "navy-harbor-wide",
       },
       {
         dateLabel: "Tháng 9, 2026",
@@ -382,9 +398,9 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
       },
     ],
     gallery: [
+      ["navy-harbor", "Biển lúc chạng vạng"],
+      ["navy-harbor-wide", "Đèn tàu ngoài khơi"],
       ["luxury-lights", "Lúc lên đèn"],
-      ["luxury-steps"],
-      ["newsprint-bw", "Bậc thang cũ"],
       ["bw-bouquet"],
     ],
     dressCode: {
@@ -485,22 +501,22 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Kim Ngân",
     brideCeremony: { at: "2027-05-22T09:00", venueName: "Tư gia Nhà Gái", address: "Thành phố Thủ Dầu Một, Bình Dương" },
     groomCeremony: { at: "2027-05-23T11:00", venueName: "Nhà hàng tiệc cưới, sảnh Ngọc Lan", address: "Quận Tân Bình, TP. Hồ Chí Minh" },
-    cover: "editorial-studio",
+    cover: "ivory-orchid",
     story: [
       {
         dateLabel: "Tháng 3, 2021",
         title: "Lá thư gửi nhầm",
         story: "Hoàng gửi nhầm địa chỉ một bưu phẩm. Ngân mang trả tận nơi, kèm một tờ giấy ghi số điện thoại.",
-        photo: "film-moment",
+        photo: "ivory-orchid-garden",
       },
       {
         dateLabel: "Tháng 10, 2026",
         title: "Lá thư thứ 100",
         story: "Trong phong bì lần này không có thư, chỉ có một chiếc nhẫn.",
-        photo: "studio-bouquet",
+        photo: "ivory-orchid-close",
       },
     ],
-    gallery: [["editorial-studio"], ["studio-bouquet"], ["film-moment"], ["studio-portrait"]],
+    gallery: [["ivory-orchid"], ["ivory-orchid-garden"], ["ivory-orchid-close"], ["studio-bouquet"]],
     families: {
       groomParents: "Ông Đặng Việt Dũng\nBà Vũ Thị Hoa",
       brideParents: "Ông Phan Văn Tài\nBà Ngô Thị Kim",
@@ -517,22 +533,22 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Thảo Linh",
     brideCeremony: { at: "2027-02-27T09:30", venueName: "Tư gia Nhà Gái", address: "Quận Cái Răng, Cần Thơ" },
     groomCeremony: { at: "2027-02-28T17:30", venueName: "Nhà hàng ven sông", address: "Quận Ninh Kiều, Cần Thơ" },
-    cover: "film-moment",
+    cover: "ocean-cliff-smile",
     story: [
       {
         dateLabel: "Mùa hoa 2022",
         title: "Bó hoa cuối ngày",
         story: "Việt mua bó hoa ế của Linh ba hôm liền. Hôm thứ tư thì mua luôn hai ly trà.",
-        photo: "studio-bouquet",
+        photo: "ocean-cliff-wide",
       },
       {
         dateLabel: "Tháng 8, 2026",
         title: "Tiệm hoa đóng cửa sớm",
         story: "Tối đó tiệm chỉ còn một khách, một bó mẫu đơn và một câu hỏi.",
-        photo: "studio-portrait",
+        photo: "ocean-cliff",
       },
     ],
-    gallery: [["studio-bouquet"], ["editorial-studio"], ["studio-portrait"], ["film-moment"]],
+    gallery: [["ocean-cliff-smile"], ["ocean-cliff"], ["ocean-cliff-wide"], ["studio-bouquet"]],
     dressCode: {
       title: "Trang phục gợi ý",
       note: "Hồng phấn, kem, đỏ hồng.",
@@ -573,22 +589,22 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Ngọc Lan",
     brideCeremony: { at: "2027-06-26T16:00", venueName: "Tư gia Nhà Gái", address: "Thành phố Vũng Tàu" },
     groomCeremony: { at: "2027-06-27T18:00", venueName: "Khách sạn bên bờ biển", address: "Thành phố Vũng Tàu" },
-    cover: "luxury-steps",
+    cover: "navy-harbor",
     story: [
       {
         dateLabel: "Tháng 7, 2020",
         title: "Chuyến tàu đêm",
         story: "Cùng toa, khác giường. Tới ga cuối thì đã biết hết chuyện của nhau.",
-        photo: "luxury-lights",
+        photo: "navy-harbor-wide",
       },
       {
         dateLabel: "Tháng 12, 2026",
         title: "Tối cuối năm",
         story: "Pháo hoa nổ đúng lúc Lan gật đầu, nên Phú phải hỏi lại lần nữa.",
-        photo: "newsprint-bw",
+        photo: "luxury-lights",
       },
     ],
-    gallery: [["luxury-lights"], ["luxury-steps"], ["bw-bouquet"], ["newsprint-bw"]],
+    gallery: [["navy-harbor"], ["navy-harbor-wide"], ["luxury-steps"], ["bw-bouquet"]],
     dressCode: {
       title: "Trang phục gợi ý",
       note: "Xanh đêm, xám bạc, trắng.",
@@ -601,22 +617,22 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Hải Yến",
     brideCeremony: { at: "2027-12-25T09:00", venueName: "Tư gia Nhà Gái", address: "Huyện Hoài Đức, Hà Nội" },
     groomCeremony: { at: "2027-12-26T10:30", venueName: "Trung tâm tiệc cưới, sảnh Hồng Ngọc", address: "Quận Cầu Giấy, Hà Nội" },
-    cover: "quiet-luxury",
+    cover: "burgundy-candle",
     story: [
       {
         dateLabel: "Mùa đông 2021",
         title: "Ly vang làm đổ",
         story: "Nam làm đổ ly vang lên váy Yến. Tiền giặt trả góp bằng bữa tối, tới giờ chưa xong.",
-        photo: "luxury-lights",
+        photo: "burgundy-candle-close",
       },
       {
         dateLabel: "Tháng 9, 2027",
         title: "Ăn hỏi ngày mưa",
         story: "Bảy tráp lễ, một cơn mưa rào, và bà ngoại bảo mưa là lộc.",
-        photo: "ao-dai-heritage",
+        photo: "garnet-camellia",
       },
     ],
-    gallery: [["quiet-luxury"], ["ao-dai-heritage"], ["luxury-lights"], ["heritage-portrait"]],
+    gallery: [["burgundy-candle"], ["burgundy-candle-close"], ["garnet-camellia"], ["luxury-lights"]],
     families: {
       groomParents: "Ông Trần Đức Thịnh\nBà Nguyễn Thị Loan",
       brideParents: "Ông Lê Văn Hải\nBà Bùi Thị Vân",
@@ -633,13 +649,13 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Diệu Hiền",
     brideCeremony: { at: "2027-11-06T09:00", venueName: "Tư gia Nhà Gái", address: "Thành phố Buôn Ma Thuột, Đắk Lắk" },
     groomCeremony: { at: "2027-11-07T11:00", venueName: "Nhà hàng giữa rẫy cà phê", address: "Thành phố Buôn Ma Thuột, Đắk Lắk" },
-    cover: "golden-solstice",
+    cover: "phuquoc-portrait",
     story: [
       {
         dateLabel: "Mùa thu 2021",
         title: "Ly ca cao nóng",
         story: "Hiền pha hơi ngọt. Khang uống hết rồi khen đắng vừa.",
-        photo: "pine-veil",
+        photo: "phuquoc-beach",
       },
       {
         dateLabel: "Tháng 1, 2027",
@@ -648,7 +664,7 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
         photo: "pine-forest",
       },
     ],
-    gallery: [["golden-solstice"], ["pine-forest"], ["studio-bouquet"], ["pine-veil"]],
+    gallery: [["phuquoc-portrait"], ["phuquoc-beach"], ["golden-solstice"], ["pine-veil"]],
     dressCode: {
       title: "Trang phục gợi ý",
       note: "Nâu, be, kem sữa.",
@@ -661,22 +677,22 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Quỳnh Như",
     brideCeremony: { at: "2027-07-03T09:00", venueName: "Tư gia Nhà Gái", address: "Quận Hải Châu, Đà Nẵng" },
     groomCeremony: { at: "2027-07-04T17:30", venueName: "Nhà hàng nhìn ra biển", address: "Quận Sơn Trà, Đà Nẵng" },
-    cover: "film-moment",
+    cover: "ocean-cliff",
     story: [
       {
         dateLabel: "Hè 2021",
         title: "Lớp học bơi",
         story: "Như dạy, Công học. Học mãi không biết bơi để khỏi phải tốt nghiệp.",
-        photo: "film-moment",
+        photo: "ocean-cliff-wide",
       },
       {
         dateLabel: "Tháng 5, 2026",
         title: "Bình minh Mỹ Khê",
         story: "Năm giờ sáng, hai đứa, một chiếc nhẫn và rất nhiều cát.",
-        photo: "studio-portrait",
+        photo: "ocean-cliff-smile",
       },
     ],
-    gallery: [["editorial-studio"], ["film-moment"], ["studio-portrait"], ["studio-bouquet"]],
+    gallery: [["ocean-cliff"], ["ocean-cliff-wide"], ["ocean-cliff-smile"], ["phuquoc-beach"]],
     dressCode: {
       title: "Trang phục gợi ý",
       note: "Xanh biển, xanh nhạt, trắng.",
@@ -717,7 +733,7 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Thúy Nga",
     brideCeremony: { at: "2027-01-23T09:00", venueName: "Tư gia Nhà Gái", address: "Thành phố Nam Định" },
     groomCeremony: { at: "2027-01-24T11:00", venueName: "Nhà hàng tiệc cưới", address: "Thành phố Nam Định" },
-    cover: "quiet-luxury",
+    cover: "luxury-steps",
     story: [
       {
         dateLabel: "Mùa đông 2019",
@@ -732,7 +748,7 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
         photo: "golden-solstice",
       },
     ],
-    gallery: [["quiet-luxury"], ["golden-solstice"], ["luxury-steps"], ["luxury-lights"]],
+    gallery: [["luxury-steps"], ["luxury-lights"], ["golden-solstice"], ["quiet-luxury"]],
     dressCode: {
       title: "Trang phục gợi ý",
       note: "Nâu, be, trắng ngà.",
@@ -745,22 +761,22 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Khánh Phượng",
     brideCeremony: { at: "2027-02-13T08:00", venueName: "Tư gia Nhà Gái", address: "Thành phố Tuy Hòa, Phú Yên" },
     groomCeremony: { at: "2027-02-14T10:30", venueName: "Trung tâm tiệc cưới", address: "Thành phố Quy Nhơn, Bình Định" },
-    cover: "ao-dai-heritage",
+    cover: "garnet-velvet",
     story: [
       {
         dateLabel: "Tết 2021",
         title: "Mùng Hai đi lạc nhà",
         story: "Vinh chúc Tết nhầm nhà. Ba Phượng mời ở lại ăn cơm luôn.",
-        photo: "heritage-portrait",
+        photo: "garnet-camellia",
       },
       {
         dateLabel: "Tháng 8, 2026",
         title: "Áo dài mẹ may",
         story: "Mẹ may sẵn hai chiếc áo đỏ, rồi hỏi hai đứa định bao giờ mặc.",
-        photo: "heritage-lotus",
+        photo: "burgundy-candle-close",
       },
     ],
-    gallery: [["ao-dai-heritage"], ["heritage-portrait"], ["heritage-lotus"]],
+    gallery: [["garnet-velvet"], ["garnet-camellia"], ["burgundy-candle-close"]],
     families: {
       groomParents: "Ông Lưu Bá Dương\nBà Lê Thị Hòa",
       brideParents: "Ông Võ Văn Thượng\nBà Vũ Thị Bảy",
@@ -777,22 +793,22 @@ const DEMO_WEDDINGS: Record<ThemeCode, DemoWedding> = {
     brideName: "Kiều Trang",
     brideCeremony: { at: "2027-10-09T09:00", venueName: "Nhà cổ của ông ngoại", address: "Quận Ba Đình, Hà Nội" },
     groomCeremony: { at: "2027-10-10T17:00", venueName: "Biệt thự kiểu Pháp", address: "Quận Hoàn Kiếm, Hà Nội" },
-    cover: "studio-portrait",
+    cover: "ivory-orchid-close",
     story: [
       {
         dateLabel: "Mùa thu 2020",
         title: "Tiệm đồ cũ",
         story: "Hai người cùng nhìn vào một tấm gương cũ, và thấy nhau trong đó.",
-        photo: "newsprint-bw",
+        photo: "ivory-orchid-garden",
       },
       {
         dateLabel: "Tháng 4, 2027",
         title: "Tấm gương của bà",
         story: "Bà cho hai đứa tấm gương hồi môn, dặn mỗi sáng soi chung.",
-        photo: "bw-bouquet",
+        photo: "ivory-orchid",
       },
     ],
-    gallery: [["luxury-steps"], ["newsprint-bw"], ["bw-bouquet"], ["luxury-lights"]],
+    gallery: [["ivory-orchid-close"], ["ivory-orchid"], ["ivory-orchid-garden"], ["hanoi-bw"]],
     dressCode: {
       title: "Trang phục gợi ý",
       note: "Kem, nâu đồng, xám khói.",

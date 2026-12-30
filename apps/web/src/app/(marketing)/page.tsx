@@ -18,11 +18,11 @@ export const dynamic = "force-dynamic";
 
 /** Five looks as far apart as possible, each in front of a photo of the same mood. */
 const HERO_THEMES: Array<{ code: ThemeCode; photo: string }> = [
-  { code: "letter-blush-01", photo: "/demo/golden-solstice.webp" },
-  { code: "quiet-luxury-01", photo: "/demo/luxury-lights.webp" },
+  { code: "letter-blush-01", photo: "/demo/ocean-cliff-wide.webp" },
+  { code: "quiet-luxury-01", photo: "/demo/burgundy-candle.webp" },
   { code: "neo-traditional-01", photo: "/demo/ao-dai-heritage.webp" },
-  { code: "antique-mirror-01", photo: "/demo/studio-portrait.webp" },
-  { code: "seoul-lookbook-01", photo: "/demo/film-moment.webp" },
+  { code: "antique-mirror-01", photo: "/demo/ivory-orchid-garden.webp" },
+  { code: "seoul-lookbook-01", photo: "/demo/phuquoc-beach.webp" },
 ];
 
 const FEATURED_THEMES: ThemeCode[] = [
