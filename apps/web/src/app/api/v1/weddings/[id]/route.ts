@@ -4,7 +4,8 @@ import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
 import { invalidateCache } from "@/lib/redis";
-import { slugifyVietnamese } from "@/lib/sanitize";
+import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
+import { isUsableSlug } from "@/lib/slug";
 
 const updateWeddingSchema = z.object({
   slug: z.string().min(3).max(64).optional(),
@@ -15,6 +16,10 @@ const updateWeddingSchema = z.object({
   moderateWishes: z.boolean().optional(),
   contentJson: WeddingContentSchema.optional(),
 });
+
+function defaultOgTitle(groomName: string, brideName: string): string {
+  return `Thiệp cưới ${groomName} & ${brideName}`;
+}
 
 export async function GET(
   _request: Request,
@@ -63,16 +68,45 @@ export async function PATCH(
     const input = updateWeddingSchema.parse(body);
 
     const nextSlug = input.slug ? slugifyVietnamese(input.slug) : undefined;
-    if (nextSlug && nextSlug !== existing.slug) {
+    if (nextSlug !== undefined && nextSlug !== existing.slug) {
+      if (!isUsableSlug(nextSlug)) {
+        return apiError("VALIDATION_ERROR", "Đường dẫn thiệp (slug) này không dùng được.", 400);
+      }
       const collision = await prisma.wedding.findUnique({ where: { slug: nextSlug } });
       if (collision) {
         return apiError("CONFLICT", "Đường dẫn thiệp (slug) này đã có người sử dụng.", 409);
       }
     }
 
+    if (input.themeId && input.themeId !== existing.themeId) {
+      const theme = await prisma.theme.findUnique({ where: { id: input.themeId } });
+      if (!theme || !theme.isActive) {
+        return apiError("NOT_FOUND", "Không tìm thấy mẫu thiệp.", 404);
+      }
+    }
+
+    // `groomName` / `brideName` columns feed the dashboard and share cards, so keep them in step
+    // with the names edited inside the invitation content.
+    let nameUpdate: { groomName: string; brideName: string; ogTitle?: string } | undefined;
+    if (input.contentJson) {
+      const groomName = sanitizePlainText(input.contentJson.heroData.groomName, 100);
+      const brideName = sanitizePlainText(input.contentJson.heroData.brideName, 100);
+      if (!groomName || !brideName) {
+        return apiError("VALIDATION_ERROR", "Vui lòng nhập đủ tên Chú rể và Cô dâu.", 400);
+      }
+      const hasDefaultOgTitle =
+        existing.ogTitle === defaultOgTitle(existing.groomName, existing.brideName);
+      nameUpdate = {
+        groomName,
+        brideName,
+        ...(hasDefaultOgTitle ? { ogTitle: defaultOgTitle(groomName, brideName) } : {}),
+      };
+    }
+
     const updated = await prisma.wedding.update({
       where: { id },
       data: {
+        ...nameUpdate,
         ...(nextSlug ? { slug: nextSlug } : {}),
         ...(input.themeId ? { themeId: input.themeId } : {}),
         ...(input.ogImage !== undefined ? { ogImage: input.ogImage } : {}),
