@@ -37,42 +37,58 @@ export function isWeddingExpired(wedding: Pick<CachedPublicWedding, "expiresAt">
   return new Date(wedding.expiresAt).getTime() < Date.now();
 }
 
-export async function getCachedPublicWedding(slug: string): Promise<CachedPublicWedding | null> {
+/** Lookups under way, by slug. */
+const pendingLookups = new Map<string, Promise<CachedPublicWedding | null>>();
+
+/**
+ * The invitation behind a link, or null when there is none. Throws when the database cannot answer:
+ * guests must not be told that a real invitation does not exist.
+ *
+ * Guests who arrive together share one lookup, so a crowd opening a link that is not cached yet
+ * costs the database a single query.
+ */
+export function getCachedPublicWedding(slug: string): Promise<CachedPublicWedding | null> {
+  const pending = pendingLookups.get(slug);
+  if (pending) return pending;
+  const lookup = loadPublicWedding(slug).finally(() => pendingLookups.delete(slug));
+  pendingLookups.set(slug, lookup);
+  return lookup;
+}
+
+async function loadPublicWedding(slug: string): Promise<CachedPublicWedding | null> {
   const cacheKey = `wedding:public:${slug}`;
   const cached = await getCachedJson<CachedPublicWedding>(cacheKey);
   if (cached) {
     return cached;
   }
 
-  const wedding = await prisma.wedding
-    .findUnique({
-      where: { slug },
-      select: {
-        id: true,
-        slug: true,
-        status: true,
-        packageTier: true,
-        expiresAt: true,
-        groomName: true,
-        brideName: true,
-        groomZodiac: true,
-        brideZodiac: true,
-        groomNguHanh: true,
-        brideNguHanh: true,
-        contentJson: true,
-        ogImage: true,
-        ogTitle: true,
-        ogDescription: true,
-        theme: { select: { code: true, name: true, tier: true } },
-        wishes: {
-          where: { isApproved: true },
-          orderBy: { createdAt: "desc" },
-          take: 50,
-          select: { id: true, guestName: true, message: true, createdAt: true },
-        },
+  const wedding = await prisma.wedding.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      slug: true,
+      status: true,
+      packageTier: true,
+      expiresAt: true,
+      groomName: true,
+      brideName: true,
+      groomZodiac: true,
+      brideZodiac: true,
+      groomNguHanh: true,
+      brideNguHanh: true,
+      contentJson: true,
+      ogImage: true,
+      ogTitle: true,
+      ogDescription: true,
+      theme: { select: { code: true, name: true, tier: true } },
+      wishes: {
+        where: { isApproved: true },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        select: { id: true, guestName: true, message: true, createdAt: true },
       },
-    })
-    .catch(() => null);
+    },
+  });
 
   if (!wedding || wedding.status === "ARCHIVED") {
     return null;
