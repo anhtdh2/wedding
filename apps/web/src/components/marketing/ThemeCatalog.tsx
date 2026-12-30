@@ -8,8 +8,12 @@ import { PACKAGE_NAMES, PAID_TIERS } from "@/lib/package-tiers";
 import { getCreateWeddingHref } from "@/lib/theme-copy";
 import { filterThemes, NO_FILTERS, STYLE_FILTERS } from "@/lib/theme-filters";
 import { THEME_NGU_HANH, THEME_TAG_LABELS } from "@/lib/theme-tags";
+import { useShowMore } from "@/lib/use-show-more";
 import { QuickPreview } from "./QuickPreview";
+import { ShowMoreButton } from "./ShowMoreButton";
 import { ThemeCard } from "./ThemeCard";
+
+const PAGE_SIZE = 24;
 
 const NGU_HANH_DOTS: Record<string, string> = {
   KIM: "bg-stone-300",
@@ -52,7 +56,8 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
 export function ThemeCatalog({ themes }: { themes: CatalogTheme[] }) {
   const [filters, setFilters] = React.useState(NO_FILTERS);
   const [preview, setPreview] = React.useState<CatalogTheme | null>(null);
-  const shown = filterThemes(themes, filters);
+  const found = filterThemes(themes, filters);
+  const { shown, remaining, showMore } = useShowMore(found, PAGE_SIZE, JSON.stringify(filters));
 
   return (
     <>
@@ -98,10 +103,10 @@ export function ThemeCatalog({ themes }: { themes: CatalogTheme[] }) {
       </div>
 
       <p aria-live="polite" className="mt-8 text-sm text-stone-600">
-        {shown.length} mẫu
+        {found.length} mẫu
       </p>
 
-      {shown.length === 0 ? (
+      {found.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-stone-300 px-6 py-14 text-center">
           <p className="text-stone-700">Chưa có mẫu nào khớp cả ba lựa chọn này.</p>
           <Button variant="outline" className="mt-4" onClick={() => setFilters(NO_FILTERS)}>
@@ -124,6 +129,7 @@ export function ThemeCatalog({ themes }: { themes: CatalogTheme[] }) {
           ))}
         </ul>
       )}
+      <ShowMoreButton remaining={remaining} onClick={showMore} />
       {preview && <QuickPreview theme={preview} onClose={() => setPreview(null)} />}
     </>
   );

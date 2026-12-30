@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, Monitor, Pencil, Rocket, Save, Smartphone, Users } from "lucide-react";
 import type { WeddingContent } from "@happywed/themes";
-import { getDemoSlug } from "@happywed/themes/registry";
+import { getDemoSlug } from "@happywed/themes/families";
 import { Badge, Button, cn } from "@happywed/ui";
 import { useAutoSave, type AutoSaveState } from "@/hooks/use-auto-save";
 import { requestApi } from "@/lib/api-client";

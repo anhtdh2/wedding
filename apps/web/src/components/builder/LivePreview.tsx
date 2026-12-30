@@ -23,10 +23,11 @@ export const LivePreview = React.memo(function LivePreview({
   openingRun,
 }: LivePreviewProps) {
   return (
-    // `translate-z-0` makes this frame the box for the theme's fixed elements (music button, dialogs)
+    // `translate-z-0` makes this frame the box for the theme's fixed elements (music button, dialogs), and
+    // `--hw-screen` tells the theme that the frame, not the browser window, is one screen high
     <div
       className={cn(
-        "h-full w-full translate-z-0 overflow-hidden rounded-[2rem] border border-stone-300 bg-white shadow-2xl",
+        "h-full w-full translate-z-0 [container-type:size] [--hw-screen:100cqh] overflow-hidden rounded-[2rem] border border-stone-300 bg-white shadow-2xl",
         viewport === "mobile" ? "max-h-[844px] max-w-[390px]" : "max-w-3xl",
       )}
     >

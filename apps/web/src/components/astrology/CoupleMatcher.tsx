@@ -1,18 +1,21 @@
 "use client";
 
 import * as React from "react";
-import type { CoupleSynergyResult, ScoredThemeRecommendation } from "@happywed/astrology";
-import { isThemeCode } from "@happywed/themes/registry";
+import type { CoupleSynergyResult, ScoredThemeRecommendation, ThemeMatchCandidate } from "@happywed/astrology";
 import { Button } from "@happywed/ui";
 import { QuickPreview } from "@/components/marketing/QuickPreview";
+import { ShowMoreButton } from "@/components/marketing/ShowMoreButton";
 import { ThemeCard } from "@/components/marketing/ThemeCard";
 import type { CatalogTheme } from "@/lib/catalog";
+import { useShowMore } from "@/lib/use-show-more";
 import { SynergyCard } from "./SynergyCard";
 import { ZodiacWheel } from "./ZodiacWheel";
 
+const PAGE_SIZE = 24;
+
 interface Match {
   synergy: CoupleSynergyResult;
-  recommendedThemes: ScoredThemeRecommendation[];
+  recommendedThemes: Array<ScoredThemeRecommendation<ThemeMatchCandidate & CatalogTheme>>;
 }
 
 function DateField({
@@ -59,6 +62,8 @@ export function CoupleMatcher({
   const [match, setMatch] = React.useState<Match | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [preview, setPreview] = React.useState<CatalogTheme | null>(null);
+
+  const { shown, remaining, showMore } = useShowMore(match?.recommendedThemes ?? [], limit ?? PAGE_SIZE);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -109,23 +114,19 @@ export function CoupleMatcher({
         <div className="mt-10 space-y-10">
           <SynergyCard synergy={match.synergy} />
           <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-4">
-            {match.recommendedThemes.slice(0, limit).map(({ theme, matchScore, matchReasons }) => {
-              const { code } = theme;
-              if (!isThemeCode(code)) return null;
-              const card = { ...theme, code };
-              return (
-                <li key={code}>
-                  <ThemeCard
-                    theme={card}
-                    onPreview={() => setPreview(card)}
-                    note={matchReasons.join(". ") || undefined}
-                  >
-                    <span className="tabular-nums">Hợp {matchScore}/100</span>
-                  </ThemeCard>
-                </li>
-              );
-            })}
+            {shown.map(({ theme, matchScore, matchReasons }) => (
+              <li key={theme.code}>
+                <ThemeCard
+                  theme={theme}
+                  onPreview={() => setPreview(theme)}
+                  note={matchReasons.join(". ") || undefined}
+                >
+                  <span className="tabular-nums">Hợp {matchScore}/100</span>
+                </ThemeCard>
+              </li>
+            ))}
           </ul>
+          {limit === undefined && <ShowMoreButton remaining={remaining} onClick={showMore} />}
         </div>
       )}
       {preview && <QuickPreview theme={preview} onClose={() => setPreview(null)} />}

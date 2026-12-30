@@ -2,6 +2,7 @@
 
 import { Play } from "lucide-react";
 import type { WeddingContent } from "@happywed/themes";
+import { getThemeFamily, THEME_FAMILIES } from "@happywed/themes/families";
 import { Badge, Button } from "@happywed/ui";
 import {
   AMBIENT_EFFECTS,
@@ -20,7 +21,21 @@ const FONT_VARIABLES: Record<string, string> = {
   "Playfair Display": "var(--font-playfair)",
   "Noto Serif Display": "var(--font-noto-display)",
   "Pinyon Script": "var(--font-pinyon)",
+  "Great Vibes": "var(--font-great-vibes)",
+  "Alex Brush": "var(--font-alex-brush)",
+  WindSong: "var(--font-windsong)",
+  "Ms Madi": "var(--font-ms-madi)",
+  Fraunces: "var(--font-fraunces)",
+  Quicksand: "var(--font-quicksand)",
 };
+
+/** More than a hundred themes: under the name of their layout they can still be found in a list. */
+function groupByFamily(themes: BuilderTheme[]): Array<[label: string, themes: BuilderTheme[]]> {
+  return Object.entries(THEME_FAMILIES).flatMap(([family, { label }]) => {
+    const entries = themes.filter((theme) => getThemeFamily(theme.code) === family);
+    return entries.length > 0 ? [[label, entries] as [string, BuilderTheme[]]] : [];
+  });
+}
 
 const SWATCH_KEYS = ["bg", "primary", "accent", "text"] as const satisfies ReadonlyArray<
   keyof WeddingContent["colorPalette"]
@@ -51,6 +66,20 @@ export function DesignPanel({
     ...NGU_HANH_PALETTES,
   ];
 
+  const isCurrent = ({ fonts }: { fonts: WeddingContent["fonts"] }) =>
+    content.fonts.display === fonts.display && content.fonts.body === fonts.body;
+  // An older invitation may wear a pair that is no longer offered; it keeps its own tile
+  const fontPairings = FONT_PAIRINGS.some(isCurrent)
+    ? FONT_PAIRINGS
+    : [
+        {
+          fonts: content.fonts,
+          name: "Phông đang dùng",
+          note: `${content.fonts.display} và ${content.fonts.body}`,
+        },
+        ...FONT_PAIRINGS,
+      ];
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -71,15 +100,19 @@ export function DesignPanel({
           onChange={(event) => onThemeChange(event.target.value)}
           className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
         >
-          {themes.map((entry) => (
-            <option
-              key={entry.code}
-              value={entry.code}
-              disabled={entry.code !== theme.code && isThemeLocked(entry.tier)}
-            >
-              {entry.name}
-              {isThemeLocked(entry.tier) && " (cần gói Couture)"}
-            </option>
+          {groupByFamily(themes).map(([label, entries]) => (
+            <optgroup key={label} label={label}>
+              {entries.map((entry) => (
+                <option
+                  key={entry.code}
+                  value={entry.code}
+                  disabled={entry.code !== theme.code && isThemeLocked(entry.tier)}
+                >
+                  {entry.name}
+                  {isThemeLocked(entry.tier) && " (cần gói Couture)"}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <p className="text-xs text-stone-500">
@@ -116,7 +149,7 @@ export function DesignPanel({
       <div className="space-y-2">
         <PanelHeading>Cặp phông chữ</PanelHeading>
         <div className="grid gap-2">
-          {FONT_PAIRINGS.map(({ fonts, note }) => (
+          {fontPairings.map(({ fonts, name, note }) => (
             <ChoiceTile
               key={`${fonts.display}-${fonts.body}`}
               selected={
@@ -126,13 +159,12 @@ export function DesignPanel({
             >
               <span
                 style={{ fontFamily: FONT_VARIABLES[fonts.display] }}
-                className="block text-lg leading-snug"
+                className="block overflow-hidden px-1 py-1 text-xl leading-normal text-ellipsis whitespace-nowrap"
               >
-                {fonts.display}
+                {content.heroData.groomName} &amp; {content.heroData.brideName}
               </span>
-              <span className="block text-xs text-stone-500">
-                {fonts.body} · {note}
-              </span>
+              <span className="mt-0.5 block text-sm font-medium text-stone-800">{name}</span>
+              <span className="block text-xs text-stone-500">{note}</span>
             </ChoiceTile>
           ))}
         </div>
