@@ -1,4 +1,5 @@
 import Redis from "ioredis";
+import { withTimeout } from "./timeout";
 
 const globalForRedis = globalThis as unknown as {
   redisClient: Redis | null | undefined;
@@ -63,6 +64,19 @@ export async function invalidateCache(key: string): Promise<void> {
     await redis.del(key);
   } catch {
     // Non-fatal
+  }
+}
+
+/** Whether Redis answers in time. Never throws. */
+export async function isRedisReachable(timeoutMs: number): Promise<boolean> {
+  const redis = getRedisClient();
+  if (!redis) return false;
+  try {
+    // The client connects on its first command, and that command fails: connect before asking
+    if (redis.status === "wait") await withTimeout(redis.connect(), timeoutMs);
+    return (await withTimeout(redis.ping(), timeoutMs)) === "PONG";
+  } catch {
+    return false;
   }
 }
 

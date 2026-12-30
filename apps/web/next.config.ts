@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
+import { buildSecurityHeaders } from "./src/lib/security-headers";
 
 // Load monorepo root .env / .env.local so `apps/web` shares root configuration seamlessly
 function loadRootEnvFile(filePath: string) {
@@ -32,6 +33,19 @@ loadRootEnvFile(path.join(repoRoot, ".env.local"));
 loadRootEnvFile(path.join(repoRoot, ".env"));
 
 const nextConfig: NextConfig = {
+  // Opt-in, for the Docker image: `next start` does not work with a standalone build
+  ...(process.env.STANDALONE_BUILD === "true"
+    ? {
+        output: "standalone",
+        outputFileTracingRoot: repoRoot,
+        // Loaded by path at run time, so Next.js does not see that it is needed
+        outputFileTracingIncludes: {
+          "/**": [
+            "../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/*.so.node",
+          ],
+        },
+      }
+    : {}),
   transpilePackages: [
     "@happywed/ui",
     "@happywed/themes",
@@ -56,11 +70,11 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/(.*)",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-        ],
+        // Written into the build: a new R2_PUBLIC_URL needs a new build
+        headers: buildSecurityHeaders({
+          mediaUrl: process.env.R2_PUBLIC_URL,
+          isDevelopment: process.env.NODE_ENV === "development",
+        }),
       },
     ];
   },
