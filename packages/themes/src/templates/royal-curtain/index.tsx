@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { ROYAL_CURTAIN_PRESETS } from "../../presets/royal-curtain";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily, useVariant } from "../../shared/family";
 import { FamilyColumns } from "../../shared/FamilyColumns";
+import { Flower, getFlowerHabit } from "../../shared/Flower";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { CoverPhoto, DateLine } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
@@ -14,6 +17,7 @@ import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
+import type { CurtainVariant } from "../../variant";
 
 /** Song Hỷ Cát Tường: the red and gold card parents expect. Brocade, a gold double joy, painted peonies. */
 
@@ -27,13 +31,24 @@ function Backdrop() {
   return <div aria-hidden="true" className="hw-silk pointer-events-none absolute inset-0 opacity-80" />;
 }
 
-function Peony({ className }: { className: string }) {
+const FLOWER_SHADOW = "drop-shadow-[0_12px_18px_rgb(0_0_0/0.45)]";
+
+/** Flowers in the two bottom corners. A branch comes in from the sides instead. */
+function CornerFlowers() {
+  const { flower } = useVariant<CurtainVariant>();
+  if (getFlowerHabit(flower) === "branch") {
+    return (
+      <>
+        <Flower name={flower} className={`-bottom-[6%] -left-[47%] w-[76%] rotate-180 ${FLOWER_SHADOW}`} />
+        <Flower name={flower} className={`-right-[40%] bottom-[41%] w-[72%] ${FLOWER_SHADOW}`} />
+      </>
+    );
+  }
   return (
-    <img
-      src="/art/peony-crimson.webp"
-      alt=""
-      className={`pointer-events-none absolute max-w-none drop-shadow-[0_12px_18px_rgb(0_0_0/0.45)] ${className}`}
-    />
+    <>
+      <Flower name={flower} className={`-bottom-[7%] -left-[30%] w-[66%] rotate-6 ${FLOWER_SHADOW}`} />
+      <Flower name={flower} isMirrored className={`-right-[32%] -bottom-[8%] w-[62%] -rotate-3 ${FLOWER_SHADOW}`} />
+    </>
   );
 }
 
@@ -59,8 +74,7 @@ function Hero() {
           <Seal motif="joy" waxClassName="hw-gold" />
         </div>
       )}
-      <Peony className="-bottom-[7%] -left-[30%] w-[66%] rotate-6" />
-      <Peony className="-right-[32%] -bottom-[8%] w-[62%] -scale-x-100 -rotate-3" />
+      <CornerFlowers />
 
       <Reveal isFirstScreen className="relative px-6 pt-16">
         <p className="mx-auto max-w-[34ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
@@ -318,6 +332,8 @@ const SEAL = {
   ),
 };
 
-export function RoyalCurtainTheme(props: WeddingThemeProps) {
+function RoyalCurtainTheme(props: WeddingThemeProps) {
   return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} backdrop={<Backdrop />} />;
 }
+
+export default createFamily(ROYAL_CURTAIN_PRESETS, () => RoyalCurtainTheme);

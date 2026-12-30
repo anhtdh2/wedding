@@ -3,89 +3,35 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import type { WeddingThemeProps } from "@happywed/themes";
-import { toThemeCode, type ThemeCode } from "@happywed/themes/registry";
+import { getThemeFamily, type ThemeFamily } from "@happywed/themes/families";
 
-/** One chunk per theme: a guest on 4G downloads the theme of their invitation, not all of them. */
-const COMPONENTS: Record<ThemeCode, React.ComponentType<WeddingThemeProps>> = {
-  "seoul-lookbook-01": dynamic(() =>
-    import("@happywed/themes/templates/seoul-lookbook").then((m) => m.SeoulLookbookTheme),
-  ),
-  "royal-curtain-01": dynamic(() =>
-    import("@happywed/themes/templates/royal-curtain").then((m) => m.RoyalCurtainTheme),
-  ),
-  "quiet-luxury-01": dynamic(() =>
-    import("@happywed/themes/templates/quiet-luxury").then((m) => m.QuietLuxuryTheme),
-  ),
-  "vintage-film-01": dynamic(() =>
-    import("@happywed/themes/templates/vintage-film").then((m) => m.VintageFilmTheme),
-  ),
-  "newsprint-gazette-01": dynamic(() =>
-    import("@happywed/themes/templates/newsprint-gazette").then((m) => m.NewsprintGazetteTheme),
-  ),
-  "coastal-passport-01": dynamic(() =>
-    import("@happywed/themes/templates/coastal-passport").then((m) => m.CoastalPassportTheme),
-  ),
-  "zodiac-fire-01": dynamic(() =>
-    import("@happywed/themes/templates/zodiac-fire").then((m) => m.ZodiacFireTheme),
-  ),
-  "zodiac-water-01": dynamic(() =>
-    import("@happywed/themes/templates/zodiac-water").then((m) => m.ZodiacWaterTheme),
-  ),
-  "editorial-vogue-01": dynamic(() =>
-    import("@happywed/themes/templates/editorial-vogue").then((m) => m.EditorialVogueTheme),
-  ),
-  "neo-traditional-01": dynamic(() =>
-    import("@happywed/themes/templates/neo-traditional").then((m) => m.NeoTraditionalTheme),
-  ),
-  "letter-ivory-01": dynamic(() =>
-    import("@happywed/themes/templates/love-letter").then((m) => m.LoveLetterIvory),
-  ),
-  "letter-blush-01": dynamic(() =>
-    import("@happywed/themes/templates/love-letter").then((m) => m.LoveLetterBlush),
-  ),
-  "letter-sage-01": dynamic(() =>
-    import("@happywed/themes/templates/love-letter").then((m) => m.LoveLetterSage),
-  ),
-  "letter-navy-01": dynamic(() =>
-    import("@happywed/themes/templates/love-letter").then((m) => m.LoveLetterNavy),
-  ),
-  "letter-burgundy-01": dynamic(() =>
-    import("@happywed/themes/templates/love-letter").then((m) => m.LoveLetterBurgundy),
-  ),
-  "letter-cocoa-01": dynamic(() =>
-    import("@happywed/themes/templates/love-letter").then((m) => m.LoveLetterCocoa),
-  ),
-  "veil-ocean-01": dynamic(() =>
-    import("@happywed/themes/templates/color-veil").then((m) => m.ColorVeilTheme),
-  ),
-  "veil-forest-01": dynamic(() =>
-    import("@happywed/themes/templates/color-veil").then((m) => m.ColorVeilTheme),
-  ),
-  "veil-mocha-01": dynamic(() =>
-    import("@happywed/themes/templates/color-veil").then((m) => m.ColorVeilTheme),
-  ),
-  "veil-garnet-01": dynamic(() =>
-    import("@happywed/themes/templates/color-veil").then((m) => m.ColorVeilTheme),
-  ),
-  "antique-mirror-01": dynamic(() =>
-    import("@happywed/themes/templates/antique-mirror").then((m) => m.AntiqueMirrorTheme),
-  ),
-  "golden-joy-01": dynamic(() =>
-    import("@happywed/themes/templates/golden-joy").then((m) => m.GoldenJoyTheme),
-  ),
-  "storybook-sakura-01": dynamic(() =>
-    import("@happywed/themes/templates/storybook").then((m) => m.StorybookSakura),
-  ),
-  "storybook-maple-01": dynamic(() =>
-    import("@happywed/themes/templates/storybook").then((m) => m.StorybookMaple),
-  ),
-  "storybook-lotus-01": dynamic(() =>
-    import("@happywed/themes/templates/storybook").then((m) => m.StorybookLotus),
-  ),
+/** One chunk per family: a guest on 4G downloads the layout of their invitation, not all of them. */
+const FAMILIES: Record<ThemeFamily, React.ComponentType<WeddingThemeProps & { code: string }>> = {
+  "arch-frame": dynamic(() => import("@happywed/themes/templates/arch-frame")),
+  "love-letter": dynamic(() => import("@happywed/themes/templates/love-letter")),
+  "imperial-lacquer": dynamic(() => import("@happywed/themes/templates/imperial-lacquer")),
+  "split-editorial": dynamic(() => import("@happywed/themes/templates/split-editorial")),
+  "crystal-glass": dynamic(() => import("@happywed/themes/templates/crystal-glass")),
+  "bento-grid": dynamic(() => import("@happywed/themes/templates/bento-grid")),
+  "minimal-type": dynamic(() => import("@happywed/themes/templates/minimal-type")),
+  "color-veil": dynamic(() => import("@happywed/themes/templates/color-veil")),
+  "storybook": dynamic(() => import("@happywed/themes/templates/storybook")),
+  "antique-mirror": dynamic(() => import("@happywed/themes/templates/antique-mirror")),
+  "vintage-film": dynamic(() => import("@happywed/themes/templates/vintage-film")),
+  "seoul-lookbook": dynamic(() => import("@happywed/themes/templates/seoul-lookbook")),
+  "royal-curtain": dynamic(() => import("@happywed/themes/templates/royal-curtain")),
+  "coastal-passport": dynamic(() => import("@happywed/themes/templates/coastal-passport")),
+  "newsprint-gazette": dynamic(() => import("@happywed/themes/templates/newsprint-gazette")),
+  "golden-joy": dynamic(() => import("@happywed/themes/templates/golden-joy")),
+  "editorial-vogue": dynamic(() => import("@happywed/themes/templates/editorial-vogue")),
+  "quiet-luxury": dynamic(() => import("@happywed/themes/templates/quiet-luxury")),
+  "neo-traditional": dynamic(() => import("@happywed/themes/templates/neo-traditional")),
+  "zodiac-fire": dynamic(() => import("@happywed/themes/templates/zodiac-fire")),
+  "zodiac-water": dynamic(() => import("@happywed/themes/templates/zodiac-water")),
 };
 
-/** An invitation drawn by its theme. An unknown code falls back to the default theme. */
-export function ThemeRenderer({ code, ...props }: WeddingThemeProps & { code: string }) {
-  const Theme = COMPONENTS[toThemeCode(code)];
-  return <Theme {...props} />;
+/** An invitation drawn by the family of its theme. An unknown code falls back to the default theme. */
+export function ThemeRenderer(props: WeddingThemeProps & { code: string }) {
+  const Family = FAMILIES[getThemeFamily(props.code)];
+  return <Family {...props} />;
 }

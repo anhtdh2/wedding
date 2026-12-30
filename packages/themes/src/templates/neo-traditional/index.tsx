@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { NEO_TRADITIONAL_PRESETS } from "../../presets/neo-traditional";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily } from "../../shared/family";
 import { FamilyColumns } from "../../shared/FamilyColumns";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { CoverPhoto, DateLine } from "../../shared/kit";
@@ -306,7 +308,7 @@ const SEAL = {
   ),
 };
 
-export function NeoTraditionalTheme(props: WeddingThemeProps) {
+function NeoTraditionalTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell
       {...props}
@@ -316,3 +318,5 @@ export function NeoTraditionalTheme(props: WeddingThemeProps) {
     />
   );
 }
+
+export default createFamily(NEO_TRADITIONAL_PRESETS, () => NeoTraditionalTheme);

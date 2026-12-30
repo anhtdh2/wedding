@@ -26,28 +26,43 @@ const NOTO_DISPLAY_STACK =
   'var(--font-noto-display), "Noto Serif Display", "Playfair Display", Georgia, serif';
 const PINYON_STACK = 'var(--font-pinyon), "Pinyon Script", cursive';
 
+/**
+ * Handwriting is drawn small beside other faces, each face by its own amount: `size` brings its lowercase
+ * letters up (a `font-size-adjust`).
+ */
+const SCRIPT_FONTS: Record<string, { stack: string; size: string }> = {
+  "Great Vibes": { stack: 'var(--font-great-vibes), "Great Vibes", cursive', size: "0.39" },
+  "Alex Brush": { stack: 'var(--font-alex-brush), "Alex Brush", cursive', size: "0.4" },
+  WindSong: { stack: 'var(--font-windsong), WindSong, cursive', size: "0.27" },
+  "Ms Madi": { stack: 'var(--font-ms-madi), "Ms Madi", cursive', size: "0.44" },
+  "Pinyon Script": { stack: PINYON_STACK, size: "0.36" },
+  "Dancing Script": { stack: PINYON_STACK, size: "0.36" },
+};
+
 const FONT_VAR_MAP: Record<string, string> = {
   "Cormorant Garamond": 'var(--font-cormorant), "Cormorant Garamond", Georgia, serif',
   "Playfair Display": 'var(--font-playfair), "Playfair Display", Georgia, serif',
   "Noto Serif Display": NOTO_DISPLAY_STACK,
-  "Pinyon Script": PINYON_STACK,
+  Fraunces: 'var(--font-fraunces), Fraunces, Georgia, serif',
+  Lora: 'var(--font-lora), Lora, Georgia, serif',
+  Quicksand: 'var(--font-quicksand), Quicksand, system-ui, sans-serif',
   // No longer offered, because Vietnamese accents looked clumsy in them or were missing; saved
   // invitations may still name them
   Prata: NOTO_DISPLAY_STACK,
   "Bodoni Moda": NOTO_DISPLAY_STACK,
-  "Dancing Script": PINYON_STACK,
   "Be Vietnam Pro": 'var(--font-be-vietnam), "Be Vietnam Pro", system-ui, sans-serif',
   "Plus Jakarta Sans": 'var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif',
 };
-
-/** Scripts are drawn small beside other faces; this brings their lowercase letters up to size. */
-const SCRIPT_X_HEIGHT = "0.36";
 
 const DARK_INK = "#1C1917";
 const LIGHT_INK = "#FFFFFF";
 
 function resolveFontStack(name: string, fallback: string): string {
-  return FONT_VAR_MAP[name] ?? `"${name}", ${fallback}`;
+  return SCRIPT_FONTS[name]?.stack ?? FONT_VAR_MAP[name] ?? `"${name}", ${fallback}`;
+}
+
+export function isScriptFont(name: string): boolean {
+  return Object.hasOwn(SCRIPT_FONTS, name);
 }
 
 /** Black or white, whichever reads better on the given `#RRGGBB` color. */
@@ -72,7 +87,12 @@ export function buildThemeCssVars(data: WeddingContent): React.CSSProperties {
     "--hw-text": data.colorPalette.text,
     "--hw-muted": data.colorPalette.muted,
     "--hw-font-display": resolveFontStack(data.fonts.display, "Georgia, serif"),
-    "--hw-display-adjust": resolveFontStack(data.fonts.display, "") === PINYON_STACK ? SCRIPT_X_HEIGHT : "none",
+    "--hw-display-adjust": SCRIPT_FONTS[data.fonts.display]?.size ?? "none",
+    // The highlight of metal lettering: white gleams on dark paper but would vanish on light paper
+    "--hw-shine":
+      pickInkOn(data.colorPalette.bg) === DARK_INK
+        ? "color-mix(in srgb, var(--hw-accent) 74%, white)"
+        : "white",
     "--hw-font-body": resolveFontStack(data.fonts.body, "system-ui, sans-serif"),
   } as React.CSSProperties;
 }

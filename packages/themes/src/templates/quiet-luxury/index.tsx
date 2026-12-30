@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { Maximize2 } from "lucide-react";
+import { QUIET_LUXURY_PRESETS } from "../../presets/quiet-luxury";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily } from "../../shared/family";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { CoverPhoto, ScrollCue } from "../../shared/kit";
 import { Reveal, useMotionLevel } from "../../shared/motion";
@@ -336,6 +338,8 @@ const SEAL = {
   doorArt: <div className="hw-paper hw-glow absolute inset-0" />,
 };
 
-export function QuietLuxuryTheme(props: WeddingThemeProps) {
+function QuietLuxuryTheme(props: WeddingThemeProps) {
   return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
 }
+
+export default createFamily(QUIET_LUXURY_PRESETS, () => QuietLuxuryTheme);

@@ -1,44 +1,40 @@
 "use client";
 
 import * as React from "react";
-import { InvitationShell, useInvitation } from "../../shared/InvitationShell";
-import { CoverPhoto, createKitSections, DateLine, type KitDesign } from "../../shared/kit";
+import { ANTIQUE_MIRROR_PRESETS } from "../../presets/antique-mirror";
+import { createFamily } from "../../shared/family";
+import { Flower, getFlowerHabit } from "../../shared/Flower";
+import { useInvitation } from "../../shared/InvitationShell";
+import { CoverPhoto, DateLine, type KitDesign } from "../../shared/kit";
 import { MirrorFrame } from "../../shared/MirrorFrame";
 import { Reveal } from "../../shared/motion";
-import { Seal } from "../../shared/Seal";
-import type { WeddingThemeProps } from "../../types";
+import { createKitTheme } from "../../shared/template";
+import type { InvitationCopy } from "../../shared/tones";
+import type { MirrorVariant } from "../../variant";
 
 /** Gương Xưa: grandmother's dressing table. A gilded mirror, a string of pearls, light from the window. */
 
 const HEADING = "hw-display text-[clamp(2rem,9cqw,2.9rem)] leading-[1.25] font-light italic text-balance";
 
-const DESIGN: KitDesign = {
+const COPY: InvitationCopy = {
+  letter: "Trân trọng báo tin lễ thành hôn của hai con chúng tôi",
+  story: "Soi lại chuyện mình",
+  events: "Giờ lành, chốn hẹn",
+  gallery: "Trong hộp ảnh cũ",
+  rsvp: "Mong được đón bạn",
+  rsvpNote: "Xin báo trước để gia đình tiếp đón chu đáo.",
+  guestbook: "Đôi lời gửi lại",
+  gift: "Mừng ngày vui",
+};
+
+const DESIGN: Omit<KitDesign, "copy" | "art"> = {
   heading: HEADING,
-  copy: {
-    letter: "Trân trọng báo tin lễ thành hôn của hai con chúng tôi",
-    story: "Soi lại chuyện mình",
-    events: "Giờ lành, chốn hẹn",
-    gallery: "Trong hộp ảnh cũ",
-    rsvp: "Mong được đón bạn",
-    rsvpNote: "Xin báo trước để gia đình tiếp đón chu đáo.",
-    guestbook: "Đôi lời gửi lại",
-    gift: "Mừng ngày vui",
-  },
   panel: "border border-(--hw-accent)/45 bg-(--hw-surface) px-6 py-9 outline outline-offset-4 outline-(--hw-accent)/25",
   photo: "rounded-[50%]",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
   story: "centered",
   gallery: "prints",
   rsvpClassName: "hw-tint hw-paper",
-  art: {
-    letter: (
-      <img src="/art/pearls.webp" alt="" loading="lazy" className="pointer-events-none absolute -top-40 -left-[8%] w-[116%] max-w-none" />
-    ),
-    events: <div className="hw-leaf-light pointer-events-none absolute -inset-10 opacity-60" />,
-    gift: (
-      <img src="/art/orchid.webp" alt="" loading="lazy" className="pointer-events-none absolute -right-16 -bottom-6 w-72 opacity-95" />
-    ),
-  },
 };
 
 function Hero() {
@@ -73,20 +69,31 @@ function Hero() {
   );
 }
 
-const SECTIONS = createKitSections(Hero, DESIGN);
-
-const SEAL = {
-  art: <Seal motif="wreath" waxClassName="bg-(--hw-accent)" />,
-  doorArt: <div className="hw-paper absolute inset-0" />,
-};
-
-export function AntiqueMirrorTheme(props: WeddingThemeProps) {
-  return (
-    <InvitationShell
-      {...props}
-      sections={SECTIONS}
-      seal={SEAL}
-      backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}
-    />
-  );
+function createMirrorTheme(variant: MirrorVariant) {
+  const { flower } = variant;
+  return createKitTheme({
+    variant,
+    tone: COPY,
+    Hero,
+    waxClassName: "bg-(--hw-accent)",
+    design: {
+      ...DESIGN,
+      art: {
+        letter: (
+          <img src="/art/pearls.webp" alt="" loading="lazy" className="pointer-events-none absolute -top-40 -left-[8%] w-[116%] max-w-none" />
+        ),
+        events: <div className="hw-leaf-light pointer-events-none absolute -inset-10 opacity-60" />,
+        gift: (
+          <Flower
+            name={flower}
+            isLazy
+            isMirrored={getFlowerHabit(flower) !== "branch"}
+            className="-right-16 -bottom-6 w-72 opacity-95"
+          />
+        ),
+      },
+    },
+  });
 }
+
+export default createFamily(ANTIQUE_MIRROR_PRESETS, createMirrorTheme);

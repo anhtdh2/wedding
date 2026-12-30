@@ -1,28 +1,32 @@
 "use client";
 
 import * as React from "react";
-import { InvitationShell, useInvitation } from "../../shared/InvitationShell";
-import { CoverPhoto, createKitSections, DateLine, type KitDesign } from "../../shared/kit";
+import { GOLDEN_JOY_PRESETS } from "../../presets/golden-joy";
+import { createFamily } from "../../shared/family";
+import { useInvitation } from "../../shared/InvitationShell";
+import { CoverPhoto, DateLine, type KitDesign } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
 import { Seal } from "../../shared/Seal";
-import type { WeddingThemeProps } from "../../types";
+import { createKitTheme } from "../../shared/template";
+import type { InvitationCopy } from "../../shared/tones";
 
 /** Song Hỷ Vàng: cream brocade, a gold double joy the size of a hand, white and pink peonies. */
 
 const HEADING = "hw-display text-[clamp(2.1rem,9.6cqw,3.1rem)] leading-[1.22] text-balance";
 
-const DESIGN: KitDesign = {
+const COPY: InvitationCopy = {
+  letter: "Hai họ chúng tôi trân trọng báo tin lễ thành hôn của",
+  story: "Lương duyên",
+  events: "Giờ lành ngày tốt",
+  gallery: "Ảnh ngày vui",
+  rsvp: "Kính mời quý khách",
+  rsvpNote: "Sự hiện diện của quý khách là niềm vinh hạnh cho hai gia đình.",
+  guestbook: "Lời chúc phúc",
+  gift: "Mừng cưới",
+};
+
+const DESIGN: Omit<KitDesign, "copy"> = {
   heading: HEADING,
-  copy: {
-    letter: "Hai họ chúng tôi trân trọng báo tin lễ thành hôn của",
-    story: "Lương duyên",
-    events: "Giờ lành ngày tốt",
-    gallery: "Ảnh ngày vui",
-    rsvp: "Kính mời quý khách",
-    rsvpNote: "Sự hiện diện của quý khách là niềm vinh hạnh cho hai gia đình.",
-    guestbook: "Lời chúc phúc",
-    gift: "Mừng cưới",
-  },
   panel: "rounded-t-full bg-(--hw-surface) px-8 pt-24 pb-10 shadow-[0_18px_40px_-26px_rgb(80_50_0/0.6)] ring-1 ring-(--hw-accent)/50",
   photo: "rounded-t-full",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
@@ -79,20 +83,13 @@ function Hero() {
   );
 }
 
-const SECTIONS = createKitSections(Hero, DESIGN);
-
-const SEAL = {
-  art: <Seal motif="joy" waxClassName="hw-gold" />,
-  doorArt: <div className="hw-silk absolute inset-0" />,
-};
-
-export function GoldenJoyTheme(props: WeddingThemeProps) {
-  return (
-    <InvitationShell
-      {...props}
-      sections={SECTIONS}
-      seal={SEAL}
-      backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}
-    />
-  );
-}
+export default createFamily(GOLDEN_JOY_PRESETS, (variant) =>
+  createKitTheme({
+    variant: { seal: "joy", ...variant },
+    tone: COPY,
+    Hero,
+    design: DESIGN,
+    waxClassName: "hw-gold",
+    door: <div className="hw-silk absolute inset-0" />,
+  }),
+);

@@ -1,31 +1,34 @@
 "use client";
 
 import * as React from "react";
-import { InvitationShell, useInvitation } from "../../shared/InvitationShell";
-import { CoverPhoto, createKitSections, ScrollCue, type KitDesign } from "../../shared/kit";
+import { COLOR_VEIL_PRESETS } from "../../presets/color-veil";
+import { createFamily } from "../../shared/family";
+import { useInvitation } from "../../shared/InvitationShell";
+import { CoverPhoto, ScrollCue, type KitDesign } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
-import { Seal } from "../../shared/Seal";
-import type { WeddingThemeProps } from "../../types";
+import { createKitTheme } from "../../shared/template";
+import type { InvitationCopy } from "../../shared/tones";
 
 /**
- * Màn sương: one photo fills the screen and sinks into a deep color, where two names stand tall. The four
- * themes of this template differ only in palette and photos, which live in the registry.
+ * Màn sương: one photo fills the screen and sinks into a deep color, where two names stand tall. Its
+ * themes differ only in color, type and words.
  */
 
 const HEADING = "hw-display text-[clamp(2.1rem,9.6cqw,3.1rem)] leading-[1.22] font-light text-balance";
 
-const DESIGN: KitDesign = {
+const COPY: InvitationCopy = {
+  letter: "Hai gia đình chúng tôi trân trọng kính mời bạn tới chung vui trong lễ cưới của",
+  story: "Đường tới nhau",
+  events: "Ngày chung đôi",
+  gallery: "Khoảnh khắc",
+  rsvp: "Bạn sẽ đến chứ?",
+  rsvpNote: "Hãy báo cho tụi mình một tiếng để bàn tiệc hôm đó có đủ người thương.",
+  guestbook: "Lời chúc gửi lại",
+  gift: "Quà mừng từ xa",
+};
+
+const DESIGN: Omit<KitDesign, "copy"> = {
   heading: HEADING,
-  copy: {
-    letter: "Hai gia đình chúng tôi trân trọng kính mời bạn tới chung vui trong lễ cưới của",
-    story: "Đường tới nhau",
-    events: "Ngày chung đôi",
-    gallery: "Khoảnh khắc",
-    rsvp: "Bạn sẽ đến chứ?",
-    rsvpNote: "Hãy báo cho tụi mình một tiếng để bàn tiệc hôm đó có đủ người thương.",
-    guestbook: "Lời chúc gửi lại",
-    gift: "Quà mừng từ xa",
-  },
   panel: "bg-(--hw-surface) px-6 py-9",
   photo: "",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
@@ -74,20 +77,6 @@ function Hero() {
   );
 }
 
-const SECTIONS = createKitSections(Hero, DESIGN);
-
-const SEAL = {
-  art: <Seal motif="wreath" />,
-  doorArt: <div className="hw-paper absolute inset-0" />,
-};
-
-export function ColorVeilTheme(props: WeddingThemeProps) {
-  return (
-    <InvitationShell
-      {...props}
-      sections={SECTIONS}
-      seal={SEAL}
-      backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}
-    />
-  );
-}
+export default createFamily(COLOR_VEIL_PRESETS, (variant) =>
+  createKitTheme({ variant, tone: COPY, Hero, design: DESIGN }),
+);

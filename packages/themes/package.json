@@ -9,6 +9,7 @@
       "default": "./src/index.ts"
     },
     "./copy-text": "./src/shared/copy-text.ts",
+    "./families": "./src/families.ts",
     "./registry": "./src/registry.ts",
     "./templates/*": "./src/templates/*/index.tsx"
   },

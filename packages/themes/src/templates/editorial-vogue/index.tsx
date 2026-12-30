@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
+import { EDITORIAL_VOGUE_PRESETS } from "../../presets/editorial-vogue";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily } from "../../shared/family";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { CoverPhoto } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
@@ -303,8 +305,10 @@ const SEAL = {
   doorArt: <div className="absolute inset-5 border border-(--hw-text)/25" />,
 };
 
-export function EditorialVogueTheme(props: WeddingThemeProps) {
+function EditorialVogueTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell {...props} sections={SECTIONS} seal={SEAL} columnClassName="max-w-[680px]" />
   );
 }
+
+export default createFamily(EDITORIAL_VOGUE_PRESETS, () => EditorialVogueTheme);

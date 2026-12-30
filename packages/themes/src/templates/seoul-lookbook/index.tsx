@@ -2,29 +2,38 @@
 
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
+import { SEOUL_LOOKBOOK_PRESETS } from "../../presets/seoul-lookbook";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily, useVariant } from "../../shared/family";
+import { Flower } from "../../shared/Flower";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { CoverPhoto, ScrollCue } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
 import { Seal } from "../../shared/Seal";
+import { StarField } from "../../shared/StarField";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
+import type { LookbookVariant } from "../../variant";
 
-/** Nắng Sớm Seoul: a Korean studio lookbook. One photo per screen, milk white, hairlines, much air. */
+/** Nắng sớm Seoul: a Korean studio lookbook. One photo per screen, milk white, hairlines, much air. */
 
 const HAIRLINE = "border-(--hw-text)/15";
 const HEADING = "hw-display text-[clamp(1.9rem,8.6cqw,2.75rem)] leading-[1.25] font-light text-balance";
 
-/** Morning sun through the leaves outside a window. */
+/** Morning sun through the leaves outside a window, or the first snow falling past it. */
 function LeafLight({ className = "opacity-60" }: { className?: string }) {
+  if (useVariant<LookbookVariant>().light === "snow") {
+    return <StarField className="absolute inset-0 h-full w-full text-white! drop-shadow-[0_0_3px_rgb(60_90_130/0.55)]" />;
+  }
   return <div aria-hidden="true" className={`hw-leaf-light pointer-events-none absolute -inset-10 ${className}`} />;
 }
 
 function Hero() {
+  const { light } = useVariant<LookbookVariant>();
   const { data, guest } = useInvitation();
   const { groomName, brideName, coverImageUrl, weddingDateLabel, tagline, astrologyBadge } =
     data.heroData;
@@ -40,6 +49,9 @@ function Hero() {
         )}
       </div>
       <LeafLight className="opacity-80" />
+      {light === "petals" && (
+        <Flower name="branch-peach" className="-top-[3%] -right-[24%] w-[86%] drop-shadow-lg" />
+      )}
 
       <Reveal isFirstScreen className="relative px-7 pb-8 text-center">
         <h1 className="hw-display text-[clamp(2.7rem,13cqw,4.3rem)] leading-[1.02] font-light">
@@ -277,7 +289,7 @@ const SEAL = {
   ),
 };
 
-export function SeoulLookbookTheme(props: WeddingThemeProps) {
+function SeoulLookbookTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell
       {...props}
@@ -287,3 +299,5 @@ export function SeoulLookbookTheme(props: WeddingThemeProps) {
     />
   );
 }
+
+export default createFamily(SEOUL_LOOKBOOK_PRESETS, () => SeoulLookbookTheme);

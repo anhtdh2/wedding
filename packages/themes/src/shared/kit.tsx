@@ -8,6 +8,7 @@ import { FamilyColumns } from "./FamilyColumns";
 import { useInvitation, type ThemeSections } from "./InvitationShell";
 import { Reveal } from "./motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "./parts";
+import type { InvitationCopy } from "./tones";
 import { useCountdown } from "./use-countdown";
 import { useGuestbook } from "./use-guestbook";
 import { WeddingCalendar } from "./WeddingCalendar";
@@ -20,23 +21,16 @@ import { WeddingCalendar } from "./WeddingCalendar";
 export interface KitDesign {
   /** Classes of section titles. */
   heading: string;
-  copy: {
-    letter: string;
-    story: string;
-    events: string;
-    gallery: string;
-    rsvp: string;
-    rsvpNote: string;
-    guestbook: string;
-    gift: string;
-  };
+  copy: InvitationCopy;
   /** Classes around each ceremony. */
   panel: string;
   /** Classes that shape a photo: corners, borders. */
   photo: string;
   button: string;
-  story: "offset" | "overlap" | "centered";
-  gallery: "mosaic" | "prints" | "strip";
+  story: "offset" | "overlap" | "centered" | "timeline" | "spread";
+  gallery: "mosaic" | "prints" | "strip" | "tiles" | "pages";
+  /** Shows the cover photo above the invitation text, for themes whose first screen has none. */
+  letterPhoto?: string;
   /** Drawn behind the content of a section, which is `relative overflow-hidden`. */
   art?: {
     letter?: React.ReactNode;
@@ -48,6 +42,7 @@ export interface KitDesign {
   rsvpClassName: string;
 }
 
+const TILE_SPANS = ["col-span-4 row-span-3", "col-span-2 row-span-2", "col-span-2 row-span-2", "col-span-3 row-span-2", "col-span-3 row-span-2"];
 const PRINT_TURNS = ["-rotate-3", "rotate-2 mt-10", "rotate-3", "-rotate-2 mt-6"];
 
 /** "Chủ Nhật | 14 | Tháng 3, 2027", as printed on Vietnamese wedding cards. */
@@ -95,6 +90,7 @@ function Letter({ design }: { design: KitDesign }) {
       {design.art?.letter}
       <div className="relative">
         <Reveal className="text-center">
+          {design.letterPhoto && <CoverPhoto className={`mx-auto mb-12 ${design.letterPhoto}`} />}
           <FamilyColumns className="mb-12" labelClassName="hw-display text-lg text-(--hw-accent)" />
           <p className="mx-auto max-w-[30ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
             {design.copy.letter}
@@ -160,6 +156,30 @@ function Story({ design }: { design: KitDesign }) {
                   {image && <div className={`aspect-[5/4] overflow-hidden ${design.photo}`}>{image}</div>}
                   <div className={`relative ${image ? "-mt-12" : ""} ${isRight ? "ml-8" : "mr-8"} ${design.panel}`}>
                     {text}
+                  </div>
+                </article>
+              )}
+              {design.story === "timeline" && (
+                <article className="mx-5 grid grid-cols-[auto_1fr] items-start gap-5">
+                  {image ? (
+                    <div className={`h-28 w-28 overflow-hidden ${design.photo}`}>{image}</div>
+                  ) : (
+                    <span className="mt-2 ml-2 h-2.5 w-2.5 rounded-full bg-(--hw-accent)" />
+                  )}
+                  <div className="pt-1">{text}</div>
+                </article>
+              )}
+              {design.story === "spread" && (
+                <article className={isRight ? "pl-[16%]" : "pr-[16%]"}>
+                  {image && <div className={`aspect-[4/5] overflow-hidden ${design.photo}`}>{image}</div>}
+                  <div className="mt-5 grid grid-cols-[1fr_1.7fr] gap-4 px-6">
+                    <p className="hw-display border-t border-current/40 pt-2 text-lg leading-snug text-(--hw-accent)">
+                      {chapter.dateLabel}
+                    </p>
+                    <div className="border-t border-current/40 pt-2">
+                      <h3 className="hw-display text-2xl leading-snug">{chapter.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-(--hw-muted)">{chapter.story}</p>
+                    </div>
                   </div>
                 </article>
               )}
@@ -262,6 +282,36 @@ function Gallery({ design }: { design: KitDesign }) {
               >
                 <PhotoButton image={image} index={index} className="w-full" />
                 <figcaption className="hw-hand flex min-h-9 items-center justify-center px-1 text-center text-xl leading-tight">
+                  {image.caption}
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+      )}
+      {design.gallery === "tiles" && (
+        <div className="mt-8 grid auto-rows-[15cqw] grid-cols-6 gap-2.5 px-4">
+          {gallery.map((image, index) => (
+            <PhotoButton
+              key={image.id}
+              image={image}
+              index={index}
+              isLarge
+              className={`aspect-auto! ${gallery.length === 1 ? "col-span-6 row-span-5" : TILE_SPANS[index % TILE_SPANS.length]} ${design.photo}`}
+            />
+          ))}
+        </div>
+      )}
+      {design.gallery === "pages" && (
+        <div className="mt-10 space-y-10">
+          {gallery.map((image, index) => (
+            <Reveal key={image.id}>
+              <figure className={["", "px-10", "pr-[24%]", "pl-[24%]"][index % 4]}>
+                <PhotoButton image={image} index={index} isLarge className={`w-full ${design.photo}`} />
+                <figcaption
+                  className={`mt-2 flex items-baseline gap-3 text-sm text-(--hw-muted) ${index % 4 === 0 || index % 4 === 2 ? "px-6" : ""}`}
+                >
+                  <span className="hw-display text-xl text-(--hw-accent)">{index + 1}</span>
                   {image.caption}
                 </figcaption>
               </figure>
