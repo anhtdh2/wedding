@@ -4,13 +4,17 @@ import * as React from "react";
 import { domAnimation, LazyMotion } from "framer-motion";
 import type { OpeningStyle, SectionId, WeddingContent } from "../schema";
 import { buildThemeCssVars, type WeddingThemeProps } from "../types";
+import { ActionDock } from "./ActionDock";
+import { AmbientLayer } from "./AmbientLayer";
 import { AudioPlayer } from "./AudioPlayer";
 import { Lightbox } from "./Lightbox";
 import { MotionLevelProvider, useDetectedMotionLevel } from "./motion";
+import { CurtainOpening } from "./openings/CurtainOpening";
 import { EnvelopeOpening } from "./openings/EnvelopeOpening";
 import { StarMapOpening } from "./openings/StarMapOpening";
 import type { OpeningProps } from "./openings/types";
 import { WaxSealOpening, type SealDesign } from "./openings/WaxSealOpening";
+import { scrollToElement } from "./scroll";
 import { RSVPModal } from "./RSVPModal";
 import { VietQRModal } from "./VietQRModal";
 
@@ -49,6 +53,7 @@ const DRAFT_WATERMARK_ROWS = 4;
 
 function Opening({ style, seal, ...props }: OpeningProps & { style: OpeningStyle; seal: SealDesign }) {
   if (style === "ENVELOPE") return <EnvelopeOpening {...props} />;
+  if (style === "CURTAIN") return <CurtainOpening {...props} />;
   if (style === "STAR_MAP") return <StarMapOpening {...props} />;
   return <WaxSealOpening {...props} seal={seal} />;
 }
@@ -76,6 +81,7 @@ export function InvitationShell({
   );
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
+  const guestbookRef = React.useRef<HTMLDivElement | null>(null);
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const motionLevel = useDetectedMotionLevel();
 
@@ -104,6 +110,13 @@ export function InvitationShell({
     setIsPlaying(false);
   }
 
+  function goToGuestbook() {
+    const section = guestbookRef.current;
+    if (!section) return;
+    scrollToElement(section, motionLevel !== "none");
+    section.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
+  }
+
   const invitation = React.useMemo<Invitation>(
     () => ({
       data,
@@ -126,7 +139,7 @@ export function InvitationShell({
         <div
           style={buildThemeCssVars(data)}
           data-motion={motionLevel}
-          className="relative min-h-[100dvh] w-full bg-(--hw-bg) [font-family:var(--hw-font-body)] break-words text-(--hw-text) selection:bg-(--hw-accent)/30"
+          className="relative min-h-(--hw-screen) w-full bg-(--hw-bg) [font-family:var(--hw-font-body)] break-words text-(--hw-text) selection:bg-(--hw-accent)/30"
         >
           {isDraft && <DraftMarks />}
           {data.musicUrl && <audio ref={audioRef} src={data.musicUrl} loop preload="none" />}
@@ -147,17 +160,32 @@ export function InvitationShell({
           {stage !== "closed" && (
             <InvitationContext.Provider value={invitation}>
               <main
-                className={`@container relative mx-auto w-full overflow-x-clip ${columnClassName}`}
+                // Room for the dock below the last line
+                className={`@container relative mx-auto w-full overflow-x-clip pb-20 ${columnClassName}`}
               >
                 {data.sectionOrder.map((sectionId) => {
                   const Section = sections[sectionId];
-                  return data.enabledSections[sectionId] && <Section key={sectionId} />;
+                  return (
+                    data.enabledSections[sectionId] && (
+                      <div key={sectionId} ref={sectionId === "guestbook" ? guestbookRef : undefined}>
+                        <Section />
+                      </div>
+                    )
+                  );
                 })}
               </main>
-              <AudioPlayer
-                musicUrl={data.musicUrl}
-                isPlaying={isPlaying}
-                onToggle={handleToggleMusic}
+              <AmbientLayer effect={data.ambientEffect} />
+              <ActionDock
+                onRsvp={data.enabledSections.rsvp ? invitation.openRsvp : undefined}
+                onWish={data.enabledSections.guestbook ? goToGuestbook : undefined}
+                onGift={data.enabledSections.weddingGift ? invitation.openGift : undefined}
+                music={
+                  <AudioPlayer
+                    musicUrl={data.musicUrl}
+                    isPlaying={isPlaying}
+                    onToggle={handleToggleMusic}
+                  />
+                }
               />
             </InvitationContext.Provider>
           )}
@@ -189,7 +217,7 @@ function DraftMarks() {
   return (
     <>
       <div className="sticky top-0 z-50 border-b border-amber-400/40 bg-amber-950 px-4 py-2 text-center text-[11px] font-medium text-amber-100">
-        Bản nháp xem thử trên HappyWed. Nâng cấp gói để gỡ watermark và mở xác nhận tham dự.
+        Đây là bản nháp. Xuất bản thiệp để bỏ dòng chữ mờ và nhận xác nhận của khách.
       </div>
       <div
         aria-hidden="true"
@@ -200,7 +228,7 @@ function DraftMarks() {
             key={row}
             className="-rotate-24 text-3xl font-bold tracking-[0.35em] whitespace-nowrap uppercase"
           >
-            HAPPYWED DRAFT • BẢN NHÁP XEM THỬ
+            HAPPYWED • BẢN NHÁP XEM THỬ
           </p>
         ))}
       </div>

@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
 import { StarField } from "../../shared/StarField";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
+import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
 
 /** Lunar Tide: a night film by the sea. Full-bleed frames, a moon, everything edged with waves. */
@@ -43,7 +45,7 @@ function Hero() {
     data.heroData;
 
   return (
-    <section className="relative flex min-h-[100dvh] flex-col justify-end overflow-hidden px-7 pb-20">
+    <section className="relative flex min-h-(--hw-screen) flex-col justify-end overflow-hidden px-7 pb-20">
       {coverImageUrl ? (
         <div className="absolute inset-x-0 top-0 h-[70%] overflow-hidden">
           <img
@@ -68,7 +70,7 @@ function Hero() {
           </span>
         </h1>
         <p className="mt-6 text-lg tabular-nums">{weddingDateLabel}</p>
-        <p className="mt-2 max-w-[32ch] text-sm leading-relaxed text-(--hw-muted)">{tagline}</p>
+        <p className="mt-2 max-w-[32ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
         {astrologyBadge && <p className="mt-2 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
       </Reveal>
       <span aria-hidden="true" className="hw-wave-x absolute inset-x-0 bottom-6 h-4 bg-(--hw-primary)" />
@@ -97,6 +99,11 @@ function Countdown() {
         ))}
       </div>
       <span aria-hidden="true" className="hw-wave-x mt-10 block h-4 bg-(--hw-accent)/60" />
+      <WeddingCalendar
+        marker="heart"
+        className="mx-auto mt-12 max-w-sm"
+        titleClassName="hw-display text-left text-3xl"
+      />
     </section>
   );
 }
@@ -173,6 +180,7 @@ function EventInfo() {
           </Reveal>
         ))}
       </div>
+      <DressCode className="mt-14" />
     </section>
   );
 }

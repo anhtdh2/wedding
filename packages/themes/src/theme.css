@@ -1,3 +1,8 @@
+/* Height of one screen. A phone mockup sets its own, since its screen is not the browser's. */
+:root {
+  --hw-screen: 100dvh;
+}
+
 /*
  * Ambient motion shared by the themes. It only runs on `data-motion="full"`, which InvitationShell sets
  * when the visitor accepts motion and the device is fast enough.
@@ -21,6 +26,137 @@
   to {
     transform: translateY(4%) scale(1.1);
   }
+}
+
+@keyframes hw-heartbeat {
+  0%,
+  45%,
+  100% {
+    transform: scale(1);
+  }
+  12%,
+  32% {
+    transform: scale(1.14);
+  }
+  22% {
+    transform: scale(0.98);
+  }
+}
+
+@keyframes hw-petal {
+  from {
+    transform: translate3d(0, -40px, 0) rotate(0);
+    opacity: 0;
+  }
+  8%,
+  85% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(var(--hw-sway), calc(var(--hw-screen) * 0.5), 0) rotate(200deg);
+  }
+  to {
+    transform: translate3d(0, calc(var(--hw-screen) + 40px), 0) rotate(420deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hw-sparkle {
+  from,
+  to {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 0.8;
+  }
+}
+
+@keyframes hw-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-32px, 24px);
+  }
+  40% {
+    transform: translate(28px, -36px);
+  }
+  60% {
+    transform: translate(-44px, -20px);
+  }
+  80% {
+    transform: translate(36px, 40px);
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes hw-heart-fly {
+  from {
+    transform: translate(-50%, 0) scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--hw-heart-x)), var(--hw-heart-y)) rotate(var(--hw-heart-turn));
+    opacity: 0;
+  }
+}
+
+[data-motion="full"] .hw-heartbeat {
+  animation: hw-heartbeat 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.hw-petal {
+  animation: hw-petal linear infinite;
+}
+
+.hw-sparkle {
+  animation: hw-sparkle ease-in-out infinite;
+}
+
+.hw-grain {
+  animation: hw-grain 0.7s steps(1) infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.2;
+}
+
+.hw-heart-fly {
+  animation: hw-heart-fly 2.2s ease-out both;
+}
+
+/* Record grooves, with two streaks of light that make the turning visible */
+.hw-vinyl {
+  background:
+    conic-gradient(
+      transparent 0 8%,
+      rgb(255 255 255 / 0.22) 13%,
+      transparent 18% 58%,
+      rgb(255 255 255 / 0.22) 63%,
+      transparent 68%
+    ),
+    repeating-radial-gradient(circle, #1c1917 0 1.5px, #35302c 1.5px 2.5px);
+}
+
+[data-motion="full"] .hw-vinyl,
+[data-motion="light"] .hw-vinyl {
+  animation: hw-spin 5s linear infinite;
+}
+
+/* Paused rather than removed, so the record stops where it is */
+.hw-vinyl[data-playing="false"] {
+  animation-play-state: paused !important;
+}
+
+/* The keyboard needs the room, and the field being typed in must stay visible */
+[data-motion]:has(:is(input, textarea):focus) .hw-dock {
+  visibility: hidden;
 }
 
 [data-motion="full"] .hw-spin {
@@ -112,4 +248,100 @@
   text-shadow:
     0 0 10px var(--hw-accent),
     0 0 32px var(--hw-primary);
+}
+
+/* Heavy folds of cloth over the theme's own color */
+.hw-velvet {
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0.45), transparent 22% 70%, rgb(0 0 0 / 0.4)),
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.42) 0,
+      rgb(0 0 0 / 0.08) 9%,
+      rgb(255 255 255 / 0.1) 13%,
+      rgb(0 0 0 / 0.06) 18%,
+      rgb(0 0 0 / 0.42) 25%
+    ),
+    var(--hw-primary);
+}
+
+.hw-gold {
+  background: linear-gradient(135deg, #f9e7b0, #c9983f 32%, #fff3c9 50%, #b27f2c 72%, #f3d98f);
+}
+
+.hw-gold-trim {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 6px, rgb(0 0 0 / 0.35) 6px 8px),
+    linear-gradient(90deg, #b27f2c, #fbe9b4 50%, #b27f2c);
+}
+
+/* A row of swags with a gold hem */
+.hw-pelmet {
+  background: radial-gradient(
+      ellipse 50% 100% at 50% 0,
+      var(--hw-primary) 0 78%,
+      #e8c877 79% 84%,
+      transparent 85%
+    )
+    top / 25% 100% repeat-x;
+  filter: brightness(0.82) drop-shadow(0 6px 8px rgb(0 0 0 / 0.45));
+}
+
+/* Metal lettering in the theme's accent color */
+.hw-metal {
+  color: var(--hw-accent);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) and (background-clip: text) {
+  .hw-metal {
+    background: linear-gradient(
+      100deg,
+      var(--hw-accent),
+      color-mix(in srgb, var(--hw-accent) 45%, white) 38%,
+      var(--hw-accent) 58%,
+      color-mix(in srgb, var(--hw-accent) 62%, white) 82%,
+      var(--hw-accent)
+    );
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Sprocket holes of a 35 mm film, punched through to the page */
+.hw-sprockets {
+  mask: linear-gradient(to bottom, #000 0 13px, transparent 13px) top / 100% 24px repeat-y;
+  background-color: var(--hw-bg);
+}
+
+.hw-hand {
+  font-family: var(--font-patrick), "Patrick Hand", cursive;
+}
+
+/* The scalloped edge of a postage stamp */
+.hw-stamp {
+  mask:
+    linear-gradient(#000, #000) center / calc(100% - 10px) calc(100% - 10px) no-repeat,
+    radial-gradient(farthest-side, #000 97%, transparent) 0 0 / 10px 10px round;
+}
+
+@keyframes hw-flap {
+  from {
+    transform: rotateX(-90deg);
+  }
+}
+
+/* A digit of an airport board falling into place */
+[data-motion="full"] .hw-flap {
+  animation: hw-flap 0.28s ease-out;
+}
+
+@keyframes hw-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+[data-motion="full"] .hw-shine {
+  animation: hw-shine 7s linear infinite;
+  background-size: 200% 100%;
 }

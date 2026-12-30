@@ -46,7 +46,7 @@ export function RSVPModal({
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (isPreview || !slug) {
-      setFeedback("Chế độ xem thử: Phản hồi RSVP sẽ được lưu khi thiệp xuất bản.");
+      setFeedback("Đây là bản xem thử nên chưa lưu phản hồi. Thiệp xuất bản rồi thì khách gửi được ngay.");
       return;
     }
 
@@ -86,16 +86,16 @@ export function RSVPModal({
       aria-labelledby="hw-rsvp-title"
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 backdrop-blur-xs sm:items-center"
     >
-      <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 text-stone-900 shadow-2xl">
+      <div className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 text-stone-900 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 id="hw-rsvp-title" className="text-lg font-semibold">
-            Xác nhận tham dự (RSVP)
+            Bạn có đến chung vui không?
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="rounded-full p-1.5 text-stone-500 hover:bg-stone-100"
+            className="-m-1 flex h-10 w-10 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100"
           >
             <X className="h-5 w-5" />
           </button>
@@ -109,7 +109,7 @@ export function RSVPModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nguyễn Văn A"
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
+              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-base outline-none focus:border-stone-900"
             />
           </div>
 
@@ -120,7 +120,7 @@ export function RSVPModal({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="09xx xxx xxx"
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
+                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-base outline-none focus:border-stone-900"
               />
             </div>
             <div>
@@ -131,7 +131,7 @@ export function RSVPModal({
                 max={10}
                 value={attendingCount}
                 onChange={(e) => setAttendingCount(Number(e.target.value))}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
+                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-base outline-none focus:border-stone-900"
               />
             </div>
           </div>
@@ -166,7 +166,7 @@ export function RSVPModal({
               <select
                 value={sideAttending}
                 onChange={(e) => setSideAttending(e.target.value as typeof sideAttending)}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
+                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-base outline-none focus:border-stone-900"
               >
                 <option value="BOTH">Cả hai bên gia đình</option>
                 <option value="GROOM">Tiệc Nhà Trai</option>
@@ -184,7 +184,7 @@ export function RSVPModal({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Ví dụ: 1 suất ăn chay..."
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
+              className="w-full rounded-xl border border-stone-300 px-3 py-2 text-base outline-none focus:border-stone-900"
             />
           </div>
 

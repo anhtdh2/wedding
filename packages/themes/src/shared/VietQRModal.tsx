@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check, Copy, Download, X } from "lucide-react";
 import type { WeddingContent } from "../schema";
+import { copyText } from "./copy-text";
 
 interface VietQRModalProps {
   open: boolean;
@@ -20,12 +21,12 @@ export function VietQRModal({ open, onClose, accounts }: VietQRModalProps) {
 
   async function handleCopy(accountNumber: string, key: string) {
     try {
-      await navigator.clipboard.writeText(accountNumber);
-      setCopiedId(key);
-      setTimeout(() => setCopiedId(null), 2000);
+      await copyText(accountNumber);
     } catch {
-      // Fallback ignored in restricted webviews
+      return; // The number is on screen: the guest can still select it
     }
+    setCopiedId(key);
+    setTimeout(() => setCopiedId(null), 2000);
   }
 
   return (
@@ -38,13 +39,13 @@ export function VietQRModal({ open, onClose, accounts }: VietQRModalProps) {
       <div className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 text-stone-900 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 id="hw-vietqr-title" className="text-lg font-semibold">
-            Hộp Mừng Cưới (VietQR)
+            Mừng cưới qua mã QR
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="rounded-full p-1.5 text-stone-500 hover:bg-stone-100"
+            className="-m-1 flex h-10 w-10 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100"
           >
             <X className="h-5 w-5" />
           </button>
@@ -52,7 +53,7 @@ export function VietQRModal({ open, onClose, accounts }: VietQRModalProps) {
 
         {usableAccounts.length === 0 ? (
           <p className="py-6 text-center text-sm text-stone-500">
-            Cặp đôi chưa cấu hình thông tin mừng cưới trực tuyến.
+            Hai bạn chưa thêm tài khoản nhận mừng cưới.
           </p>
         ) : (
           <div className="space-y-4">

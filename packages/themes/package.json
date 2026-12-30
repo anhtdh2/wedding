@@ -7,7 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
-    }
+    },
+    "./copy-text": "./src/shared/copy-text.ts",
+    "./registry": "./src/registry.ts",
+    "./templates/*": "./src/templates/*/index.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

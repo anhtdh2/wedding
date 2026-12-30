@@ -2,11 +2,15 @@
 
 import * as React from "react";
 import { getVietnamDateParts } from "../../shared/calendar";
+import { DressCode } from "../../shared/DressCode";
+import { FamilyColumns } from "../../shared/FamilyColumns";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
+import { DoubleJoy, FretFrame } from "../../shared/ornaments";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
+import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
 
 /** Son Sắt: an Indochine wedding card. Symmetric, double borders, fretwork corners, two families. */
@@ -16,55 +20,6 @@ const SOLID_BUTTON = "bg-(--hw-primary) px-8 text-(--hw-on-primary)";
 /** A square with its four corners notched. */
 const NOTCHED =
   "[clip-path:polygon(18px_0,calc(100%-18px)_0,calc(100%-18px)_18px,100%_18px,100%_calc(100%-18px),calc(100%-18px)_calc(100%-18px),calc(100%-18px)_100%,18px_100%,18px_calc(100%-18px),0_calc(100%-18px),0_18px,18px_18px)]";
-
-const CORNERS = [
-  "top-0 left-0",
-  "top-0 right-0 rotate-90",
-  "right-0 bottom-0 rotate-180",
-  "bottom-0 left-0 -rotate-90",
-];
-
-/** A double border whose corners are Indochine fretwork, laid over the nearest positioned parent. */
-function FretFrame({ className = "text-(--hw-accent)" }: { className?: string }) {
-  return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-3 ${className}`}>
-      <div className="absolute inset-0 border border-current" />
-      <div className="absolute inset-1.5 border border-current opacity-60" />
-      {CORNERS.map((position) => (
-        <svg
-          key={position}
-          viewBox="0 0 56 56"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          className={`absolute h-14 w-14 ${position}`}
-        >
-          <path d="M14 56V14H56M14 30H30V14M21 21H37V37H21ZM30 46V30H46" />
-        </svg>
-      ))}
-    </div>
-  );
-}
-
-const HALF_JOY = "M4 9H40M22 1V18M9 18H35M11 26H33V37H11ZM15 43V51M29 43V51M9 60H35V78H9Z";
-
-/** Song hỷ, the double happiness of Vietnamese weddings. */
-function DoubleJoy({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 88 80"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="4"
-      className={className}
-    >
-      <path d={HALF_JOY} />
-      <path d={HALF_JOY} transform="translate(44 0)" />
-      <path d="M1 52H87" />
-    </svg>
-  );
-}
 
 function Divider() {
   return (
@@ -82,10 +37,10 @@ function Hero() {
     data.heroData;
 
   return (
-    <section className="hw-glow relative flex min-h-[100dvh] flex-col items-center justify-center px-9 py-16 text-center">
+    <section className="hw-glow relative flex min-h-(--hw-screen) flex-col items-center justify-center px-9 py-16 text-center">
       <FretFrame />
       <DoubleJoy className="h-14 w-auto text-(--hw-primary)" />
-      <p className="mt-5 max-w-[28ch] text-sm leading-relaxed text-(--hw-muted)">{tagline}</p>
+      <p className="mt-5 max-w-[28ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
       {guest && (
         <p className="hw-display mt-2 text-2xl leading-snug text-(--hw-primary)">{guest.name}</p>
       )}
@@ -179,7 +134,12 @@ function EventInfo() {
   const { events, filter } = useCeremonies();
   return (
     <section className="px-5 py-16">
+      <WeddingCalendar
+        className="mx-auto mb-16 max-w-sm"
+        titleClassName="hw-display text-center text-3xl font-semibold text-(--hw-primary)"
+      />
       <h2 className={HEADING}>Trân trọng báo tin</h2>
+      <FamilyColumns className="mt-6" labelClassName="hw-display text-xl font-semibold text-(--hw-primary)" />
       <SideFilter
         filter={filter}
         className="mx-auto mt-6 grid max-w-sm grid-cols-3 border border-(--hw-accent)"
@@ -225,6 +185,7 @@ function EventInfo() {
           );
         })}
       </div>
+      <DressCode className="mt-14" />
     </section>
   );
 }

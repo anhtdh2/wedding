@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@happywed/ui";
-import { copyText } from "@/lib/clipboard";
+import { copyText } from "@happywed/themes/copy-text";
 
 const FEEDBACK_MS = 2000;
 

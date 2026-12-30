@@ -13,8 +13,12 @@ export const SectionIdSchema = z.enum([
 
 export type SectionId = z.infer<typeof SectionIdSchema>;
 
-export const OpeningStyleSchema = z.enum(["ENVELOPE", "WAX_SEAL", "STAR_MAP", "NONE"]);
+export const OpeningStyleSchema = z.enum(["ENVELOPE", "WAX_SEAL", "STAR_MAP", "CURTAIN", "NONE"]);
 export type OpeningStyle = z.infer<typeof OpeningStyleSchema>;
+
+/** Decoration that keeps moving over the page. */
+export const AmbientEffectSchema = z.enum(["NONE", "PETALS", "SPARKLES", "FILM_GRAIN"]);
+export type AmbientEffect = z.infer<typeof AmbientEffectSchema>;
 
 export const CeremonyModeSchema = z.enum(["COMBINED", "GROOM_ONLY", "BRIDE_ONLY"]);
 export type CeremonyMode = z.infer<typeof CeremonyModeSchema>;
@@ -75,6 +79,24 @@ export const BankGiftInfoSchema = z.object({
   qrImageUrl: z.string().optional(),
 });
 
+export const DRESS_CODE_COLORS = { min: 3, max: 5 };
+
+export const DressCodeSchema = z.object({
+  title: z.string().max(80),
+  note: z.string().max(300).default(""),
+  colors: z
+    .array(z.string().regex(/^#[0-9a-f]{6}$/i))
+    .min(DRESS_CODE_COLORS.min)
+    .max(DRESS_CODE_COLORS.max),
+});
+export type DressCode = z.infer<typeof DressCodeSchema>;
+
+/** The parents who send the invitation, one per line. */
+export const FamiliesSchema = z.object({
+  groomParents: z.string().max(200).default(""),
+  brideParents: z.string().max(200).default(""),
+});
+
 export const WeddingContentSchema = z.object({
   ceremonyMode: CeremonyModeSchema.default("COMBINED"),
   openingStyle: OpeningStyleSchema.default("WAX_SEAL"),
@@ -118,6 +140,10 @@ export const WeddingContentSchema = z.object({
   loveStory: z.array(LoveStoryItemSchema).default([]),
   gallery: z.array(GalleryImageSchema).default([]),
   vietQrData: z.array(BankGiftInfoSchema).default([]),
+  // Added after the first invitations were saved: these must stay optional or have a default
+  ambientEffect: AmbientEffectSchema.default("NONE"),
+  dressCode: DressCodeSchema.optional(),
+  families: FamiliesSchema.optional(),
 });
 
 export type WeddingContent = z.infer<typeof WeddingContentSchema>;
@@ -129,6 +155,7 @@ export function createDefaultWeddingContent(params: {
   colorPalette?: Partial<z.infer<typeof ColorPaletteSchema>>;
   fonts?: Partial<z.infer<typeof FontsSchema>>;
   openingStyle?: OpeningStyle;
+  ambientEffect?: AmbientEffect;
   sectionOrder?: SectionId[];
   enabledSections?: Partial<Record<SectionId, boolean>>;
 }): WeddingContent {
@@ -147,6 +174,7 @@ export function createDefaultWeddingContent(params: {
   return WeddingContentSchema.parse({
     ceremonyMode: "COMBINED",
     openingStyle: params.openingStyle ?? "WAX_SEAL",
+    ambientEffect: params.ambientEffect,
     ...(params.sectionOrder && params.sectionOrder.length > 0
       ? { sectionOrder: params.sectionOrder }
       : {}),
@@ -158,7 +186,7 @@ export function createDefaultWeddingContent(params: {
       brideName: params.brideName,
       weddingDateLabel: "21 . 11 . 2027",
       weddingDateIso: "2027-11-21T18:00:00+07:00",
-      tagline: "Trân trọng kính mời tới chung vui lễ thành hôn",
+      tagline: "Trân trọng kính mời tới dự lễ cưới của chúng mình",
       astrologyBadge: params.astrologyBadge,
     },
     events: [
@@ -188,13 +216,13 @@ export function createDefaultWeddingContent(params: {
         id: "story-1",
         dateLabel: "Mùa Thu 2023",
         title: "Lần đầu gặp gỡ",
-        story: "Một ánh nhìn tình cờ mở ra hành trình đồng hành thật dịu dàng.",
+        story: "Gặp nhau ở tiệc sinh nhật một người bạn, nói chuyện tới lúc quán dọn bàn mới chịu về.",
       },
       {
         id: "story-2",
         dateLabel: "Mùa Xuân 2027",
         title: "Lời cầu hôn",
-        story: "Chúng tôi quyết định viết tiếp chương mới mang tên gia đình.",
+        story: "Anh hỏi, em gật đầu. Hai đứa gọi về báo ba mẹ ngay tối hôm đó.",
       },
     ],
     gallery: [],

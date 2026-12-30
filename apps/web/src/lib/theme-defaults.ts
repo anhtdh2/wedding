@@ -1,4 +1,5 @@
 import {
+  AmbientEffectSchema,
   ColorPaletteSchema,
   FontsSchema,
   OpeningStyleSchema,
@@ -10,6 +11,7 @@ import { z } from "zod";
 const themeDefaultsSchema = z
   .object({
     openingStyle: OpeningStyleSchema.optional().catch(undefined),
+    ambientEffect: AmbientEffectSchema.optional().catch(undefined),
     sectionOrder: z.array(SectionIdSchema).min(1).optional().catch(undefined),
     enabledSections: z.record(SectionIdSchema, z.boolean()).optional().catch(undefined),
     colorPalette: ColorPaletteSchema.optional().catch(undefined),

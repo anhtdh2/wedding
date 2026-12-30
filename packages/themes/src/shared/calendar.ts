@@ -121,3 +121,30 @@ export function getVietnamDateParts(iso: string): VietnamDateParts | null {
     time: local.toISOString().slice(11, 16),
   };
 }
+
+export interface MonthGrid {
+  month: number;
+  year: number;
+  weddingDay: number;
+  /** Weeks from Monday to Sunday; null is a day of another month. */
+  weeks: Array<Array<number | null>>;
+}
+
+/** The calendar page of the month an ISO date falls in, in Vietnam; null when it cannot be read. */
+export function buildMonthGrid(iso: string): MonthGrid | null {
+  const parts = getVietnamDateParts(iso);
+  if (!parts) return null;
+  const year = Number(parts.year);
+  const month = Number(parts.month);
+
+  // `getUTCDay` counts from Sunday, a Vietnamese calendar from Monday
+  const leadingBlanks = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
+  const dayCount = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const weeks = Array.from({ length: Math.ceil((leadingBlanks + dayCount) / 7) }, (_, week) =>
+    Array.from({ length: 7 }, (_, column) => {
+      const day = week * 7 + column - leadingBlanks + 1;
+      return day >= 1 && day <= dayCount ? day : null;
+    }),
+  );
+  return { month, year, weddingDay: Number(parts.day), weeks };
+}

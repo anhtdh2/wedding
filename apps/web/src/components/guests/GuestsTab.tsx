@@ -15,7 +15,7 @@ import { Badge, Button, Card, type BadgeProps } from "@happywed/ui";
 import { TextAreaField } from "@/components/builder/fields";
 import { toErrorNotice, type Notify } from "@/components/shared/notice";
 import { requestApi } from "@/lib/api-client";
-import { copyText } from "@/lib/clipboard";
+import { copyText } from "@happywed/themes/copy-text";
 import {
   computeGuestStats,
   GUEST_GROUPS,
