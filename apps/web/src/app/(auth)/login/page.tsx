@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
 import { withCallbackUrl } from "@/lib/auth-links";
+import { BRAND_NAME } from "@/lib/brand";
 import { sanitizeCallbackUrl } from "@/lib/validation";
 
 function LoginFormInner() {
@@ -47,7 +48,7 @@ function LoginFormInner() {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle className="text-2xl font-light [font-family:var(--font-display-serif)]">
-          Đăng nhập HappyWed
+          Đăng nhập {BRAND_NAME}
         </CardTitle>
         <CardDescription>
           Vào xem ai đã nhận lời, hoặc sửa tiếp thiệp đang làm dở.

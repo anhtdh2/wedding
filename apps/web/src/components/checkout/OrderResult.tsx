@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle2, Clock, XCircle } from "lucide-react";
 import { Button, Card } from "@happywed/ui";
 import { ProofButton } from "@/components/orders/ProofButton";
+import { BRAND_NAME } from "@/lib/brand";
 import type { OrderRecord } from "@/lib/order-records";
 
 /** What became of an order whose receipt has been sent. */
@@ -19,7 +20,7 @@ export function OrderResult({ order, onRetry }: { order: OrderRecord; onRetry: (
           <Clock className="mx-auto h-10 w-10 text-amber-700" />
           <h2 className="mt-4 text-xl font-medium">Đơn {order.orderCode} đang chờ duyệt</h2>
           <p className="mx-auto mt-2 max-w-md text-stone-600">
-            HappyWed đã nhận biên lai và đang đối chiếu giao dịch. Thiệp sẽ tự động xuất bản ngay khi
+            {BRAND_NAME} đã nhận biên lai và đang đối chiếu giao dịch. Thiệp sẽ tự động xuất bản ngay khi
             đơn được duyệt, bạn có thể đóng trang này.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@happywed/database";
 import { createDefaultWeddingContent, WeddingContentSchema } from "@happywed/themes";
-import { DEFAULT_THEME_CODE, THEMES } from "@happywed/themes/registry";
+import { DEFAULT_THEME_CODE, isThemeCode, THEME_REGISTRY, THEMES } from "@happywed/themes/registry";
 import { BuilderWorkspace } from "@/components/builder/BuilderWorkspace";
 import type { BuilderTheme } from "@/components/builder/types";
 import { requireSession } from "@/lib/auth";
@@ -17,17 +17,24 @@ export const metadata: Metadata = {
 const DEMO_ID = "demo";
 const DEMO_COUPLE = { groomName: "Tuấn Kiệt", brideName: "Minh Anh" };
 
+/** What only the registry knows. A retired theme is drawn, and described, as the default one. */
+function describeTheme(code: string): Pick<BuilderTheme, "family" | "colorTag" | "blurb"> {
+  const { family, colorTag, blurb } = THEME_REGISTRY[isThemeCode(code) ? code : DEFAULT_THEME_CODE];
+  return { family, colorTag, blurb };
+}
+
 /** Active themes, plus the one the invitation already uses even if it has since been retired. */
 async function loadThemes(currentThemeId?: string): Promise<BuilderTheme[]> {
   const themes = await prisma.theme.findMany({
     where: currentThemeId
       ? { OR: [{ isActive: true }, { id: currentThemeId }] }
       : { isActive: true },
-    select: { id: true, code: true, name: true, tier: true, defaultConfig: true },
+    select: { id: true, code: true, name: true, tier: true, styleTags: true, defaultConfig: true },
     orderBy: { createdAt: "asc" },
   });
   return themes.map(({ defaultConfig, ...theme }) => ({
     ...theme,
+    ...describeTheme(theme.code),
     defaults: parseThemeDefaults(defaultConfig),
   }));
 }
@@ -38,11 +45,13 @@ async function DemoBuilder({ themeCode }: { themeCode?: string }) {
   const themes: BuilderTheme[] =
     dbThemes.length > 0
       ? dbThemes
-      : THEMES.map(({ code, name, tier, defaultConfig }) => ({
+      : THEMES.map(({ code, name, tier, styleTags, defaultConfig }) => ({
           id: code,
           code,
           name,
           tier,
+          styleTags,
+          ...describeTheme(code),
           defaults: defaultConfig,
         }));
   const theme =

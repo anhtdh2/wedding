@@ -13,7 +13,7 @@ async function isDatabaseReachable(): Promise<boolean> {
     return true;
   } catch (error) {
     // Only the kind of error: the message can hold the database address
-    console.error("[HappyWed Health] database:", error instanceof Error ? error.name : "unknown");
+    console.error("[ThiepHong Health] database:", error instanceof Error ? error.name : "unknown");
     return false;
   }
 }

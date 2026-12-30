@@ -1,5 +1,6 @@
 import type { WeddingStatus } from "@happywed/database";
 import type { WeddingContent } from "@happywed/themes";
+import type { ThemeColorTag, ThemeFamily } from "@happywed/themes/registry";
 import type { ThemeDefaults } from "@/lib/theme-defaults";
 
 export interface BuilderTheme {
@@ -7,6 +8,10 @@ export interface BuilderTheme {
   code: string;
   name: string;
   tier: string;
+  family: ThemeFamily;
+  colorTag: ThemeColorTag;
+  blurb: string;
+  styleTags: string[];
   defaults: ThemeDefaults;
 }
 

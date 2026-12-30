@@ -4,7 +4,7 @@ import * as React from "react";
 import { m } from "framer-motion";
 import { EnvelopeBack, EnvelopeFlap, EnvelopePocket } from "../Envelope";
 import { getInitial, Seal } from "../Seal";
-import { CoupleNames, OpeningCover } from "./OpeningCover";
+import { CoupleNames, GuestGreeting, OpeningCover } from "./OpeningCover";
 import type { OpeningProps } from "./types";
 
 const EASE = [0.6, 0, 0.2, 1] as const;
@@ -43,10 +43,7 @@ export function EnvelopeOpening({
           variants={{ closed: { opacity: 1 }, opening: { opacity: 0 } }}
           className="block max-w-xs"
         >
-          <span className="block text-sm text-(--hw-muted)">Trân trọng kính mời</span>
-          <span className="hw-display mt-2 block text-3xl leading-snug">
-            {guestName ?? "Quý khách"}
-          </span>
+          <GuestGreeting guestName={guestName} />
         </m.span>
 
         <span

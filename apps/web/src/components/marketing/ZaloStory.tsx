@@ -1,4 +1,5 @@
 import { Check, QrCode } from "lucide-react";
+import { BRAND_NAME, SITE_HOST } from "@/lib/brand";
 import { getDemoWedding } from "@/lib/demo-weddings";
 import { defaultOgTitle } from "@/lib/og";
 
@@ -40,7 +41,7 @@ export function ZaloStory() {
                 <p className="text-[15px] leading-snug font-semibold">
                   Kính mời {GUEST} — {defaultOgTitle(groomName, brideName)}
                 </p>
-                <p className="mt-0.5 text-xs text-stone-500">happywed.vn</p>
+                <p className="mt-0.5 text-xs text-stone-500">{SITE_HOST}</p>
               </div>
             </div>
             <Bubble from={GUEST}>Thiệp đẹp quá con ơi. Nhà cô đi 3 người nhé!</Bubble>
@@ -65,7 +66,7 @@ export function ZaloStory() {
             <div>
               <dt className="font-medium">{GUEST} đi 3 người</dt>
               <dd className="text-sm text-stone-600">
-                Khách bấm báo đi hay không, HappyWed tự cộng để hai bạn đặt mâm.
+                Khách bấm báo đi hay không, {BRAND_NAME} tự cộng để hai bạn đặt mâm.
               </dd>
             </div>
           </div>

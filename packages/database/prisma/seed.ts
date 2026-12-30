@@ -8,7 +8,7 @@ const prisma = new PrismaClient();
 const DEFAULT_ADMIN_PASSWORD = "ChangeMe123!";
 
 async function main() {
-  console.log("Seeding HappyWed database...");
+  console.log("Seeding the database...");
 
   // 1. Seed Super Admin
   const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@happywed.vn";
@@ -27,7 +27,7 @@ async function main() {
     update: {},
     create: {
       email: adminEmail,
-      name: "HappyWed Super Admin",
+      name: "Quản trị Thiệp Hồng",
       passwordHash,
       role: UserRole.ADMIN,
     },
@@ -42,7 +42,7 @@ async function main() {
       qrImageUrl: "/placeholder-admin-qr.png",
       bankName: "Vietcombank",
       accountNumber: "0000000000",
-      accountName: "CONG TY HAPPYWED",
+      accountName: "CONG TY THIEP HONG",
       transferNote: "HW {ORDER_CODE}",
       isActive: true,
     },
@@ -79,7 +79,7 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error("Error seeding HappyWed database:", error);
+    console.error("Error seeding the database:", error);
     process.exit(1);
   })
   .finally(async () => {

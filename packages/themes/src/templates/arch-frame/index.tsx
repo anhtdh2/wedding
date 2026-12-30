@@ -36,7 +36,8 @@ const DESIGN: Omit<KitDesign, "copy" | "art"> = {
 };
 
 function Archway({ shape, hasStars }: Pick<ArchVariant, "shape" | "hasStars">) {
-  const id = React.useId();
+  // Named after the shape: the same id always holds the same outline
+  const id = `hw-arch-${shape}`;
   const { coverImageUrl } = useInvitation().data.heroData;
   const path = ARCHES[shape];
   return (

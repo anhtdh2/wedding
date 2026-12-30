@@ -12,6 +12,11 @@ export interface CalendarEntry {
 
 const DEFAULT_DURATION_MS = 3 * 60 * 60 * 1000;
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
+/**
+ * Calendars recognize an event by its UID. This name never shows, and must stay the same forever: with a
+ * new one, a guest who saves the date again would get it twice.
+ */
+const UID_DOMAIN = "happywed.vn";
 const MAX_LINE_BYTES = 75;
 
 /** Null when the stored date cannot be read. */
@@ -50,6 +55,10 @@ export function buildGoogleCalendarUrl(entry: CalendarEntry): string {
   return `https://calendar.google.com/calendar/render?${params}`;
 }
 
+export function buildEventUid(slug: string, eventIndex: number): string {
+  return `${slug}-${eventIndex}@${UID_DOMAIN}`;
+}
+
 function escapeIcsText(value: string): string {
   return value
     .replace(/\\/g, "\\\\")
@@ -78,7 +87,7 @@ export function buildIcsFile(entry: CalendarEntry, uid: string, createdAt = new 
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//HappyWed//Wedding Invitation//VI",
+    "PRODID:-//Thiep Hong//Wedding Invitation//VI",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",

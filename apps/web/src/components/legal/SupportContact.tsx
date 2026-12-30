@@ -1,6 +1,6 @@
 import { getSupportContact } from "@/lib/support";
 
-/** Ways to reach HappyWed, from the server's settings. */
+/** Ways to reach us, from the server's settings. */
 export function SupportContact() {
   const { email, phone } = getSupportContact();
   if (!email && !phone) return <p>Thông tin liên hệ đang được cập nhật.</p>;

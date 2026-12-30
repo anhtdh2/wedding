@@ -7,6 +7,7 @@ import { FieldError } from "@/components/builder/fields";
 import { CopyButton } from "@/components/shared/CopyButton";
 import { toErrorNotice } from "@/components/shared/notice";
 import { requestApi } from "@/lib/api-client";
+import { BRAND_NAME } from "@/lib/brand";
 import { formatVnd } from "@/lib/format";
 import type { OrderRecord } from "@/lib/order-records";
 import { formatTransferNote } from "@/lib/orders";
@@ -140,7 +141,7 @@ export function TransferStep({
         <div>
           <h2 className="text-lg font-medium">Gửi ảnh biên lai</h2>
           <p className="text-sm text-stone-600">
-            Chụp màn hình giao dịch thành công. Chỉ bạn và quản trị viên HappyWed xem được ảnh này.
+            Chụp màn hình giao dịch thành công. Chỉ bạn và quản trị viên {BRAND_NAME} xem được ảnh này.
           </p>
         </div>
         {receipt && (

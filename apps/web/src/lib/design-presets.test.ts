@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildThemeCssVars, createDefaultWeddingContent } from "@happywed/themes";
+import { buildThemeCssVars, createDefaultWeddingContent, pickInkOn } from "@happywed/themes";
 import { THEMES } from "@happywed/themes/registry";
-import { FONT_PAIRINGS } from "./design-presets";
+import { CLASSIC_PALETTES, FONT_PAIRINGS, NGU_HANH_PALETTES } from "./design-presets";
+import { contrast } from "./fixtures/contrast";
 
 const LAYOUT = readFileSync("src/app/layout.tsx", "utf8");
 
@@ -35,4 +36,25 @@ test("every font of the site is loaded with Vietnamese letters, and none but the
   assert.ok(fonts.length >= 14, `${fonts.length} fonts`);
   for (const options of fonts) assert.match(options, /subsets: \[[^\]]*"vietnamese"/);
   assert.ok(fonts.filter((options) => !options.includes("preload: false")).length <= 2);
+});
+
+test("couples can choose from 13 palettes besides the theme's own", () => {
+  const palettes = [...CLASSIC_PALETTES, ...NGU_HANH_PALETTES];
+  assert.equal(CLASSIC_PALETTES.length, 8);
+  assert.equal(new Set(palettes.map(({ id }) => id)).size, 13);
+  assert.equal(new Set(palettes.map(({ name }) => name)).size, 13);
+  assert.equal(new Set(palettes.map(({ palette }) => JSON.stringify(palette))).size, 13);
+});
+
+test("every palette is readable: AA for all text, AAA for the running text", () => {
+  for (const { id, palette } of [...CLASSIC_PALETTES, ...NGU_HANH_PALETTES]) {
+    for (const color of Object.values(palette)) assert.match(color, /^#[0-9A-F]{6}$/i, id);
+    for (const paper of [palette.bg, palette.surface]) {
+      assert.ok(contrast(palette.text, paper) >= 7, `${id}: text ${contrast(palette.text, paper)}`);
+      assert.ok(contrast(palette.muted, paper) >= 4.5, `${id}: muted ${contrast(palette.muted, paper)}`);
+      assert.ok(contrast(palette.accent, paper) >= 4.5, `${id}: accent ${contrast(palette.accent, paper)}`);
+    }
+    const button = contrast(pickInkOn(palette.primary), palette.primary);
+    assert.ok(button >= 4.5, `${id}: button ${button}`);
+  }
 });

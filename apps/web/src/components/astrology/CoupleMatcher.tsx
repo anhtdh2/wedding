@@ -129,7 +129,14 @@ export function CoupleMatcher({
           {limit === undefined && <ShowMoreButton remaining={remaining} onClick={showMore} />}
         </div>
       )}
-      {preview && <QuickPreview theme={preview} onClose={() => setPreview(null)} />}
+      {preview && match && (
+        <QuickPreview
+          theme={preview}
+          themes={match.recommendedThemes.slice(0, limit).map(({ theme }) => theme)}
+          onThemeChange={setPreview}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </>
   );
 }

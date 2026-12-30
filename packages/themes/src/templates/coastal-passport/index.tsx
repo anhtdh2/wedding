@@ -27,7 +27,7 @@ const TEAR_MS = 550;
 function useFlight() {
   const { weddingDateIso } = useInvitation().data.heroData;
   const date = getVietnamDateParts(weddingDateIso);
-  return { date, code: date ? `HW${date.day}${date.month}` : "HW2026" };
+  return { date, code: date ? `TH${date.day}${date.month}` : "TH2026" };
 }
 
 function Field({ label, value, className = "" }: { label: string; value?: string; className?: string }) {
@@ -59,7 +59,7 @@ function Barcode({ className = "" }: { className?: string }) {
   );
 }
 
-/** An immigration stamp, pressed a little crooked. */
+/** An immigration stamp, pressed a little crooked. Its ids are fixed because every stamp is the same circle. */
 function VisaStamp({
   top,
   center,
@@ -71,7 +71,6 @@ function VisaStamp({
   bottom: string;
   className?: string;
 }) {
-  const id = React.useId();
   return (
     <svg
       aria-hidden="true"
@@ -82,16 +81,16 @@ function VisaStamp({
     >
       <circle cx="60" cy="60" r="56" strokeWidth="2.5" />
       <circle cx="60" cy="60" r="38" strokeWidth="1.2" />
-      <path id={`${id}-top`} d="M14.5 60a45.5 45.5 0 0 1 91 0" stroke="none" />
-      <path id={`${id}-bottom`} d="M10.5 60a49.5 49.5 0 0 0 99 0" stroke="none" />
+      <path id="hw-visa-top" d="M14.5 60a45.5 45.5 0 0 1 91 0" stroke="none" />
+      <path id="hw-visa-bottom" d="M10.5 60a49.5 49.5 0 0 0 99 0" stroke="none" />
       <g fill="currentColor" stroke="none" textAnchor="middle" fontWeight="700">
         <text fontSize="10" letterSpacing="1">
-          <textPath href={`#${id}-top`} startOffset="50%">
+          <textPath href="#hw-visa-top" startOffset="50%">
             {top}
           </textPath>
         </text>
         <text fontSize="10" letterSpacing="1">
-          <textPath href={`#${id}-bottom`} startOffset="50%">
+          <textPath href="#hw-visa-bottom" startOffset="50%">
             {bottom}
           </textPath>
         </text>

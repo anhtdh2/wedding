@@ -40,13 +40,33 @@ export function OpeningCover({
   );
 }
 
-export function CoupleNames({ data, className = "" }: Pick<OpeningProps, "data"> & { className?: string }) {
+export function CoupleNames({
+  data,
+  className = "",
+  ampersandClassName = "text-(--hw-accent)",
+}: Pick<OpeningProps, "data"> & { className?: string; ampersandClassName?: string }) {
   return (
     <p className={`hw-display text-balance ${className}`}>
       {/* Break between the two names, not inside one */}
       <span className="inline-block">{data.heroData.groomName}</span>
-      <span className="mx-2 text-(--hw-accent)">&amp;</span>
+      <span className={`mx-2 ${ampersandClassName}`}>&amp;</span>
       <span className="inline-block">{data.heroData.brideName}</span>
     </p>
+  );
+}
+
+/** The words every closed cover greets with. A personal link puts the guest's own name here. */
+export function GuestGreeting({
+  guestName,
+  labelClassName = "text-(--hw-muted)",
+  nameClassName = "",
+}: Pick<OpeningProps, "guestName"> & { labelClassName?: string; nameClassName?: string }) {
+  return (
+    <>
+      <span className={`block text-base ${labelClassName}`}>Trân trọng kính mời</span>
+      <span className={`hw-display mt-1.5 block text-3xl leading-snug text-balance ${nameClassName}`}>
+        {guestName ?? "Quý khách"}
+      </span>
+    </>
   );
 }

@@ -4,7 +4,7 @@ export interface MusicTrack {
   composer: string;
 }
 
-// Public-domain works rendered for HappyWed with a synthesizer: no recording rights to clear
+// Public-domain works rendered for the site with a synthesizer: no recording rights to clear
 export const MUSIC_LIBRARY: MusicTrack[] = [
   { url: "/music/canon-in-d.mp3", title: "Canon in D", composer: "J. Pachelbel" },
   { url: "/music/prelude-in-c.mp3", title: "Prelude in C", composer: "J. S. Bach" },

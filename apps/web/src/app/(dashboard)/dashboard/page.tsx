@@ -7,6 +7,7 @@ import { CeremonyModeSchema } from "@happywed/themes";
 import { Button, Card } from "@happywed/ui";
 import { WeddingCard, type WeddingCardData } from "@/components/dashboard/WeddingCard";
 import { requireSession } from "@/lib/auth";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "Thiệp của tôi" };
 
@@ -91,7 +92,7 @@ export default async function CoupleDashboardPage() {
             Hai bạn chưa có thiệp nào
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">
-            Điền tên và ngày sinh, HappyWed gợi ý mẫu hợp cung mệnh. Làm nháp miễn phí, ưng rồi
+            Điền tên và ngày sinh, {BRAND_NAME} gợi ý mẫu hợp cung mệnh. Làm nháp miễn phí, ưng rồi
             mới trả tiền.
           </p>
           <Button className="mt-6" asChild>

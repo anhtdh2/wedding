@@ -61,7 +61,7 @@ export function handleApiError(error: unknown) {
   if (isMissingRow(error)) {
     return apiError("NOT_FOUND", "Không tìm thấy dữ liệu cần thao tác.", 404);
   }
-  console.error("[HappyWed API Error]", error);
+  console.error("[ThiepHong API Error]", error);
   return apiError("INTERNAL_ERROR", "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.", 500);
 }
 

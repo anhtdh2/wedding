@@ -3,6 +3,7 @@ import { createDefaultWeddingContent, WeddingContentSchema } from "@happywed/the
 import { getDemoWedding } from "./demo-weddings";
 import { DEFAULT_OG_DESCRIPTION, defaultOgTitle } from "./og";
 import { getCachedPublicWedding, isWeddingExpired, lookupPublicGuest } from "./public-wedding";
+import { BRAND_NAME } from "./brand";
 
 /**
  * What `/{slug}` shows, demos included; null when there is no such invitation. Cached per request
@@ -42,7 +43,7 @@ export const loadInvitation = cache(async (slug: string, guestCode?: string) => 
       slug: wedding.slug,
       themeCode: wedding.theme.code,
       ogTitle: wedding.ogTitle || defaultOgTitle(wedding.groomName, wedding.brideName),
-      ogDescription: "Thiệp này đã hết hạn lưu trên HappyWed.",
+      ogDescription: `Thiệp này đã hết hạn lưu trên ${BRAND_NAME}.`,
       ogImage: wedding.ogImage,
       content: null,
       guest: undefined,

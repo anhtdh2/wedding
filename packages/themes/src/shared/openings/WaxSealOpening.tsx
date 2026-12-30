@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { m } from "framer-motion";
-import { CoupleNames, OpeningCover } from "./OpeningCover";
+import { CoupleNames, GuestGreeting, OpeningCover } from "./OpeningCover";
 import type { OpeningProps } from "./types";
 
 export interface SealDesign {
@@ -59,10 +59,7 @@ export function WaxSealOpening({
           transition={{ duration: 0.4, delay: 0.2 }}
           className="block"
         >
-          <span className="block text-sm text-(--hw-muted)">Trân trọng kính mời</span>
-          <span className="hw-display mt-1 block text-2xl leading-snug">
-            {guestName ?? "Quý khách"}
-          </span>
+          <GuestGreeting guestName={guestName} />
         </m.span>
 
         <span className="relative block h-36 w-36 transition-transform duration-200 group-active:scale-95">

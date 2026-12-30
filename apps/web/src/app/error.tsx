@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@happywed/ui";
 import { ReturnedLetter } from "@/components/shared/ReturnedLetter";
+import { BRAND_NAME } from "@/lib/brand";
 
 export default function ErrorPage({
   error,
@@ -33,7 +34,7 @@ export default function ErrorPage({
       postmark="500"
       stampText="Giao lại sau"
       title="Trang chưa mở được"
-      description="HappyWed đang gặp trục trặc, không phải do máy của bạn. Bạn chờ một chút rồi thử lại nhé."
+      description={`${BRAND_NAME} đang gặp trục trặc, không phải do máy của bạn. Bạn chờ một chút rồi thử lại nhé.`}
     >
       <Button onClick={handleRetry}>Thử lại</Button>
       <Button variant="outline" asChild>

@@ -6,6 +6,7 @@ import { CoupleMatcher } from "@/components/astrology/CoupleMatcher";
 import { FeaturedThemes } from "@/components/marketing/FeaturedThemes";
 import { HeroTryout, type HeroStyle } from "@/components/marketing/HeroTryout";
 import { ZaloStory } from "@/components/marketing/ZaloStory";
+import { BRAND_NAME } from "@/lib/brand";
 import { loadCatalogThemes } from "@/lib/catalog";
 import { createDemoContent } from "@/lib/demo-weddings";
 import { formatVnd } from "@/lib/format";
@@ -71,7 +72,7 @@ const FAQS = [
   },
   {
     question: "Đã gửi link rồi mà đổi giờ, đổi nhà hàng thì sao?",
-    answer: "Bạn sửa trên HappyWed là được. Link cũ giữ nguyên, khách mở lại sẽ thấy thông tin mới.",
+    answer: `Bạn sửa trên ${BRAND_NAME} là được. Link cũ giữ nguyên, khách mở lại sẽ thấy thông tin mới.`,
   },
   {
     question: "Thiệp giữ được bao lâu?",
@@ -122,7 +123,7 @@ export default async function HomePage() {
           limit={4}
           title={<h2 className={HEADING}>Chọn thiệp hợp mệnh hai bạn</h2>}
         >
-          Cho HappyWed biết ngày sinh của hai người. Mình xem cung hoàng đạo và Ngũ Hành, rồi chọn ra
+          Cho {BRAND_NAME} biết ngày sinh của hai người. Mình xem cung hoàng đạo và Ngũ Hành, rồi chọn ra
           mấy mẫu hợp nhất.
         </CoupleMatcher>
       </section>

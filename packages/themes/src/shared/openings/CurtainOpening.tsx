@@ -3,14 +3,14 @@
 import * as React from "react";
 import { m } from "framer-motion";
 import { Seal } from "../Seal";
-import { CoupleNames, OpeningCover } from "./OpeningCover";
+import { CoupleNames, GuestGreeting, OpeningCover } from "./OpeningCover";
 import type { OpeningProps } from "./types";
 
 const EASE = [0.65, 0, 0.2, 1] as const;
 
 /** Solid, so the gold hems of the curtains do not run through the words. */
 const PLAQUE =
-  "hw-silk block max-w-full rounded-[2rem] bg-(--hw-primary) px-8 py-5 shadow-2xl ring-1 ring-(--hw-accent)/50";
+  "hw-silk block max-w-full rounded-[2rem] bg-(--hw-primary) px-8 py-[min(1.25rem,calc(var(--hw-screen)*0.025))] shadow-2xl ring-1 ring-(--hw-accent)/50";
 
 /** Each half of the double happiness leaves with its own curtain. */
 const HALVES = [
@@ -57,20 +57,17 @@ export function CurtainOpening({ data, guestName, isOpening, motionLevel, onOpen
       <button
         type="button"
         onClick={onOpen}
-        className="group absolute inset-0 flex w-full cursor-pointer flex-col items-center justify-center gap-8 px-9 text-center text-(--hw-on-primary)"
+        className="group absolute inset-0 flex w-full cursor-pointer flex-col items-center justify-center gap-[min(2rem,calc(var(--hw-screen)*0.035))] px-9 text-center text-(--hw-on-primary)"
       >
         <m.span
           variants={{ closed: { opacity: 1, y: 0 }, opening: { opacity: 0, y: -14 } }}
           transition={{ duration: 0.35 }}
           className={PLAQUE}
         >
-          <span className="block text-sm opacity-90">Trân trọng kính mời</span>
-          <span className="hw-display mt-1 block text-3xl leading-snug">
-            {guestName ?? "Quý khách"}
-          </span>
+          <GuestGreeting guestName={guestName} labelClassName="opacity-90" />
         </m.span>
 
-        <span className="relative block h-40 w-40 transition-transform duration-200 group-active:scale-95">
+        <span className="relative block aspect-square h-[min(10rem,calc(var(--hw-screen)*0.19))] transition-transform duration-200 group-active:scale-95">
           {HALVES.map((half) => (
             <m.span
               key={half.key}
@@ -89,7 +86,8 @@ export function CurtainOpening({ data, guestName, isOpening, motionLevel, onOpen
           transition={{ duration: 0.35 }}
           className={PLAQUE}
         >
-          <CoupleNames data={data} className="text-3xl leading-snug" />
+          {/* The accent may vanish on the primary color: this plaque writes everything in one ink */}
+          <CoupleNames data={data} className="text-3xl leading-snug" ampersandClassName="opacity-85" />
           <span className="mt-2 block text-sm opacity-90">{data.heroData.weddingDateLabel}</span>
           <span className="mt-4 block border-t border-(--hw-accent)/50 pt-3 text-sm font-medium">
             Chạm để vén rèm

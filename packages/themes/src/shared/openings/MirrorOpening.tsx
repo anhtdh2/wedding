@@ -3,7 +3,7 @@
 import * as React from "react";
 import { m } from "framer-motion";
 import { MirrorFrame } from "../MirrorFrame";
-import { CoupleNames, OpeningCover } from "./OpeningCover";
+import { CoupleNames, GuestGreeting, OpeningCover } from "./OpeningCover";
 import type { OpeningProps } from "./types";
 
 /** A mirror on a dressing table. The guest steps through the glass into the invitation. */
@@ -23,10 +23,7 @@ export function MirrorOpening({ data, guestName, isOpening, motionLevel, onOpen 
         className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-6 px-6 text-center"
       >
         <m.span variants={fade} transition={{ duration: 0.4 }} className="block">
-          <span className="block text-sm text-(--hw-muted)">Trân trọng kính mời</span>
-          <span className="hw-display mt-1 block text-3xl leading-snug">
-            {guestName ?? "Quý khách"}
-          </span>
+          <GuestGreeting guestName={guestName} />
         </m.span>
         <m.span
           variants={{ closed: { scale: 1 }, opening: { scale: 3.4 } }}

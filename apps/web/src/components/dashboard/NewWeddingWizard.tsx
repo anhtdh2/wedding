@@ -11,9 +11,12 @@ import type {
 import { Badge, Button, Card, cn } from "@happywed/ui";
 import { SynergyCard } from "@/components/astrology/SynergyCard";
 import { ShowMoreButton } from "@/components/marketing/ShowMoreButton";
+import { SITE_HOST } from "@/lib/brand";
 import type { CatalogTheme } from "@/lib/catalog";
 import { getThemeTierLabel } from "@/lib/package-tiers";
-import { readCoupleDraft } from "@/lib/couple-draft";
+import { coupleDraft } from "@/lib/couple-draft";
+import { getChoicesFor } from "@/lib/design-choices";
+import { designDraft, saveDesignDraft } from "@/lib/design-draft";
 import { getShortThemeName } from "@/lib/theme-copy";
 import { slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
@@ -210,13 +213,14 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
   const customSlug = form.customSlug ? slugifyVietnamese(form.customSlug) : "";
   const selected = analysis?.recommendedThemes.find((item) => item.theme.id === themeId);
   const { shown, remaining, showMore } = useShowMore(analysis?.recommendedThemes ?? [], THEMES_PER_PAGE);
+  const design = getChoicesFor(designDraft.useValue(), selected?.theme.code);
   // The theme picked in the catalog may rank far down; it still has to be on the page
   const options = selected && !shown.includes(selected) ? [selected, ...shown] : shown;
 
   React.useEffect(() => {
     // Only the browser has the draft, so it cannot be the initial state
-    const draft = readCoupleDraft();
-    if (draft) setForm((prev) => ({ ...prev, ...draft }));
+    const draft = coupleDraft.read();
+    setForm((prev) => ({ ...prev, ...draft }));
   }, []);
 
   function updateForm(patch: Partial<CoupleForm>) {
@@ -270,9 +274,11 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
       groomDob: form.groomDob,
       brideDob: form.brideDob,
       slug: customSlug || undefined,
+      design: design ?? undefined,
     });
 
     if (result.success && result.data) {
+      if (design) saveDesignDraft(selected.theme.code, {});
       // Stay busy until the builder replaces this page, so the button cannot create a second one
       router.push(`/builder/${result.data.id}`);
       return;
@@ -370,7 +376,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
                 error={fieldErrors.slug}
                 hint={
                   customSlug
-                    ? `Thiệp sẽ có địa chỉ happywed.vn/${customSlug}`
+                    ? `Thiệp sẽ có địa chỉ ${SITE_HOST}/${customSlug}`
                     : "Tự đặt theo tên hai bạn. Nếu đã có người dùng thì thêm vài ký tự ở cuối."
                 }
               />
@@ -427,6 +433,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
               <SummaryRow label="Chú rể" value={`${form.groomName}, ${formatDate(form.groomDob)}`} />
               <SummaryRow label="Cô dâu" value={`${form.brideName}, ${formatDate(form.brideDob)}`} />
               <SummaryRow label="Mẫu thiệp" value={getShortThemeName(selected.theme.name)} />
+              {design && <SummaryRow label="Màu, chữ, kiểu mở" value="Giữ bản hai bạn vừa phối" />}
               <SummaryRow label="Độ hợp" value={`${selected.matchScore}/100`} />
               <SummaryRow
                 label="Link thiệp"

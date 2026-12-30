@@ -61,6 +61,14 @@ function resolveFontStack(name: string, fallback: string): string {
   return SCRIPT_FONTS[name]?.stack ?? FONT_VAR_MAP[name] ?? `"${name}", ${fallback}`;
 }
 
+/** A font as the invitations draw it, for choosing one outside an invitation. */
+export function getFontStyle(name: string): React.CSSProperties {
+  return {
+    fontFamily: resolveFontStack(name, "Georgia, serif"),
+    fontSizeAdjust: SCRIPT_FONTS[name]?.size,
+  };
+}
+
 export function isScriptFont(name: string): boolean {
   return Object.hasOwn(SCRIPT_FONTS, name);
 }

@@ -2,6 +2,7 @@ import { getAppUrl } from "./app-url";
 import { formatVnd } from "./format";
 import type { OrderAction } from "./orders";
 import { PACKAGE_NAMES, toPackageTier } from "./package-tiers";
+import { BRAND_NAME } from "./brand";
 
 export interface SubmittedOrder {
   orderCode: string;
@@ -51,7 +52,7 @@ export function buildAdminOrderMessage(order: SubmittedOrder, appUrl: string): s
 
 export function buildOrderStatusEmail(order: DecidedOrder, appUrl: string): EmailContent {
   const packageText = describePackage(order);
-  const reason = `Lý do: ${order.adminNote || "HappyWed sẽ liên hệ với bạn để giải thích thêm."}`;
+  const reason = `Lý do: ${order.adminNote || `${BRAND_NAME} sẽ liên hệ với bạn để giải thích thêm.`}`;
   const ordersUrl = `${appUrl}/dashboard/orders`;
 
   const content: Record<OrderAction, { subject: string; lines: string[]; link: string; linkLabel: string }> = {
@@ -59,8 +60,8 @@ export function buildOrderStatusEmail(order: DecidedOrder, appUrl: string): Emai
       subject: `Thiệp cưới ${order.coupleName} đã được xuất bản`,
       lines: [
         "Chúc mừng hai bạn!",
-        `HappyWed đã nhận thanh toán đơn ${order.orderCode}, gói ${packageText}.`,
-        "Thiệp đã được xuất bản, không còn watermark. Khách mời có thể xác nhận tham dự và gửi lời chúc ngay.",
+        `${BRAND_NAME} đã nhận thanh toán đơn ${order.orderCode}, gói ${packageText}.`,
+        "Thiệp đã được xuất bản, không còn dòng chữ mờ của bản nháp. Khách mời có thể xác nhận tham dự và gửi lời chúc ngay.",
       ],
       link: `${appUrl}/${order.slug}`,
       linkLabel: "Xem thiệp",
@@ -68,7 +69,7 @@ export function buildOrderStatusEmail(order: DecidedOrder, appUrl: string): Emai
     REJECTED: {
       subject: `Đơn ${order.orderCode} chưa được duyệt`,
       lines: [
-        `HappyWed chưa thể duyệt đơn ${order.orderCode}, gói ${packageText}, của thiệp ${order.coupleName}.`,
+        `${BRAND_NAME} chưa thể duyệt đơn ${order.orderCode}, gói ${packageText}, của thiệp ${order.coupleName}.`,
         reason,
         "Nội dung thiệp của bạn vẫn được giữ nguyên. Bạn có thể tạo đơn mới bất cứ lúc nào.",
       ],
@@ -78,7 +79,7 @@ export function buildOrderStatusEmail(order: DecidedOrder, appUrl: string): Emai
     REVOKE: {
       subject: `Đơn ${order.orderCode} đã bị thu hồi`,
       lines: [
-        `HappyWed đã thu hồi đơn ${order.orderCode}, gói ${packageText}, của thiệp ${order.coupleName}.`,
+        `${BRAND_NAME} đã thu hồi đơn ${order.orderCode}, gói ${packageText}, của thiệp ${order.coupleName}.`,
         reason,
         "Quyền lợi của gói này không còn hiệu lực. Nội dung thiệp của bạn vẫn được giữ nguyên.",
       ],
@@ -91,14 +92,14 @@ export function buildOrderStatusEmail(order: DecidedOrder, appUrl: string): Emai
   const paragraphs = lines.map((line) => `<p style="margin:0 0 16px">${escapeHtml(line)}</p>`);
   return {
     subject,
-    text: [...lines, `${linkLabel}: ${link}`, "HappyWed"].join("\n\n"),
-    html: `<div style="max-width:560px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#1c1917">${paragraphs.join("")}<p style="margin:0 0 24px"><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#1c1917;color:#ffffff;text-decoration:none">${linkLabel}</a></p><p style="margin:0;color:#78716c">HappyWed</p></div>`,
+    text: [...lines, `${linkLabel}: ${link}`, BRAND_NAME].join("\n\n"),
+    html: `<div style="max-width:560px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#1c1917">${paragraphs.join("")}<p style="margin:0 0 24px"><a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 24px;border-radius:999px;background:#1c1917;color:#ffffff;text-decoration:none">${linkLabel}</a></p><p style="margin:0;color:#78716c">${BRAND_NAME}</p></div>`,
   };
 }
 
 /** No names or addresses: logs are kept longer and read more widely than the order itself. */
 function logDryRun(channel: "telegram" | "email", details: object): void {
-  console.info("[HappyWed Notification Dry-Run]", JSON.stringify({ channel, ...details }));
+  console.info("[ThiepHong Notification Dry-Run]", JSON.stringify({ channel, ...details }));
 }
 
 /** Never throws: a notification that fails must not undo or block the order. */
@@ -110,12 +111,12 @@ async function send(channel: "telegram" | "email", url: string, init: RequestIni
       ...init,
     });
     if (!response.ok) {
-      console.error(`[HappyWed Notification] ${channel} answered ${response.status}`);
+      console.error(`[ThiepHong Notification] ${channel} answered ${response.status}`);
     }
   } catch (error) {
     // Only the message: the Telegram URL holds the bot token
     console.error(
-      `[HappyWed Notification] ${channel} failed:`,
+      `[ThiepHong Notification] ${channel} failed:`,
       error instanceof Error ? error.message : "unknown error",
     );
   }

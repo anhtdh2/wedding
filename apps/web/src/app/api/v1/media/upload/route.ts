@@ -170,7 +170,7 @@ export async function POST(request: Request) {
       return apiError("VALIDATION_ERROR", error.message, 400);
     }
     if (error instanceof StorageNotConfiguredError) {
-      console.error("[HappyWed Media]", error.message);
+      console.error("[ThiepHong Media]", error.message);
       return apiError("STORAGE_NOT_CONFIGURED", error.message, 503);
     }
     return handleApiError(error);

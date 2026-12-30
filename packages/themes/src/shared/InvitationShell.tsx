@@ -15,27 +15,15 @@ import { MirrorOpening } from "./openings/MirrorOpening";
 import { StarMapOpening } from "./openings/StarMapOpening";
 import type { OpeningProps } from "./openings/types";
 import { WaxSealOpening, type SealDesign } from "./openings/WaxSealOpening";
+import { InvitationContext, type Invitation } from "./invitation-context";
 import { scrollToElement } from "./scroll";
 import { RSVPModal } from "./RSVPModal";
 import { VietQRModal } from "./VietQRModal";
+import { BRAND_NAME } from "../brand";
+
+export { useInvitation } from "./invitation-context";
 
 export type ThemeSections = Record<SectionId, React.ComponentType>;
-
-interface Invitation extends Pick<WeddingThemeProps, "data" | "guest" | "slug" | "wishes"> {
-  isPreview: boolean;
-  isDraft: boolean;
-  openRsvp: () => void;
-  openGift: () => void;
-  openPhoto: (index: number) => void;
-}
-
-const InvitationContext = React.createContext<Invitation | null>(null);
-
-export function useInvitation(): Invitation {
-  const invitation = React.useContext(InvitationContext);
-  if (!invitation) throw new Error("Theme sections must be rendered inside InvitationShell.");
-  return invitation;
-}
 
 interface InvitationShellProps extends WeddingThemeProps {
   /** How this theme draws each section; the couple decides the order and which ones show. */
@@ -182,79 +170,73 @@ export function InvitationShell({
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionLevelProvider value={motionLevel}>
-        <div
-          style={buildThemeCssVars(data)}
-          data-motion={motionLevel}
-          className="relative min-h-(--hw-screen) w-full bg-(--hw-bg) [font-family:var(--hw-font-body)] break-words text-(--hw-text) selection:bg-(--hw-accent)/30"
-        >
-          {isDraft && <DraftMarks />}
-          {data.musicUrl && <audio ref={audioRef} src={data.musicUrl} loop preload="none" />}
-          {backdrop}
+        <InvitationContext.Provider value={invitation}>
+          <div
+            style={buildThemeCssVars(data)}
+            data-motion={motionLevel}
+            className="relative min-h-(--hw-screen) w-full bg-(--hw-bg) [font-family:var(--hw-font-body)] break-words text-(--hw-text) selection:bg-(--hw-accent)/30"
+          >
+            {isDraft && <DraftMarks />}
+            {data.musicUrl && <audio ref={audioRef} src={data.musicUrl} loop preload="none" />}
+            {backdrop}
 
-          {stage !== "open" && (
-            <Opening
-              style={data.openingStyle}
-              seal={seal}
-              envelope={envelope}
-              data={data}
-              guestName={guest?.name}
-              isOpening={stage === "opening"}
-              motionLevel={motionLevel}
-              onOpen={handleOpen}
+            {stage !== "open" && (
+              <Opening
+                style={data.openingStyle}
+                seal={seal}
+                envelope={envelope}
+                data={data}
+                guestName={guest?.name}
+                isOpening={stage === "opening"}
+                motionLevel={motionLevel}
+                onOpen={handleOpen}
+              />
+            )}
+
+            {stage !== "closed" && (
+              <>
+                <main
+                  // Room for the dock below the last line
+                  className={`@container relative mx-auto w-full overflow-x-clip pb-20 shadow-[0_0_90px_-20px_rgb(0_0_0/0.35)] ${columnClassName}`}
+                >
+                  {data.sectionOrder.map((sectionId) => {
+                    const Section = sections[sectionId];
+                    return (
+                      data.enabledSections[sectionId] && (
+                        <div key={sectionId} ref={sectionRefs[sectionId]}>
+                          <Section />
+                        </div>
+                      )
+                    );
+                  })}
+                </main>
+                <AmbientLayer effect={data.ambientEffect} />
+                <ActionDock
+                  onRsvp={data.enabledSections.rsvp ? invitation.openRsvp : undefined}
+                  onWish={data.enabledSections.guestbook ? goToGuestbook : undefined}
+                  onGift={data.enabledSections.weddingGift ? invitation.openGift : undefined}
+                  isVisible={isPastHero}
+                />
+                <AudioPlayer
+                  musicUrl={data.musicUrl}
+                  isPlaying={isPlaying}
+                  onToggle={handleToggleMusic}
+                  className={`fixed right-4 z-30 ${isDraft ? "top-20" : "top-[max(1rem,env(safe-area-inset-top))]"}`}
+                />
+              </>
+            )}
+
+            <RSVPModal open={dialog?.type === "rsvp"} onClose={closeDialog} />
+            <VietQRModal
+              open={dialog?.type === "gift"}
+              onClose={closeDialog}
+              accounts={data.vietQrData}
             />
-          )}
-
-          {stage !== "closed" && (
-            <InvitationContext.Provider value={invitation}>
-              <main
-                // Room for the dock below the last line
-                className={`@container relative mx-auto w-full overflow-x-clip pb-20 shadow-[0_0_90px_-20px_rgb(0_0_0/0.35)] ${columnClassName}`}
-              >
-                {data.sectionOrder.map((sectionId) => {
-                  const Section = sections[sectionId];
-                  return (
-                    data.enabledSections[sectionId] && (
-                      <div key={sectionId} ref={sectionRefs[sectionId]}>
-                        <Section />
-                      </div>
-                    )
-                  );
-                })}
-              </main>
-              <AmbientLayer effect={data.ambientEffect} />
-              <ActionDock
-                onRsvp={data.enabledSections.rsvp ? invitation.openRsvp : undefined}
-                onWish={data.enabledSections.guestbook ? goToGuestbook : undefined}
-                onGift={data.enabledSections.weddingGift ? invitation.openGift : undefined}
-                isVisible={isPastHero}
-              />
-              <AudioPlayer
-                musicUrl={data.musicUrl}
-                isPlaying={isPlaying}
-                onToggle={handleToggleMusic}
-                className={`fixed right-4 z-30 ${isDraft ? "top-20" : "top-[max(1rem,env(safe-area-inset-top))]"}`}
-              />
-            </InvitationContext.Provider>
-          )}
-
-          <RSVPModal
-            open={dialog?.type === "rsvp"}
-            onClose={closeDialog}
-            slug={slug}
-            defaultGuestName={guest?.name}
-            guestCode={guest?.code}
-            ceremonyMode={data.ceremonyMode}
-            isPreview={isPreview || isDraft}
-          />
-          <VietQRModal
-            open={dialog?.type === "gift"}
-            onClose={closeDialog}
-            accounts={data.vietQrData}
-          />
-          {dialog?.type === "photo" && (
-            <Lightbox images={data.gallery} initialIndex={dialog.index} onClose={closeDialog} />
-          )}
-        </div>
+            {dialog?.type === "photo" && (
+              <Lightbox images={data.gallery} initialIndex={dialog.index} onClose={closeDialog} />
+            )}
+          </div>
+        </InvitationContext.Provider>
       </MotionLevelProvider>
     </LazyMotion>
   );
@@ -275,7 +257,7 @@ function DraftMarks() {
             key={row}
             className="-rotate-24 text-3xl font-bold tracking-[0.35em] whitespace-nowrap uppercase"
           >
-            HAPPYWED • BẢN NHÁP XEM THỬ
+            Bản nháp xem thử · {BRAND_NAME}
           </p>
         ))}
       </div>

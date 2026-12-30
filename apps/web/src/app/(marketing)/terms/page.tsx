@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 import { SupportContact } from "@/components/legal/SupportContact";
+import { BRAND_NAME } from "@/lib/brand";
 import { formatVnd } from "@/lib/format";
 import { getImageQuota, PACKAGE_PRICES_VND } from "@/lib/package-tiers";
 import { SECOND_INVITATION_PRICE_VND } from "@/lib/pricing";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Điều khoản sử dụng",
-  description: "Quyền và trách nhiệm khi làm thiệp cưới trên HappyWed, các gói, thanh toán và hỗ trợ.",
+  description: `Quyền và trách nhiệm khi làm thiệp cưới trên ${BRAND_NAME}, các gói, thanh toán và hỗ trợ.`,
 };
 
 const SECTIONS: LegalSection[] = [
@@ -22,11 +23,11 @@ const SECTIONS: LegalSection[] = [
     content: (
       <>
         <p>
-          Bạn cần một tài khoản để lưu và xuất bản thiệp. Hãy dùng email thật, vì HappyWed báo kết
+          Bạn cần một tài khoản để lưu và xuất bản thiệp. Hãy dùng email thật, vì {BRAND_NAME} báo kết
           quả duyệt đơn qua email đó.
         </p>
         <p>
-          Bạn giữ mật khẩu của mình. Nếu thấy có người khác vào tài khoản, hãy báo ngay cho HappyWed.
+          Bạn giữ mật khẩu của mình. Nếu thấy có người khác vào tài khoản, hãy báo ngay cho {BRAND_NAME}.
         </p>
       </>
     ),
@@ -37,8 +38,8 @@ const SECTIONS: LegalSection[] = [
     content: (
       <>
         <p>
-          Ảnh, lời mời và mọi nội dung trong thiệp là của bạn. Bạn cho phép HappyWed lưu, đổi kích
-          thước và hiển thị chúng để thiệp chạy được. HappyWed không dùng ảnh cưới của bạn để quảng
+          Ảnh, lời mời và mọi nội dung trong thiệp là của bạn. Bạn cho phép {BRAND_NAME} lưu, đổi kích
+          thước và hiển thị chúng để thiệp chạy được. {BRAND_NAME} không dùng ảnh cưới của bạn để quảng
           cáo khi bạn chưa đồng ý.
         </p>
         <p>Khi đăng nội dung, bạn chịu trách nhiệm về những điều sau:</p>
@@ -49,7 +50,7 @@ const SECTIONS: LegalSection[] = [
           <li>Thiệp không dùng để lừa đảo, giả mạo người khác hay đăng nội dung trái pháp luật.</li>
         </ul>
         <p>
-          HappyWed có thể khóa thiệp vi phạm. Thiệp bị khóa thì khách không mở được nữa.
+          {BRAND_NAME} có thể khóa thiệp vi phạm. Thiệp bị khóa thì khách không mở được nữa.
         </p>
       </>
     ),
@@ -71,7 +72,7 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Couture, {formatVnd(PACKAGE_PRICES_VND.COUTURE)}:</strong> giữ thiệp mãi mãi,
-            trong suốt thời gian HappyWed còn hoạt động.
+            trong suốt thời gian {BRAND_NAME} còn hoạt động.
           </li>
         </ul>
         <p>
@@ -94,7 +95,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           Bạn chuyển khoản theo mã QR trên trang thanh toán, ghi đúng nội dung chuyển khoản, rồi gửi
-          ảnh biên lai. HappyWed đối chiếu với tài khoản ngân hàng trước khi duyệt, nên đơn không
+          ảnh biên lai. {BRAND_NAME} đối chiếu với tài khoản ngân hàng trước khi duyệt, nên đơn không
           được duyệt tự động.
         </p>
         <ul>
@@ -116,7 +117,7 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Nếu bạn chuyển thừa, chuyển nhầm hoặc quên ghi nội dung, hãy liên hệ kèm mã đơn và ảnh giao
-          dịch. HappyWed đối chiếu rồi ghép đúng đơn cho bạn, hoặc trả lại số tiền chuyển nhầm.
+          dịch. {BRAND_NAME} đối chiếu rồi ghép đúng đơn cho bạn, hoặc trả lại số tiền chuyển nhầm.
         </p>
         <p>
           Trước khi gửi hàng loạt, bạn nên tự mở thiệp một lần, xem lại ngày giờ, bản đồ và quét thử
@@ -130,7 +131,7 @@ const SECTIONS: LegalSection[] = [
     title: "Khi dịch vụ gián đoạn",
     content: (
       <p>
-        HappyWed cố gắng để thiệp luôn mở được, nhưng có lúc phải bảo trì hoặc gặp sự cố từ nhà cung
+        {BRAND_NAME} cố gắng để thiệp luôn mở được, nhưng có lúc phải bảo trì hoặc gặp sự cố từ nhà cung
         cấp máy chủ, đường truyền. Bạn nên tải danh sách khách về máy trước ngày cưới để luôn có một
         bản dự phòng.
       </p>
@@ -153,7 +154,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Điều khoản sử dụng"
-      intro="Trang này nói rõ bạn nhận được gì, cần lưu ý gì và HappyWed xử lý ra sao khi có sai sót. Dùng HappyWed nghĩa là bạn đồng ý với các điều dưới đây."
+      intro={`Trang này nói rõ bạn nhận được gì, cần lưu ý gì và ${BRAND_NAME} xử lý ra sao khi có sai sót. Dùng ${BRAND_NAME} nghĩa là bạn đồng ý với các điều dưới đây.`}
       updatedAt="30/12/2026"
       sections={SECTIONS}
     />
