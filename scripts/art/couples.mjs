@@ -236,4 +236,5 @@ await Promise.all([
   save("couple-traditional", 600, 850, TRADITIONAL, 520),
   save("tree-cherry", 800, 870, tree({ seed: 5, shape: "petal", colors: ["#c9627a", "#e58a9c", "#f2a9b5", "#f9c6cc", "#fde4e4"] }), 760),
   save("tree-maple", 800, 870, tree({ seed: 9, shape: "maple", colors: ["#8c2f1c", "#c04a22", "#dd6b2c", "#eb9440", "#f6c46a"] }), 760),
+  save("tree-apricot", 800, 870, tree({ seed: 12, shape: "petal", colors: ["#c98412", "#e9ab1f", "#f6c945", "#fbdd78", "#fff1b8"] }), 700),
 ]);

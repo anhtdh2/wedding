@@ -14,7 +14,26 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const sharp = createRequire(path.join(ROOT, "apps/web/package.json"))("sharp");
 const PORT = 9777;
-const WIDTHS = { "lotus-pond": 900, "lotus-single": 560, "peony-crimson": 760, "peony-blush": 760, "peony-ivory": 760, orchid: 760 };
+const WIDTHS = {
+  "lotus-pond": 900,
+  "gold-lotus": 860,
+  "gold-peony": 720,
+  "gold-branch": 760,
+  "lotus-single": 560,
+  "peony-crimson": 760,
+  "peony-blush": 760,
+  "peony-ivory": 760,
+  orchid: 760,
+  "hydrangea-blue": 720,
+  "hydrangea-pink": 720,
+  daisy: 720,
+  pampas: 720,
+  lavender: 720,
+  "branch-peach": 760,
+  "branch-apricot": 760,
+  "branch-white": 760,
+  eucalyptus: 720,
+};
 
 const profile = await mkdtemp(path.join(tmpdir(), "hw-art-"));
 const chrome = spawn(

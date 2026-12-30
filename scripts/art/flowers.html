@@ -175,8 +175,8 @@
 
   // --- Lotus -------------------------------------------------------------------------------------
 
-  const LOTUS = { paper: "#fffaf5", base: "#f3e9c4", tip: "#d9486f", shade: "#93324f", line: "#8c2f4a" };
-  const LOTUS_BACK = { ...LOTUS, paper: "#fdeeed", tip: "#cc3a64" };
+  let LOTUS = { paper: "#fffaf5", base: "#f3e9c4", tip: "#d9486f", shade: "#93324f", line: "#8c2f4a" };
+  let LOTUS_BACK = { ...LOTUS, paper: "#fdeeed", tip: "#cc3a64" };
 
   function lotus(x, y, size, turn = 0) {
     const up = -Math.PI / 2 + turn;
@@ -351,6 +351,11 @@
 
   // --- Peony -------------------------------------------------------------------------------------
 
+  /** Leaf gold over lacquer, with the lines scratched into it. */
+  const GOLD = { paper: "#dcb163", base: "#8f5f20", tip: "#f7df9f", shade: "#3d230a", line: "#4f300d" };
+  const PALE_GOLD = { ...GOLD, paper: "#f0d597", base: "#b98a3e", tip: "#fdf0c6" };
+  const DEEP_GOLD = { ...GOLD, paper: "#a97c36", base: "#5c3a10", tip: "#d9b066", line: "#f3d896" };
+
   const PEONIES = {
     blush: { paper: "#ffeeea", base: "#d4526f", tip: "#f7cfcd", shade: "#a23b52", line: "#a8475c" },
     crimson: { paper: "#cf3344", base: "#6d0716", tip: "#ec7f78", shade: "#43020d", line: "#ffd9a0" },
@@ -485,6 +490,210 @@
     }
   }
 
+  // --- Garden flowers ----------------------------------------------------------------------------
+
+  const along = (from, control, to, t) =>
+    [0, 1].map((axis) => (1 - t) ** 2 * from[axis] + 2 * t * (1 - t) * control[axis] + t * t * to[axis]);
+
+  const HYDRANGEAS = {
+    blue: { paper: "#e9effa", base: "#7d86c4", tip: "#8fb1df", shade: "#3f4c86", line: "#5a6aa6" },
+    pink: { paper: "#fdeef1", base: "#d9879f", tip: "#eeb3c4", shade: "#8f4563", line: "#b0637e" },
+  };
+
+  /** A ball of four-petaled florets, the hydrangea of Đà Lạt. */
+  function hydrangea(x, y, size, colors) {
+    const florets = [];
+    for (let i = 0; i < 74; i++) {
+      const reach = Math.sqrt((i + 0.5) / 74);
+      const angle = i * 2.39996;
+      florets.push([x + Math.cos(angle) * reach * size, y + Math.sin(angle) * reach * size * 0.86, reach]);
+    }
+    ctx.fillStyle = rgba(colors.shade, 0.75);
+    ctx.beginPath();
+    ctx.ellipse(x, y, size * 0.95, size * 0.82, 0, 0, TAU);
+    ctx.fill();
+    // The rim turns away first, the middle faces us last
+    for (const [fx, fy, reach] of florets.sort((a, b) => b[2] - a[2])) {
+      const turn = between(0, TAU);
+      const petalSize = size * mix(0.27, 0.2, reach);
+      for (let k = 0; k < 4; k++) {
+        petal({
+          x: fx, y: fy, angle: turn + (k / 4) * TAU + between(-0.1, 0.1), length: petalSize * between(0.92, 1.08),
+          width: petalSize * 0.46, tip: 0.6, base: 0.3, blunt: 0.72, veins: 5, shadow: 0.4,
+          lean: fx < x ? -1 : 1, line: size / 230, colors,
+        });
+      }
+      ctx.fillStyle = "#f6efc9";
+      ctx.beginPath();
+      ctx.arc(fx, fy, petalSize * 0.09, 0, TAU);
+      ctx.fill();
+    }
+  }
+
+  function hydrangeaCorner(main, second) {
+    for (const [x, y, angle, length] of [
+      [520, 520, -0.7, 430], [560, 700, 0.25, 470], [380, 420, -1.6, 330], [780, 720, 0.05, 420], [640, 520, -1.2, 330],
+    ]) peonyLeaf(x, y, angle, length);
+    hydrangea(880, 720, 175, second);
+    hydrangea(420, 600, 310, main);
+    hydrangea(700, 440, 135, main);
+  }
+
+  const DAISY = { paper: "#fffef9", base: "#e6e3c8", tip: "#fffdf6", shade: "#8b8f78", line: "#a7a68c" };
+
+  /** Cúc họa mi, the small daisies Hanoi sells from bicycles in November. */
+  function daisy(x, y, size, turn = 0, squash = 0.8) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(turn);
+    ctx.scale(1, squash);
+    for (const [count, length] of [[17, 1], [15, 0.9]]) {
+      const start = between(0, 1);
+      for (let i = 0; i < count; i++) {
+        petal({
+          x: 0, y: 0, angle: start + (i / count) * TAU, length: size * length * between(0.93, 1.05), width: size * 0.13,
+          tip: 0.66, base: 0.4, blunt: 0.86, veins: 4, shadow: 0.35, line: size / 70, colors: DAISY,
+        });
+      }
+    }
+    const heart = ctx.createRadialGradient(-size * 0.08, -size * 0.1, 0, 0, 0, size * 0.27);
+    heart.addColorStop(0, "#ffe07a");
+    heart.addColorStop(1, "#d78f1c");
+    ctx.fillStyle = heart;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.26, 0, TAU);
+    ctx.fill();
+    for (let i = 0; i < 90; i++) {
+      const angle = i * 2.39996;
+      const reach = Math.sqrt(i / 90) * size * 0.25;
+      ctx.fillStyle = i % 3 ? "#f8cf56" : "#b9741a";
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * reach, Math.sin(angle) * reach, size * 0.018, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function daisySpray() {
+    const root = [140, 960];
+    const heads = [
+      [250, 260, 92], [470, 170, 112], [430, 430, 128], [700, 330, 120], [690, 580, 135], [930, 480, 104],
+      [930, 720, 118], [1150, 640, 84], [240, 560, 104], [1140, 850, 74], [480, 720, 108],
+    ];
+    for (const [x, y] of heads) stem(root, [mix(root[0], x, 0.42), mix(root[1], y, 0.2)], [x, y], 8, "#6f8a58");
+    for (let i = 0; i < 26; i++) {
+      const [hx, hy] = heads[i % heads.length];
+      const [x, y] = along(root, [mix(root[0], hx, 0.42), mix(root[1], hy, 0.2)], [hx, hy], between(0.3, 0.85));
+      petal({
+        x, y, angle: Math.atan2(hy - root[1], hx - root[0]) + (i % 2 ? 1 : -1) * between(0.35, 0.8), length: between(90, 160),
+        width: between(12, 20), tip: 0.35, isPointed: true, veins: 2, line: 1.4, shadow: 0.15, bend: 0.1,
+        colors: { paper: "#a9bd8c", base: "#64804f", tip: "#c1cfa2", shade: "#3f5835", line: "#5a7347" },
+      });
+    }
+    for (const [x, y, size] of heads) daisy(x, y, size, between(-0.4, 0.4), between(0.72, 0.95));
+  }
+
+  /** Feathery plumes of silvergrass. */
+  function pampas() {
+    const root = [120, 980];
+    const plumes = [
+      [330, 90, 0.95], [620, 110, 1.05], [900, 260, 1], [1120, 470, 0.85], [170, 260, 0.75], [1160, 720, 0.7],
+    ];
+    for (const [x, y, scale] of plumes) {
+      const control = [mix(root[0], x, 0.25), mix(root[1], y, 0.75)];
+      brush(Array.from({ length: 50 }, (_, i) => along(root, control, [x, y], i / 49)), (t) => mix(7, 2, t), "#b69a6e");
+      for (let i = 0; i < 620; i++) {
+        const t = between(0.5, 1);
+        const [px, py] = along(root, control, [x, y], t);
+        const [ax, ay] = along(root, control, [x, y], Math.min(1, t + 0.02));
+        const heading = Math.atan2(ay - py || -1, ax - px || 0.4);
+        const body = Math.sin(((t - 0.5) / 0.5) * Math.PI * 0.92 + 0.12);
+        const length = 150 * scale * (0.35 + body * 0.75) * between(0.6, 1.1);
+        const side = i % 2 ? 1 : -1;
+        const spread = between(0.1, 0.62) * side;
+        const hair = Array.from({ length: 9 }, (_, s) => {
+          const k = s / 8;
+          const angle = heading + spread * (1 - k * 0.35);
+          return [px + Math.cos(angle) * length * k, py + Math.sin(angle) * length * k + k * k * 34 * scale];
+        });
+        const tone = ["#efe0c4", "#dcc59d", "#f8efdd", "#c8ab7e"][i % 4];
+        brush(hair, (k) => mix(2.4, 0.5, k), rgba(tone, 0.62));
+      }
+    }
+  }
+
+  /** Stems of lavender tied out of sight below. */
+  function lavender() {
+    const root = [230, 1010];
+    const colors = { paper: "#cbbfe6", base: "#5f4c97", tip: "#a896d6", shade: "#3d2f6b", line: "#5b4990" };
+    for (const [x, y] of [[250, 110], [480, 70], [700, 170], [130, 270], [900, 310], [1060, 500], [600, 380], [1130, 720], [380, 330]]) {
+      const control = [mix(root[0], x, 0.3), mix(root[1], y, 0.7)];
+      stem(root, control, [x, y], 6, "#8a9a73");
+      for (let ring = 0; ring < 13; ring++) {
+        const t = 1 - ring * 0.034 - (ring > 10 ? 0.03 : 0);
+        const [px, py] = along(root, control, [x, y], t);
+        const [ax, ay] = along(root, control, [x, y], t - 0.03);
+        const heading = Math.atan2(py - ay, px - ax);
+        const size = mix(20, 44, Math.min(1, ring / 5));
+        for (const side of [-1, 1, -0.45, 0.45, 0]) {
+          petal({
+            x: px, y: py, angle: heading + side * 0.95, length: size * between(0.85, 1.15), width: size * 0.3, tip: 0.55, base: 0.3,
+            veins: 2, line: 0.9, shadow: 0.35, lean: side, colors,
+          });
+        }
+      }
+    }
+  }
+
+  const BLOSSOMS = {
+    peach: { paper: "#fdeaec", base: "#d0486a", tip: "#f3a9ba", shade: "#93354f", line: "#b44c69" },
+    apricot: { paper: "#fff3bf", base: "#d99a12", tip: "#f9cf3d", shade: "#a8700c", line: "#b98411" },
+    white: { paper: "#fffdfb", base: "#d9b9cf", tip: "#f8eef4", shade: "#8d7a88", line: "#ad93a5" },
+  };
+
+  /** A flowering branch: đào of the North, mai of the South, ban of the Northwest. */
+  function blossomBranch(colors, bark = "#5c4336", leaf = { paper: "#b8c98d", base: "#7d9a55", tip: "#cfdba6", shade: "#4d6635", line: "#6b8747" }) {
+    const branches = [
+      [[1290, 90], [820, 150], [180, 640], 26], [[900, 190], [640, 90], [360, 190], 13],
+      [[690, 300], [660, 560], [470, 830], 13], [[1080, 120], [1000, 380], [860, 620], 12], [[430, 470], [260, 420], [90, 430], 8],
+    ];
+    for (const [from, control, to, width] of branches) {
+      const points = Array.from({ length: 46 }, (_, i) => {
+        const [x, y] = along(from, control, to, i / 45);
+        return [x + between(-2.5, 2.5), y + between(-2.5, 2.5)];
+      });
+      brush(points, (t) => mix(width, width * 0.22, t), bark);
+      brush(points.map(([x, y]) => [x, y - width * 0.18]), (t) => mix(width, width * 0.2, t) * 0.24, rgba("#b59883", 0.6));
+    }
+    for (let i = 0; i < 50; i++) {
+      const [from, control, to] = branches[[0, 0, 1, 2, 3, 4][i % 6]];
+      const [x, y] = along(from, control, to, between(0.12, 1));
+      const size = between(34, 74);
+      const fx = x + between(-42, 42);
+      const fy = y + between(-42, 42);
+      if (i % 5 === 0) {
+        petal({ x, y, angle: between(0, TAU), length: size, width: size * 0.28, tip: 0.4, isPointed: true, veins: 3, line: 1.2, colors: leaf });
+        continue;
+      }
+      const start = between(0, TAU);
+      for (let k = 0; k < 5; k++) {
+        petal({
+          x: fx, y: fy, angle: start + (k / 5) * TAU, length: size, width: size * 0.5, tip: 0.62, base: 0.2, blunt: 0.7,
+          ruffle: 0.03, veins: 7, shadow: 0.4, line: size / 60, lean: k % 2 ? 1 : -1, colors,
+        });
+      }
+      for (let k = 0; k < 13; k++) {
+        const angle = (k / 13) * TAU;
+        const reach = size * between(0.24, 0.42);
+        brush([[fx, fy], [fx + Math.cos(angle) * reach, fy + Math.sin(angle) * reach]], () => size * 0.018, rgba(colors.base, 0.8));
+        ctx.fillStyle = "#f7d774";
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(angle) * reach, fy + Math.sin(angle) * reach, size * 0.038, 0, TAU);
+        ctx.fill();
+      }
+    }
+  }
+
   // --- Compositions ------------------------------------------------------------------------------
 
   const SCENES = {
@@ -492,20 +701,20 @@
     "lotus-pond": {
       width: 1600,
       height: 1150,
+      draw: () => lotusPond(undefined, ["#b6c9b4", "#86a592", "#6b8f80"]),
+    },
+    "gold-lotus": {
+      width: 1600,
+      height: 1150,
       draw() {
-        lotusLeaf({ x: 1240, y: 640, radius: 400, squash: 0.36, turn: -0.1, colors: ["#b6c9b4", "#86a592", "#6b8f80"], alpha: 0.6 });
-        lotusLeaf({ x: 300, y: 700, radius: 370, squash: 0.34, turn: 0.12, colors: ["#b6c9b4", "#86a592", "#6b8f80"], alpha: 0.6 });
-        stem([760, 1160], [720, 900], [690, 590], 17);
-        stem([1190, 1160], [1220, 820], [1160, 420], 14);
-        stem([370, 1160], [330, 860], [350, 470], 12);
-        lotusBud(1160, 430, 235, 0.1);
-        lotus(690, 610, 460, -0.05);
-        lotusBud(350, 480, 175, -0.14);
-        lotusLeaf({ x: 1130, y: 930, radius: 440, squash: 0.4, turn: -0.06 });
-        lotusLeaf({ x: 330, y: 960, radius: 400, squash: 0.42, turn: 0.08 });
-        lotusLeaf({ x: 760, y: 1080, radius: 330, squash: 0.36, turn: 0 });
+        const [petals, back] = [LOTUS, LOTUS_BACK];
+        [LOTUS, LOTUS_BACK] = [PALE_GOLD, GOLD];
+        lotusPond(["#d9ad5c", "#8a5f22", "#54350e"], ["#a37a3a", "#7a5320", "#5b3b12"], "#a97c36");
+        [LOTUS, LOTUS_BACK] = [petals, back];
       },
     },
+    "gold-peony": { width: 1300, height: 1000, draw: () => peonyCorner(GOLD, PALE_GOLD, DEEP_GOLD) },
+    "gold-branch": { width: 1300, height: 900, draw: () => blossomBranch(PALE_GOLD, "#a97c36", DEEP_GOLD) },
     "lotus-single": {
       width: 1000,
       height: 860,
@@ -528,14 +737,46 @@
       },
     },
     orchid: { width: 1300, height: 900, draw: orchidSpray },
+    "hydrangea-blue": { width: 1300, height: 1000, draw: () => hydrangeaCorner(HYDRANGEAS.blue, HYDRANGEAS.pink) },
+    "hydrangea-pink": { width: 1300, height: 1000, draw: () => hydrangeaCorner(HYDRANGEAS.pink, HYDRANGEAS.blue) },
+    daisy: { width: 1300, height: 1000, draw: daisySpray },
+    pampas: { width: 1300, height: 1000, draw: pampas },
+    lavender: { width: 1300, height: 1020, draw: lavender },
+    "branch-peach": { width: 1300, height: 900, draw: () => blossomBranch(BLOSSOMS.peach) },
+    "branch-apricot": { width: 1300, height: 900, draw: () => blossomBranch(BLOSSOMS.apricot) },
+    "branch-white": { width: 1300, height: 900, draw: () => blossomBranch(BLOSSOMS.white) },
+    eucalyptus: {
+      width: 1300,
+      height: 1000,
+      draw() {
+        eucalyptus([90, 940], [220, 420], [760, 90], 17, 175);
+        eucalyptus([90, 960], [560, 560], [1210, 420], 18, 170);
+        eucalyptus([90, 980], [560, 900], [1130, 810], 14, 150);
+        eucalyptus([80, 920], [60, 520], [240, 130], 13, 145);
+      },
+    },
     "peony-blush": { width: 1300, height: 1000, draw: () => peonyCorner(PEONIES.blush, PEONIES.ivory) },
   };
 
-  function peonyCorner(main, second) {
+  function lotusPond(near, far, stalk) {
+    lotusLeaf({ x: 1240, y: 640, radius: 400, squash: 0.36, turn: -0.1, colors: far, alpha: 0.6 });
+    lotusLeaf({ x: 300, y: 700, radius: 370, squash: 0.34, turn: 0.12, colors: far, alpha: 0.6 });
+    stem([760, 1160], [720, 900], [690, 590], 17, stalk);
+    stem([1190, 1160], [1220, 820], [1160, 420], 14, stalk);
+    stem([370, 1160], [330, 860], [350, 470], 12, stalk);
+    lotusBud(1160, 430, 235, 0.1);
+    lotus(690, 610, 460, -0.05);
+    lotusBud(350, 480, 175, -0.14);
+    lotusLeaf({ x: 1130, y: 930, radius: 440, squash: 0.4, turn: -0.06, colors: near });
+    lotusLeaf({ x: 330, y: 960, radius: 400, squash: 0.42, turn: 0.08, colors: near });
+    lotusLeaf({ x: 760, y: 1080, radius: 330, squash: 0.36, turn: 0, colors: near });
+  }
+
+  function peonyCorner(main, second, leaves) {
     for (const [x, y, angle, length] of [
       [640, 560, -0.5, 420], [560, 700, 0.35, 430], [420, 420, -1.5, 330], [300, 380, -2, 280],
       [820, 720, 0.1, 400], [780, 560, -0.95, 330], [250, 800, 2.4, 260], [560, 380, -1.05, 330],
-    ]) peonyLeaf(x, y, angle, length);
+    ]) peonyLeaf(x, y, angle, length, leaves);
     peony(810, 660, 235, second, 0.5, 0.8);
     peony(400, 560, 385, main, 0.1, 0.86);
     peony(1040, 800, 120, main, 0.3, 0.85);
