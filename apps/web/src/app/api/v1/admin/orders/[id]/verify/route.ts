@@ -8,6 +8,7 @@ import { ORDER_TRANSITIONS } from "@/lib/orders";
 import { canPublishTheme, getHighestTier } from "@/lib/package-tiers";
 import { invalidateCache } from "@/lib/redis";
 import { sanitizePlainText } from "@/lib/sanitize";
+import { computeWeddingExpiry } from "@/lib/wedding-expiry";
 import { lockWedding } from "@/lib/wedding-lock";
 
 const verifyOrderSchema = z
@@ -24,7 +25,7 @@ const verifyOrderSchema = z
     message: "Vui lòng nhập lý do.",
   });
 
-/** Sets the invitation's package, and whether it is live, from the orders now approved for it. */
+/** Sets the invitation's package, whether it is live and until when, from its approved orders. */
 async function syncWeddingPackage(
   tx: Prisma.TransactionClient,
   weddingId: string,
@@ -33,7 +34,7 @@ async function syncWeddingPackage(
   await lockWedding(tx, weddingId);
   const wedding = await tx.wedding.findUniqueOrThrow({
     where: { id: weddingId },
-    select: { status: true, theme: { select: { tier: true } } },
+    select: { status: true, contentJson: true, theme: { select: { tier: true } } },
   });
 
   if (newlyApprovedTier !== null) {
@@ -52,7 +53,7 @@ async function syncWeddingPackage(
 
   const approvedOrders = await tx.order.findMany({
     where: { weddingId, status: "APPROVED" },
-    select: { packageTier: true },
+    select: { packageTier: true, approvedAt: true },
   });
   // The highest one, so approving a late Signature order never downgrades a Couture invitation
   const packageTier = getHighestTier(approvedOrders.map((order) => order.packageTier));
@@ -62,7 +63,19 @@ async function syncWeddingPackage(
   else if (status === "PUBLISHED" && !canPublishTheme(packageTier, wedding.theme.tier)) {
     status = "DRAFT";
   }
-  await tx.wedding.update({ where: { id: weddingId }, data: { status, packageTier } });
+
+  // Counted from the order that pays for the package now in force, not from one since revoked
+  const paidAt = approvedOrders
+    .filter((order) => order.packageTier === packageTier)
+    .map((order) => order.approvedAt?.getTime() ?? 0);
+  const expiresAt =
+    status === "DRAFT"
+      ? null
+      : computeWeddingExpiry(packageTier, new Date(Math.max(0, ...paidAt)), wedding.contentJson);
+  await tx.wedding.update({
+    where: { id: weddingId },
+    data: { status, packageTier, expiresAt },
+  });
 }
 
 export async function PATCH(

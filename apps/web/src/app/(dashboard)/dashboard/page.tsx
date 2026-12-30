@@ -22,6 +22,7 @@ async function loadWeddings(userId: string): Promise<WeddingCardData[]> {
       brideName: true,
       contentJson: true,
       updatedAt: true,
+      expiresAt: true,
       theme: { select: { name: true, previewImage: true } },
       _count: { select: { guests: true, wishes: true } },
     },

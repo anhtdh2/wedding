@@ -68,7 +68,7 @@ const FAQS = [
   {
     question: "Thiệp giữ được bao lâu?",
     answer:
-      "Gói Signature giữ 2 năm, gói Couture giữ mãi mãi. Bản nháp thì miễn phí, bạn cứ làm thử thoải mái.",
+      "Gói Signature giữ 2 năm tính từ ngày cưới, gói Couture giữ mãi mãi. Bản nháp thì miễn phí, bạn cứ làm thử thoải mái.",
   },
   {
     question: "Khách lớn tuổi có mở được không?",
