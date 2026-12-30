@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
+import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
 
 /** Solstice Flame: an exhibition in sunlight. Arches, thin sun rings, warm light from above. */
@@ -45,7 +47,7 @@ function Hero() {
     data.heroData;
 
   return (
-    <section className="hw-glow relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden px-6 py-14 text-center">
+    <section className="hw-glow relative flex min-h-(--hw-screen) flex-col items-center justify-center overflow-hidden px-6 py-14 text-center">
       <div className="relative w-[64%] max-w-[320px]">
         <SunRings className="hw-spin absolute top-[36%] left-1/2 -mt-[85%] -ml-[85%] h-auto w-[170%] opacity-60" />
         <Reveal className={`relative border border-(--hw-accent)/70 p-2 ${ARCH}`}>
@@ -78,7 +80,7 @@ function Hero() {
       </Reveal>
       <Reveal delay={0.35} className="relative mt-4 space-y-3">
         <p className="text-lg text-(--hw-accent) tabular-nums">{weddingDateLabel}</p>
-        <p className="mx-auto max-w-[32ch] text-sm leading-relaxed text-(--hw-muted)">{tagline}</p>
+        <p className="mx-auto max-w-[32ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
         {astrologyBadge && <p className="text-xs text-(--hw-muted)">{astrologyBadge}</p>}
       </Reveal>
     </section>
@@ -118,6 +120,11 @@ function Countdown() {
           </div>
         ))}
       </div>
+      <WeddingCalendar
+        marker="heart"
+        className="mx-auto mt-12 max-w-sm"
+        titleClassName="hw-display text-center text-3xl font-light"
+      />
     </section>
   );
 }
@@ -192,6 +199,7 @@ function EventInfo() {
           </Reveal>
         ))}
       </div>
+      <DressCode className="mt-14" />
     </section>
   );
 }

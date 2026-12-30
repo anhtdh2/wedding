@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   buildGoogleCalendarUrl,
   buildIcsFile,
+  buildMonthGrid,
   getVietnamDateParts,
   toCalendarEntry,
   type WeddingContent,
@@ -76,4 +77,26 @@ test("date parts follow the Vietnam calendar, not the server's", () => {
     year: "2027",
     time: "01:30",
   });
+});
+
+test("month grid starts on Monday and marks the wedding day in Vietnam", () => {
+  // 20/11/2027 17:30 UTC is already 21/11 in Vietnam
+  const grid = buildMonthGrid("2027-11-20T17:30:00Z")!;
+  assert.deepEqual([grid.month, grid.year, grid.weddingDay], [11, 2027, 21]);
+  // 1/11/2027 is a Monday, 21/11/2027 a Sunday
+  assert.deepEqual(grid.weeks[0], [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(grid.weeks[2]![6], 21);
+  assert.deepEqual(grid.weeks.at(-1), [29, 30, null, null, null, null, null]);
+});
+
+test("month grid handles leap years, six-week months and unreadable dates", () => {
+  const days = (iso: string) => buildMonthGrid(iso)!.weeks.flat().filter((day) => day !== null);
+  assert.equal(days("2028-02-10T10:00:00+07:00").length, 29);
+  assert.equal(days("2027-02-10T10:00:00+07:00").length, 28);
+  // 1/8/2027 is a Sunday
+  const august = buildMonthGrid("2027-08-15T18:00:00+07:00")!;
+  assert.equal(august.weeks.length, 6);
+  assert.deepEqual(august.weeks[0], [null, null, null, null, null, null, 1]);
+  assert.ok(august.weeks.every((week) => week.length === 7));
+  assert.equal(buildMonthGrid("chưa chọn"), null);
 });

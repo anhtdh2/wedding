@@ -12,9 +12,9 @@ interface DuplicateWeddingButtonProps {
 }
 
 const MODES: Array<{ value: CeremonyMode; label: string; hint: string }> = [
-  { value: "GROOM_ONLY", label: "Thiệp Nhà Trai", hint: "Chỉ hiển thị Lễ Thành Hôn" },
-  { value: "BRIDE_ONLY", label: "Thiệp Nhà Gái", hint: "Chỉ hiển thị Lễ Vu Quy" },
-  { value: "COMBINED", label: "Thiệp Gộp", hint: "Hiển thị cả hai lễ" },
+  { value: "GROOM_ONLY", label: "Thiệp Nhà Trai", hint: "Chỉ có Lễ Thành Hôn" },
+  { value: "BRIDE_ONLY", label: "Thiệp Nhà Gái", hint: "Chỉ có Lễ Vu Quy" },
+  { value: "COMBINED", label: "Thiệp chung", hint: "Có cả hai lễ" },
 ];
 
 export function DuplicateWeddingButton({ weddingId, coupleName }: DuplicateWeddingButtonProps) {
@@ -42,13 +42,13 @@ export function DuplicateWeddingButton({ weddingId, coupleName }: DuplicateWeddi
       });
       const json = (await response.json()) as { success: boolean; error?: { message: string } };
       if (!response.ok || !json.success) {
-        setError(json.error?.message ?? "Không thể nhân bản thiệp.");
+        setError(json.error?.message ?? "Chưa nhân bản được thiệp.");
         return;
       }
       dialogRef.current?.close();
       router.refresh();
     } catch {
-      setError("Lỗi kết nối máy chủ. Vui lòng thử lại.");
+      setError("Mất kết nối. Bạn thử lại nhé.");
     } finally {
       setSubmitting(false);
     }

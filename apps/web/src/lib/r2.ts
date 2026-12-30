@@ -47,6 +47,13 @@ function getR2Client(): S3Client {
   });
 }
 
+/** Files of the main bucket have public links: receipts need a bucket of their own. */
+export function hasSeparatePrivateBucket(): boolean {
+  const name = process.env.R2_PRIVATE_BUCKET_NAME;
+  return Boolean(name) && name !== process.env.R2_BUCKET_NAME;
+}
+
+/** Outside production the main bucket may stand in for the private one. */
 function getPrivateBucket(): string | undefined {
   return process.env.R2_PRIVATE_BUCKET_NAME || process.env.R2_BUCKET_NAME;
 }

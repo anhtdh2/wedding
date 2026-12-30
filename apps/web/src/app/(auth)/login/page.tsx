@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
+import { withCallbackUrl } from "@/lib/auth-links";
 import { sanitizeCallbackUrl } from "@/lib/validation";
 
 function LoginFormInner() {
@@ -30,13 +31,13 @@ function LoginFormInner() {
       });
 
       if (!result || result.error) {
-        setError("Email hoặc mật khẩu không chính xác.");
+        setError("Email hoặc mật khẩu chưa đúng.");
       } else {
         router.push(callbackUrl);
         router.refresh();
       }
     } catch {
-      setError("Không thể kết nối máy chủ đăng nhập. Vui lòng thử lại.");
+      setError("Mất kết nối. Bạn thử lại nhé.");
     } finally {
       setLoading(false);
     }
@@ -49,7 +50,7 @@ function LoginFormInner() {
           Đăng nhập HappyWed
         </CardTitle>
         <CardDescription>
-          Quản trị thiệp cưới High-Art, danh sách khách mời và xác nhận RSVP.
+          Vào xem ai đã nhận lời, hoặc sửa tiếp thiệp đang làm dở.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -66,7 +67,7 @@ function LoginFormInner() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ban@example.com"
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
+              className="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-base outline-none focus:border-stone-900"
             />
           </div>
 
@@ -82,12 +83,12 @@ function LoginFormInner() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-stone-300 px-3 py-2 outline-none focus:border-stone-900"
+              className="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-base outline-none focus:border-stone-900"
             />
           </div>
 
           {error && (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+            <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
           )}
 
           <Button type="submit" disabled={loading} className="w-full">
@@ -109,7 +110,7 @@ function LoginFormInner() {
         </Button>
 
         <div className="flex justify-between pt-2 text-xs text-stone-500">
-          <Link href="/register" className="underline hover:text-stone-900">
+          <Link href={withCallbackUrl("/register", searchParams.get("callbackUrl"))} className="underline hover:text-stone-900">
             Chưa có tài khoản? Đăng ký
           </Link>
           <Link href="/" className="underline hover:text-stone-900">

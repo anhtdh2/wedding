@@ -20,7 +20,7 @@ const ORDER: DecidedOrder = {
   action: "APPROVED",
   orderCode: "HW849201",
   packageTier: "COUTURE",
-  amount: 1_990_000,
+  amount: 990_000,
   coupleName: "Đức Huy & Ánh Nguyệt",
   email: "couple@example.com",
   slug: "duc-huy-anh-nguyet",
@@ -51,7 +51,7 @@ function mockSending(
 
 test("the Telegram message has what the admin needs to find the transfer", () => {
   const message = buildAdminOrderMessage(ORDER, APP_URL);
-  for (const part of ["HW849201", "Đức Huy & Ánh Nguyệt", "Couture (1.990.000đ)"]) {
+  for (const part of ["HW849201", "Đức Huy & Ánh Nguyệt", "Couture (990.000đ)"]) {
     assert.ok(message.includes(part), part);
   }
   assert.ok(message.includes(`${APP_URL}/admin/orders?status=WAITING_VERIFY`));

@@ -9,10 +9,10 @@ function PersonPanel({ label, profile }: { label: string; profile: PersonAstrolo
     <div className="rounded-xl bg-white p-4">
       <p className="text-xs font-semibold text-stone-500">{label}</p>
       <p className="mt-1 font-medium">
-        {zodiac.symbol} {zodiac.nameVi} (Nguyên tố {zodiac.elementVi})
+        {zodiac.symbol} {zodiac.nameVi} (nguyên tố {zodiac.elementVi})
       </p>
       <p className="text-sm text-stone-600">
-        Tuổi {eastern.canChi} • Mệnh {eastern.nguHanhVi} ({eastern.napAmVi})
+        Tuổi {eastern.canChi}, mệnh {eastern.nguHanhVi} ({eastern.napAmVi})
       </p>
       <p className="text-sm text-stone-600">
         Âm lịch: ngày {day} tháng {month}
@@ -35,7 +35,7 @@ export function SynergyCard({ synergy }: { synergy: CoupleSynergyResult }) {
         <PersonPanel label="Chú rể" profile={synergy.groom} />
         <PersonPanel label="Cô dâu" profile={synergy.bride} />
         <p className="text-sm font-medium text-amber-900 sm:col-span-2">
-          Ngũ hành giao hòa: {synergy.nguHanhRelationVi}
+          {synergy.nguHanhRelationVi}
         </p>
       </CardContent>
     </Card>

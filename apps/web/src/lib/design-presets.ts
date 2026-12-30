@@ -1,4 +1,4 @@
-import type { OpeningStyle, WeddingContent } from "@happywed/themes";
+import type { AmbientEffect, DressCode, OpeningStyle, WeddingContent } from "@happywed/themes";
 
 type ColorPalette = WeddingContent["colorPalette"];
 type Fonts = WeddingContent["fonts"];
@@ -80,14 +80,30 @@ export const FONT_PAIRINGS: Array<{ fonts: Fonts; note: string }> = [
   { fonts: { display: "Playfair Display", body: "Plus Jakarta Sans" }, note: "Trang nhã, gọn" },
   { fonts: { display: "Prata", body: "Plus Jakarta Sans" }, note: "Tạp chí, tương phản cao" },
   { fonts: { display: "Prata", body: "Be Vietnam Pro" }, note: "Thời trang, đậm nét" },
+  { fonts: { display: "Dancing Script", body: "Be Vietnam Pro" }, note: "Chữ viết tay mềm" },
 ];
 
 export const OPENING_STYLES: Array<{ value: OpeningStyle; label: string }> = [
   { value: "WAX_SEAL", label: "Dấu sáp" },
   { value: "ENVELOPE", label: "Phong bì" },
   { value: "STAR_MAP", label: "Bầu trời sao" },
+  { value: "CURTAIN", label: "Rèm nhung" },
   { value: "NONE", label: "Mở ngay" },
 ];
+
+export const AMBIENT_EFFECTS: Array<{ value: AmbientEffect; label: string }> = [
+  { value: "NONE", label: "Không có" },
+  { value: "PETALS", label: "Cánh hoa rơi" },
+  { value: "SPARKLES", label: "Ánh lấp lánh" },
+  { value: "FILM_GRAIN", label: "Hạt phim cũ" },
+];
+
+/** Starting point when the couple turns the dress code on. */
+export const DEFAULT_DRESS_CODE: DressCode = {
+  title: "Trang phục gợi ý",
+  note: "Bạn mặc tông màu này lên ảnh cùng tụi mình nhé.",
+  colors: ["#F3E9DC", "#D8B4A0", "#8A6A5C"],
+};
 
 export function isSamePalette(a: ColorPalette, b: ColorPalette): boolean {
   return (Object.keys(a) as Array<keyof ColorPalette>).every(

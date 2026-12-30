@@ -5,6 +5,7 @@ import Google from "next-auth/providers/google";
 import { prisma, type UserRole } from "@happywed/database";
 import { z } from "zod";
 import { authConfig } from "./auth.config";
+import { resolveCurrentRole } from "./current-role";
 
 declare module "next-auth" {
   interface Session {
@@ -85,12 +86,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
 });
 
+async function loadRole(id: string): Promise<UserRole | null> {
+  const user = await prisma.user.findUnique({ where: { id }, select: { role: true } });
+  return user?.role ?? null;
+}
+
+/** The signed-in user, or null. An "ADMIN" role here is always confirmed by the database. */
 export async function requireSession() {
   const session = await auth();
   if (!session?.user?.id) {
     return null;
   }
-  return session;
+  const role = await resolveCurrentRole(session.user, loadRole);
+  return { ...session, user: { ...session.user, role } };
 }
 
 export async function requireAdminSession() {

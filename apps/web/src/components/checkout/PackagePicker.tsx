@@ -11,19 +11,22 @@ import {
   includesPackage,
   PACKAGE_FEATURES,
   PACKAGE_NAMES,
-  PACKAGE_PRICES_VND,
+  PACKAGE_ORIGINAL_PRICES_VND,
   PAID_TIERS,
   type PaidTier,
 } from "@/lib/package-tiers";
+import type { PriceQuotes } from "@/lib/pricing";
 import type { CheckoutWedding } from "./CheckoutFlow";
+import { PriceBreakdown } from "./PriceBreakdown";
 
 interface PackagePickerProps {
   wedding: CheckoutWedding;
+  quotes: PriceQuotes;
   /** Throws an Error whose message can be shown to the user. */
   onChoose: (tier: PaidTier) => Promise<void>;
 }
 
-export function PackagePicker({ wedding, onChoose }: PackagePickerProps) {
+export function PackagePicker({ wedding, quotes, onChoose }: PackagePickerProps) {
   const isAvailable = (tier: PaidTier) =>
     canPublishTheme(tier, wedding.themeTier) && !includesPackage(wedding.packageTier, tier);
 
@@ -68,8 +71,11 @@ export function PackagePicker({ wedding, onChoose }: PackagePickerProps) {
             <span className="flex items-start justify-between gap-3">
               <span>
                 <span className="block font-medium">{PACKAGE_NAMES[tier]}</span>
+                <span className="block text-sm text-stone-500 tabular-nums line-through">
+                  {formatVnd(PACKAGE_ORIGINAL_PRICES_VND[tier])}
+                </span>
                 <span className="block text-3xl font-light tabular-nums">
-                  {formatVnd(PACKAGE_PRICES_VND[tier])}
+                  {formatVnd(quotes[tier].price)}
                 </span>
               </span>
               <input
@@ -89,8 +95,10 @@ export function PackagePicker({ wedding, onChoose }: PackagePickerProps) {
                 </span>
               ))}
             </span>
-            {includesPackage(wedding.packageTier, tier) && (
-              <span className="text-sm font-medium">Gói bạn đang dùng</span>
+            {includesPackage(wedding.packageTier, tier) ? (
+              <span className="mt-auto text-sm font-medium">Gói bạn đang dùng</span>
+            ) : (
+              <PriceBreakdown quote={quotes[tier]} className="mt-auto" />
             )}
           </label>
         ))}
@@ -100,7 +108,7 @@ export function PackagePicker({ wedding, onChoose }: PackagePickerProps) {
       <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isCreating}>
         {isCreating
           ? "Đang tạo đơn..."
-          : `Thanh toán gói ${PACKAGE_NAMES[selected]}, ${formatVnd(PACKAGE_PRICES_VND[selected])}`}
+          : `Thanh toán gói ${PACKAGE_NAMES[selected]}, ${formatVnd(quotes[selected].amount)}`}
       </Button>
     </form>
   );

@@ -3,7 +3,7 @@ import { ExternalLink, MessageCircleHeart, PenLine, Rocket, Users } from "lucide
 import type { WeddingStatus } from "@happywed/database";
 import type { CeremonyMode } from "@happywed/themes";
 import { Badge, Button, Card } from "@happywed/ui";
-import { getCheckoutLabel } from "@/lib/package-tiers";
+import { getCheckoutLabel, PACKAGE_NAMES, toPackageTier } from "@/lib/package-tiers";
 import { WEDDING_STATUS_BADGES } from "@/lib/wedding-status";
 import { DuplicateWeddingButton } from "./DuplicateWeddingButton";
 
@@ -23,7 +23,7 @@ export interface WeddingCardData {
 }
 
 const CEREMONY_LABELS: Record<CeremonyMode, string> = {
-  COMBINED: "Thiệp gộp",
+  COMBINED: "Thiệp chung",
   GROOM_ONLY: "Nhà Trai",
   BRIDE_ONLY: "Nhà Gái",
 };
@@ -36,6 +36,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("vi-VN", {
 export function WeddingCard({ wedding }: { wedding: WeddingCardData }) {
   const coupleName = `${wedding.groomName} & ${wedding.brideName}`;
   const status = WEDDING_STATUS_BADGES[wedding.status];
+  const packageTier = toPackageTier(wedding.packageTier);
   const checkoutLabel = getCheckoutLabel(wedding);
   const isViewable = wedding.status !== "ARCHIVED";
 
@@ -50,9 +51,7 @@ export function WeddingCard({ wedding }: { wedding: WeddingCardData }) {
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex flex-wrap gap-1.5">
           <Badge variant={status.variant}>{status.label}</Badge>
-          <Badge variant={wedding.packageTier === "FREE" ? "outline" : "accent"}>
-            {wedding.packageTier}
-          </Badge>
+          {packageTier !== "FREE" && <Badge variant="accent">{PACKAGE_NAMES[packageTier]}</Badge>}
           <Badge variant="outline">{CEREMONY_LABELS[wedding.ceremonyMode]}</Badge>
         </div>
 

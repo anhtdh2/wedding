@@ -9,11 +9,11 @@ import {
   COUTURE_REQUIRED_MESSAGE,
   includesPackage,
   PACKAGE_NAMES,
-  PACKAGE_PRICES_VND,
   PAID_TIERS,
   toPackageTier,
   type PaidTier,
 } from "@/lib/package-tiers";
+import { loadPriceContext, quotePackage } from "@/lib/pricing";
 import { isUniqueViolation } from "@/lib/prisma-error";
 import { lockWedding } from "@/lib/wedding-lock";
 
@@ -58,7 +58,22 @@ async function findOrCreateOrder(
     orderBy: { createdAt: "desc" },
     select: ORDER_SELECT,
   });
-  if (openOrder) return { order: openOrder, isNew: false };
+  const quote = quotePackage(
+    packageTier,
+    await loadPriceContext(tx, { weddingId, userId: wedding.userId }),
+  );
+  if (openOrder) {
+    // Nothing was transferred yet: the order follows the price of today
+    if (openOrder.status === "PENDING" && openOrder.amount !== quote.amount) {
+      const order = await tx.order.update({
+        where: { id: openOrder.id },
+        data: { amount: quote.amount },
+        select: ORDER_SELECT,
+      });
+      return { order, quote, isNew: false };
+    }
+    return { order: openOrder, quote, isNew: false };
+  }
 
   const order = await tx.order.create({
     data: {
@@ -67,11 +82,11 @@ async function findOrCreateOrder(
       userId: wedding.userId,
       weddingId,
       packageTier,
-      amount: PACKAGE_PRICES_VND[packageTier],
+      amount: quote.amount,
     },
     select: ORDER_SELECT,
   });
-  return { order, isNew: true };
+  return { order, quote, isNew: true };
 }
 
 export async function GET() {
@@ -113,10 +128,10 @@ export async function POST(request: Request) {
 
     for (let attempt = 1; ; attempt += 1) {
       try {
-        const { order, isNew } = await prisma.$transaction((tx) =>
+        const { order, quote, isNew } = await prisma.$transaction((tx) =>
           findOrCreateOrder(tx, input.weddingId, input.packageTier),
         );
-        return apiOk({ order: toOrderRecord(order), paymentConfig }, isNew ? 201 : 200);
+        return apiOk({ order: toOrderRecord(order), quote, paymentConfig }, isNew ? 201 : 200);
       } catch (error) {
         // The random code is already taken: draw another one
         if (!isUniqueViolation(error) || attempt === MAX_CODE_ATTEMPTS) throw error;

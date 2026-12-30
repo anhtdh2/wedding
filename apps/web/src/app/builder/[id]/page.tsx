@@ -4,7 +4,7 @@ import { prisma } from "@happywed/database";
 import {
   createDefaultWeddingContent,
   DEFAULT_THEME_CODE,
-  THEME_REGISTRY,
+  THEMES,
   WeddingContentSchema,
 } from "@happywed/themes";
 import { BuilderWorkspace } from "@/components/builder/BuilderWorkspace";
@@ -42,12 +42,12 @@ async function DemoBuilder({ themeCode }: { themeCode?: string }) {
   const themes: BuilderTheme[] =
     dbThemes.length > 0
       ? dbThemes
-      : Object.values(THEME_REGISTRY).map(({ code, name }) => ({
+      : THEMES.map(({ code, name, tier, defaultConfig }) => ({
           id: code,
           code,
           name,
-          tier: "SIGNATURE",
-          defaults: {},
+          tier,
+          defaults: defaultConfig,
         }));
   const theme =
     themes.find((item) => item.code === themeCode) ??

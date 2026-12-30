@@ -11,10 +11,14 @@ import { formatVnd } from "@/lib/format";
 import type { OrderRecord } from "@/lib/order-records";
 import { formatTransferNote } from "@/lib/orders";
 import { PACKAGE_NAMES, toPackageTier } from "@/lib/package-tiers";
+import type { PriceQuote } from "@/lib/pricing";
 import type { PaymentDetails } from "./CheckoutFlow";
+import { PriceBreakdown } from "./PriceBreakdown";
 
 interface TransferStepProps {
   order: OrderRecord;
+  /** How the amount was worked out. */
+  quote: PriceQuote | null;
   payment: PaymentDetails;
   weddingId: string;
   onBack: () => void;
@@ -39,7 +43,14 @@ function Detail({ label, value, action }: { label: string; value: string; action
   );
 }
 
-export function TransferStep({ order, payment, weddingId, onBack, onSubmitted }: TransferStepProps) {
+export function TransferStep({
+  order,
+  quote,
+  payment,
+  weddingId,
+  onBack,
+  onSubmitted,
+}: TransferStepProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [receipt, setReceipt] = React.useState<Receipt | null>(null);
   const [busy, setBusy] = React.useState<"uploading" | "submitting" | null>(null);
@@ -100,6 +111,7 @@ export function TransferStep({ order, payment, weddingId, onBack, onSubmitted }:
         </div>
         <div className="min-w-0">
           <h2 className="text-lg font-medium">Quét QR và chuyển khoản</h2>
+          {quote?.amount === order.amount && <PriceBreakdown quote={quote} className="mt-3" />}
           <dl className="mt-1 divide-y divide-stone-100">
             <Detail
               label={`Số tiền, gói ${PACKAGE_NAMES[toPackageTier(order.packageTier)]}`}

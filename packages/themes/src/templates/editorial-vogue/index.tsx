@@ -3,11 +3,13 @@
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { getVietnamDateParts } from "../../shared/calendar";
+import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
+import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
 
 /** Atelier Blanc: a fashion magazine. Hairlines, sharp corners, large type, nothing centered. */
@@ -35,7 +37,7 @@ function Cover() {
   const date = getVietnamDateParts(weddingDateIso);
 
   return (
-    <section className="flex min-h-[100dvh] flex-col px-5 pt-5 pb-10">
+    <section className="flex min-h-(--hw-screen) flex-col px-5 pt-5 pb-10">
       {date && (
         <div className="flex items-baseline justify-between border-b-2 border-(--hw-text) pb-2 text-xs">
           <span>
@@ -83,7 +85,7 @@ function Cover() {
       <div className="mt-6 grid grid-cols-[2.25rem_1fr] gap-x-4">
         <div className="col-start-2 space-y-2">
           {guest && <p className="hw-display text-xl leading-snug">Kính mời {guest.name}</p>}
-          <p className="max-w-[34ch] text-sm leading-relaxed text-(--hw-muted)">{tagline}</p>
+          <p className="max-w-[34ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
           {astrologyBadge && <p className="text-xs text-(--hw-accent)">{astrologyBadge}</p>}
         </div>
       </div>
@@ -117,6 +119,11 @@ function Countdown() {
           ))}
         </dl>
       </div>
+      <WeddingCalendar
+        marker="ring"
+        className="mx-auto mt-12 max-w-sm"
+        titleClassName="hw-display pb-4 text-left text-3xl"
+      />
     </section>
   );
 }
@@ -208,6 +215,7 @@ function EventInfo() {
           );
         })}
       </div>
+      <DressCode className="mt-14" />
     </section>
   );
 }

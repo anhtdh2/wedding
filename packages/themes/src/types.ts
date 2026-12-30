@@ -22,12 +22,6 @@ export interface WeddingThemeProps {
   wishes?: PublicWishItem[];
 }
 
-export interface ThemeRegistryEntry {
-  code: string;
-  name: string;
-  component: React.ComponentType<WeddingThemeProps>;
-}
-
 const PRATA_STACK = 'var(--font-prata), "Prata", Georgia, serif';
 
 const FONT_VAR_MAP: Record<string, string> = {
@@ -36,6 +30,7 @@ const FONT_VAR_MAP: Record<string, string> = {
   Prata: PRATA_STACK,
   // Replaced by Prata because it has no Vietnamese letters; saved invitations may still name it
   "Bodoni Moda": PRATA_STACK,
+  "Dancing Script": 'var(--font-dancing), "Dancing Script", cursive',
   "Be Vietnam Pro": 'var(--font-be-vietnam), "Be Vietnam Pro", system-ui, sans-serif',
   "Plus Jakarta Sans": 'var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif',
 };

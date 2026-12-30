@@ -7,6 +7,8 @@ import type { CoupleSynergyResult, ScoredThemeRecommendation } from "@happywed/a
 import { Badge, Button, Card, cn } from "@happywed/ui";
 import { SynergyCard } from "@/components/astrology/SynergyCard";
 import { getThemeTierLabel } from "@/lib/package-tiers";
+import { readCoupleDraft } from "@/lib/couple-draft";
+import { getShortThemeName, getThemeBlurb } from "@/lib/theme-copy";
 import { slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
 import { isValidBirthDate } from "@/lib/validation";
@@ -34,7 +36,7 @@ interface ApiResult<T> {
 type FieldErrors = Partial<Record<"groomName" | "groomDob" | "brideName" | "brideDob" | "slug", string>>;
 type Step = 1 | 2 | 3;
 
-const STEP_LABELS = ["Cặp đôi", "Cung Mệnh & Mẫu", "Xác nhận"];
+const STEP_LABELS = ["Cặp đôi", "Chọn mẫu", "Tạo thiệp"];
 
 const EMPTY_FORM: CoupleForm = {
   groomName: "",
@@ -55,19 +57,19 @@ async function postJson<T>(url: string, body: unknown): Promise<ApiResult<T>> {
   } catch {
     return {
       success: false,
-      error: { code: "NETWORK", message: "Lỗi kết nối máy chủ. Vui lòng thử lại." },
+      error: { code: "NETWORK", message: "Mất kết nối. Bạn thử lại nhé." },
     };
   }
 }
 
 function validateCouple(form: CoupleForm): FieldErrors {
   const errors: FieldErrors = {};
-  if (!form.groomName.trim()) errors.groomName = "Vui lòng nhập tên Chú rể";
-  if (!form.brideName.trim()) errors.brideName = "Vui lòng nhập tên Cô dâu";
+  if (!form.groomName.trim()) errors.groomName = "Bạn chưa điền tên chú rể";
+  if (!form.brideName.trim()) errors.brideName = "Bạn chưa điền tên cô dâu";
   if (!isValidBirthDate(form.groomDob)) errors.groomDob = "Ngày sinh không hợp lệ";
   if (!isValidBirthDate(form.brideDob)) errors.brideDob = "Ngày sinh không hợp lệ";
   if (form.customSlug && !isUsableSlug(slugifyVietnamese(form.customSlug))) {
-    errors.slug = "Đường dẫn cần ít nhất 3 chữ cái hoặc số và không trùng trang hệ thống";
+    errors.slug = "Link cần ít nhất 3 chữ cái hoặc số, bạn chọn tên khác nhé";
   }
   return errors;
 }
@@ -149,7 +151,7 @@ function ThemeOption({
       <span className="flex flex-1 flex-col gap-2 p-4">
         <span className="flex items-start justify-between gap-3">
           <span className="text-lg leading-snug font-medium [font-family:var(--font-display-serif)]">
-            {theme.name}
+            {getShortThemeName(theme.name)}
           </span>
           <span className="shrink-0 text-sm font-semibold tabular-nums">{item.matchScore}/100</span>
         </span>
@@ -159,7 +161,7 @@ function ThemeOption({
           </Badge>
         )}
         <span className="text-sm text-stone-600">
-          {item.matchReasons.join(" • ") || "Thiết kế High-Art chọn lọc"}
+          {item.matchReasons.join(". ") || getThemeBlurb(theme.code)}
         </span>
         <Badge
           variant={theme.tier === "COUTURE" ? "default" : "outline"}
@@ -181,7 +183,8 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function NewWeddingWizard() {
+/** `preferredThemeCode` comes from "Dùng mẫu này" in the catalog and is chosen in advance. */
+export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: string }) {
   const router = useRouter();
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   const [step, setStep] = React.useState<Step>(1);
@@ -195,6 +198,12 @@ export function NewWeddingWizard() {
   const suggestedSlug = suggestWeddingSlug(form.groomName, form.brideName);
   const customSlug = form.customSlug ? slugifyVietnamese(form.customSlug) : "";
   const selected = analysis?.recommendedThemes.find((item) => item.theme.id === themeId);
+
+  React.useEffect(() => {
+    // Only the browser has the draft, so it cannot be the initial state
+    const draft = readCoupleDraft();
+    if (draft) setForm((prev) => ({ ...prev, ...draft }));
+  }, []);
 
   function updateForm(patch: Partial<CoupleForm>) {
     setForm((prev) => ({ ...prev, ...patch }));
@@ -223,14 +232,15 @@ export function NewWeddingWizard() {
     setBusy(false);
 
     if (!result.success || !result.data) {
-      setError(result.error?.message ?? "Không thể phân tích ngày sinh.");
+      setError(result.error?.message ?? "Chưa xem được ngày sinh này. Bạn kiểm tra lại giúp nhé.");
       return;
     }
     const { recommendedThemes } = result.data;
     setAnalysis(result.data);
     // Keep an earlier choice when the couple only went back to fix a detail
     if (!recommendedThemes.some((item) => item.theme.id === themeId)) {
-      setThemeId(recommendedThemes[0]?.theme.id ?? null);
+      const preferred = recommendedThemes.find((item) => item.theme.code === preferredThemeCode);
+      setThemeId((preferred ?? recommendedThemes[0])?.theme.id ?? null);
     }
     goToStep(2);
   }
@@ -255,7 +265,7 @@ export function NewWeddingWizard() {
     }
 
     setBusy(false);
-    const message = result.error?.message ?? "Không thể tạo thiệp.";
+    const message = result.error?.message ?? "Chưa tạo được thiệp. Bạn thử lại nhé.";
     if (result.error?.code === "CONFLICT") {
       goToStep(1);
       setFieldErrors({ slug: message });
@@ -291,7 +301,7 @@ export function NewWeddingWizard() {
       >
         {step === 1 && "Hai bạn là ai?"}
         {step === 2 && "Chọn mẫu thiệp của hai bạn"}
-        {step === 3 && "Xác nhận và tạo thiệp"}
+        {step === 3 && "Xem lại lần cuối"}
       </h1>
 
       {error && (
@@ -335,7 +345,7 @@ export function NewWeddingWizard() {
             />
             <div className="sm:col-span-2">
               <Field
-                label="Đường dẫn thiệp (tùy chọn)"
+                label="Link thiệp (không bắt buộc)"
                 value={form.customSlug ?? suggestedSlug}
                 onChange={(e) => updateForm({ customSlug: e.target.value })}
                 onBlur={() => updateForm({ customSlug: customSlug || null })}
@@ -347,7 +357,7 @@ export function NewWeddingWizard() {
                 hint={
                   customSlug
                     ? `Thiệp sẽ có địa chỉ happywed.vn/${customSlug}`
-                    : "Tự gợi ý theo tên. Nếu đã có người dùng, hệ thống thêm vài ký tự ở cuối."
+                    : "Tự đặt theo tên hai bạn. Nếu đã có người dùng thì thêm vài ký tự ở cuối."
                 }
               />
             </div>
@@ -355,7 +365,7 @@ export function NewWeddingWizard() {
           <div className="flex justify-end">
             <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">
               <Sparkles className="h-4 w-4" />
-              {busy ? "Đang phân tích..." : "Xem Cung Mệnh & gợi ý mẫu"}
+              {busy ? "Đang xem..." : "Xem mẫu hợp hai bạn"}
             </Button>
           </div>
         </form>
@@ -366,7 +376,7 @@ export function NewWeddingWizard() {
           <SynergyCard synergy={analysis.synergy} />
           <fieldset>
             <legend className="mb-3 text-sm text-stone-600">
-              Xếp theo độ hợp với hai bạn. Bạn có thể chọn bất kỳ mẫu nào.
+              Xếp từ hợp cung mệnh nhất trở xuống. Thích mẫu nào cứ chọn mẫu đó.
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
               {analysis.recommendedThemes.map((item) => (
@@ -401,16 +411,16 @@ export function NewWeddingWizard() {
             <dl className="px-5 py-3 sm:px-6">
               <SummaryRow label="Chú rể" value={`${form.groomName}, ${formatDate(form.groomDob)}`} />
               <SummaryRow label="Cô dâu" value={`${form.brideName}, ${formatDate(form.brideDob)}`} />
-              <SummaryRow label="Mẫu thiệp" value={selected.theme.name} />
-              <SummaryRow label="Độ phù hợp" value={`${selected.matchScore}/100`} />
+              <SummaryRow label="Mẫu thiệp" value={getShortThemeName(selected.theme.name)} />
+              <SummaryRow label="Độ hợp" value={`${selected.matchScore}/100`} />
               <SummaryRow
-                label="Đường dẫn"
+                label="Link thiệp"
                 value={customSlug ? `/${customSlug}` : `/${suggestedSlug} (dự kiến)`}
               />
             </dl>
           </Card>
           <p className="text-sm text-stone-600">
-            Thiệp được tạo ở dạng bản nháp miễn phí. Bạn chỉnh sửa tiếp được mọi thông tin sau đó.
+            Đây là bản nháp miễn phí. Tên, ngày giờ, ảnh và mẫu đều sửa lại được sau.
           </p>
           <div className="flex justify-between gap-3">
             <Button variant="ghost" onClick={() => goToStep(2)} disabled={busy}>

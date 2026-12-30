@@ -4,6 +4,7 @@ import { Play } from "lucide-react";
 import type { WeddingContent } from "@happywed/themes";
 import { Badge, Button } from "@happywed/ui";
 import {
+  AMBIENT_EFFECTS,
   FONT_PAIRINGS,
   isSamePalette,
   NGU_HANH_PALETTES,
@@ -18,6 +19,7 @@ const FONT_VARIABLES: Record<string, string> = {
   "Cormorant Garamond": "var(--font-cormorant)",
   "Playfair Display": "var(--font-playfair)",
   Prata: "var(--font-prata)",
+  "Dancing Script": "var(--font-dancing)",
 };
 
 const SWATCH_KEYS = ["bg", "primary", "accent", "text"] as const satisfies ReadonlyArray<
@@ -157,6 +159,24 @@ export function DesignPanel({
             </ChoiceTile>
           ))}
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <PanelHeading>Hiệu ứng trên nền thiệp</PanelHeading>
+        <div className="grid grid-cols-2 gap-2">
+          {AMBIENT_EFFECTS.map((effect) => (
+            <ChoiceTile
+              key={effect.value}
+              selected={content.ambientEffect === effect.value}
+              onClick={() => onChange((prev) => ({ ...prev, ambientEffect: effect.value }))}
+            >
+              {effect.label}
+            </ChoiceTile>
+          ))}
+        </div>
+        <p className="text-xs text-stone-500">
+          Tự tắt trên máy yếu hoặc máy đang bật chế độ giảm chuyển động.
+        </p>
       </div>
     </div>
   );

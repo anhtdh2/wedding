@@ -13,9 +13,9 @@ interface NavbarViewProps {
 }
 
 const MARKETING_LINKS = [
-  { href: "/themes", label: "Kho Mẫu" },
+  { href: "/themes", label: "Kho mẫu" },
   { href: "/astrology", label: "Cung & Mệnh" },
-  { href: "/pricing", label: "Bảng Giá" },
+  { href: "/pricing", label: "Bảng giá" },
 ];
 
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -34,7 +34,7 @@ export function NavbarView({ user }: NavbarViewProps) {
     ...MARKETING_LINKS,
     ...(user
       ? [
-          { href: "/dashboard", label: "Dashboard" },
+          { href: "/dashboard", label: "Thiệp của tôi" },
           { href: "/dashboard/orders", label: "Đơn hàng" },
         ]
       : []),

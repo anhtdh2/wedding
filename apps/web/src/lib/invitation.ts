@@ -42,7 +42,7 @@ export const loadInvitation = cache(async (slug: string, guestCode?: string) => 
       slug: wedding.slug,
       themeCode: wedding.theme.code,
       ogTitle: wedding.ogTitle || defaultOgTitle(wedding.groomName, wedding.brideName),
-      ogDescription: "Thiệp cưới đã hết thời hạn lưu trữ.",
+      ogDescription: "Thiệp này đã hết hạn lưu trên HappyWed.",
       ogImage: wedding.ogImage,
       content: null,
       guest: undefined,

@@ -7,6 +7,12 @@ export const THEME_STYLE_TAGS = [
   "FILM",
   "NEO_TRADITIONAL",
   "EXHIBITION",
+  "KOREAN",
+  "LUXURY",
+  "NEWSPRINT",
+  "VINTAGE",
+  "TRADITIONAL",
+  "DESTINATION",
 ] as const;
 
 export const THEME_TAG_LABELS: Record<string, string> = {
@@ -24,4 +30,10 @@ export const THEME_TAG_LABELS: Record<string, string> = {
   FILM: "Phim",
   NEO_TRADITIONAL: "Tân cổ điển",
   EXHIBITION: "Triển lãm",
+  KOREAN: "Hàn Quốc",
+  LUXURY: "Sang trọng",
+  NEWSPRINT: "Báo cưới",
+  VINTAGE: "Hoài cổ",
+  TRADITIONAL: "Truyền thống",
+  DESTINATION: "Du lịch",
 };

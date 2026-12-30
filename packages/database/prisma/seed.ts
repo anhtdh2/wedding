@@ -1,194 +1,8 @@
 import bcrypt from "bcryptjs";
+import { getDemoSlug, THEMES } from "@happywed/themes/registry";
 import { PrismaClient, UserRole } from "@prisma/client";
 
 const prisma = new PrismaClient();
-
-const INITIAL_THEMES = [
-  {
-    code: "zodiac-fire-01",
-    name: "Solstice Flame — Ánh Dương Rực Rỡ",
-    category: "ASTROLOGY",
-    tier: "SIGNATURE",
-    previewImage: "/themes/zodiac-fire-01.webp",
-    demoUrl: "/demo-zodiac-fire",
-    elements: ["FIRE", "AIR"],
-    nguHanh: ["HOA", "THO"],
-    styleTags: ["EDITORIAL", "EXHIBITION"],
-    defaultConfig: {
-      colorPalette: {
-        bg: "#1A120E",
-        surface: "#261B15",
-        primary: "#D97742",
-        accent: "#F4C27F",
-        text: "#FAF3EB",
-        muted: "#C4A894",
-      },
-      fonts: {
-        display: "Cormorant Garamond",
-        body: "Be Vietnam Pro",
-      },
-      openingStyle: "WAX_SEAL",
-      sectionOrder: [
-        "hero",
-        "countdown",
-        "loveStory",
-        "eventInfo",
-        "gallery",
-        "rsvp",
-        "guestbook",
-        "weddingGift",
-      ],
-      enabledSections: {
-        hero: true,
-        countdown: true,
-        loveStory: true,
-        eventInfo: true,
-        gallery: true,
-        rsvp: true,
-        guestbook: true,
-        weddingGift: true,
-      },
-    },
-  },
-  {
-    code: "zodiac-water-01",
-    name: "Lunar Tide — Giao Hưởng Ánh Trăng",
-    category: "ASTROLOGY",
-    tier: "SIGNATURE",
-    previewImage: "/themes/zodiac-water-01.webp",
-    demoUrl: "/demo-zodiac-water",
-    elements: ["WATER", "EARTH"],
-    nguHanh: ["THUY", "MOC"],
-    styleTags: ["MINIMAL", "FILM"],
-    defaultConfig: {
-      colorPalette: {
-        bg: "#0F1722",
-        surface: "#162233",
-        primary: "#7DA2C4",
-        accent: "#DCE8F2",
-        text: "#F4F8FC",
-        muted: "#96AEC4",
-      },
-      fonts: {
-        display: "Playfair Display",
-        body: "Be Vietnam Pro",
-      },
-      openingStyle: "STAR_MAP",
-      sectionOrder: [
-        "hero",
-        "countdown",
-        "loveStory",
-        "eventInfo",
-        "gallery",
-        "rsvp",
-        "guestbook",
-        "weddingGift",
-      ],
-      enabledSections: {
-        hero: true,
-        countdown: true,
-        loveStory: true,
-        eventInfo: true,
-        gallery: true,
-        rsvp: true,
-        guestbook: true,
-        weddingGift: true,
-      },
-    },
-  },
-  {
-    code: "editorial-vogue-01",
-    name: "Atelier Blanc — Tạp Chí Haute Couture",
-    category: "HIGH_ART",
-    tier: "COUTURE",
-    previewImage: "/themes/editorial-vogue-01.webp",
-    demoUrl: "/demo-editorial-vogue",
-    elements: ["AIR", "EARTH"],
-    nguHanh: ["KIM", "THO"],
-    styleTags: ["EDITORIAL", "MINIMAL", "FILM"],
-    defaultConfig: {
-      colorPalette: {
-        bg: "#FAF8F5",
-        surface: "#FFFFFF",
-        primary: "#1C1917",
-        accent: "#A68B6A",
-        text: "#1C1917",
-        muted: "#78716C",
-      },
-      fonts: {
-        display: "Prata",
-        body: "Plus Jakarta Sans",
-      },
-      openingStyle: "ENVELOPE",
-      sectionOrder: [
-        "hero",
-        "loveStory",
-        "countdown",
-        "eventInfo",
-        "gallery",
-        "rsvp",
-        "guestbook",
-        "weddingGift",
-      ],
-      enabledSections: {
-        hero: true,
-        countdown: true,
-        loveStory: true,
-        eventInfo: true,
-        gallery: true,
-        rsvp: true,
-        guestbook: true,
-        weddingGift: true,
-      },
-    },
-  },
-  {
-    code: "neo-traditional-01",
-    name: "Son Sắt — Tân Cổ Điển Đông Dương",
-    category: "NGU_HANH",
-    tier: "SIGNATURE",
-    previewImage: "/themes/neo-traditional-01.webp",
-    demoUrl: "/demo-neo-traditional",
-    elements: ["EARTH", "FIRE"],
-    nguHanh: ["HOA", "MOC", "THO", "KIM"],
-    styleTags: ["NEO_TRADITIONAL", "EXHIBITION"],
-    defaultConfig: {
-      colorPalette: {
-        bg: "#F8F2E7",
-        surface: "#FFFDF8",
-        primary: "#8B1E24",
-        accent: "#C59B49",
-        text: "#2C1810",
-        muted: "#6E584B",
-      },
-      fonts: {
-        display: "Cormorant Garamond",
-        body: "Be Vietnam Pro",
-      },
-      openingStyle: "WAX_SEAL",
-      sectionOrder: [
-        "hero",
-        "countdown",
-        "eventInfo",
-        "loveStory",
-        "gallery",
-        "rsvp",
-        "guestbook",
-        "weddingGift",
-      ],
-      enabledSections: {
-        hero: true,
-        countdown: true,
-        loveStory: true,
-        eventInfo: true,
-        gallery: true,
-        rsvp: true,
-        guestbook: true,
-        weddingGift: true,
-      },
-    },
-  },
-] as const;
 
 async function main() {
   console.log("Seeding HappyWed database...");
@@ -224,33 +38,33 @@ async function main() {
     },
   });
 
-  // 3. Seed Initial High-Art Themes
-  for (const theme of INITIAL_THEMES) {
+  // 3. Seed themes. Seconds apart, so that `createdAt` keeps the order of the registry
+  const now = Date.now();
+  for (const [index, theme] of THEMES.entries()) {
+    const { code, name, category, tier, elements, nguHanh, styleTags } = theme;
+    const defaultConfig = { ...theme.defaultConfig };
     await prisma.theme.upsert({
-      where: { code: theme.code },
+      where: { code },
       // Tier and tags are managed in /admin/themes: seeding again must not undo those changes
-      update: {
-        name: theme.name,
-        category: theme.category,
-        defaultConfig: theme.defaultConfig,
-      },
+      update: { name, category, defaultConfig },
       create: {
-        code: theme.code,
-        name: theme.name,
-        category: theme.category,
-        tier: theme.tier,
-        previewImage: theme.previewImage,
-        demoUrl: theme.demoUrl,
-        elements: [...theme.elements],
-        nguHanh: [...theme.nguHanh],
-        styleTags: [...theme.styleTags],
-        defaultConfig: theme.defaultConfig,
+        code,
+        name,
+        category,
+        tier,
+        previewImage: `/themes/${code}.webp`,
+        demoUrl: `/${getDemoSlug(code)}`,
+        elements,
+        nguHanh,
+        styleTags,
+        defaultConfig,
         isActive: true,
+        createdAt: new Date(now + index * 1000),
       },
     });
   }
 
-  console.log(`Seed complete: Admin (${adminEmail}), PaymentConfig, and ${INITIAL_THEMES.length} themes.`);
+  console.log(`Seed complete: Admin (${adminEmail}), PaymentConfig, and ${THEMES.length} themes.`);
 }
 
 main()

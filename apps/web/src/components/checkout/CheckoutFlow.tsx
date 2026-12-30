@@ -8,6 +8,7 @@ import { Button, Card } from "@happywed/ui";
 import { requestApi } from "@/lib/api-client";
 import type { OrderRecord } from "@/lib/order-records";
 import { getCheckoutLabel, PACKAGE_NAMES, toPackageTier, type PaidTier } from "@/lib/package-tiers";
+import type { PriceQuote, PriceQuotes } from "@/lib/pricing";
 import { OrderResult } from "./OrderResult";
 import { PackagePicker } from "./PackagePicker";
 import { TransferStep } from "./TransferStep";
@@ -32,6 +33,7 @@ export interface PaymentDetails {
 
 interface CheckoutFlowProps {
   wedding: CheckoutWedding;
+  quotes: PriceQuotes;
   /** Null while the admin has closed payments. */
   payment: PaymentDetails | null;
   initialOrder: OrderRecord | null;
@@ -39,8 +41,9 @@ interface CheckoutFlowProps {
 
 const STATUS_POLL_MS = 15_000;
 
-export function CheckoutFlow({ wedding, payment, initialOrder }: CheckoutFlowProps) {
+export function CheckoutFlow({ wedding, quotes: initialQuotes, payment, initialOrder }: CheckoutFlowProps) {
   const [order, setOrder] = React.useState(initialOrder);
+  const [quotes, setQuotes] = React.useState(initialQuotes);
 
   const waitingOrderId = order?.status === "WAITING_VERIFY" ? order.id : null;
   React.useEffect(() => {
@@ -56,11 +59,12 @@ export function CheckoutFlow({ wedding, payment, initialOrder }: CheckoutFlowPro
   }, [waitingOrderId]);
 
   async function choosePackage(packageTier: PaidTier) {
-    const created = await requestApi<{ order: OrderRecord }>("/api/v1/orders", {
+    const created = await requestApi<{ order: OrderRecord; quote: PriceQuote }>("/api/v1/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ weddingId: wedding.id, packageTier }),
     });
+    setQuotes((prev) => ({ ...prev, [packageTier]: created.quote }));
     setOrder(created.order);
   }
 
@@ -82,10 +86,12 @@ export function CheckoutFlow({ wedding, payment, initialOrder }: CheckoutFlowPro
       </Card>
     );
   } else if (order) {
+    const tier = toPackageTier(order.packageTier);
     step = (
       <TransferStep
         key={order.id}
         order={order}
+        quote={tier === "FREE" ? null : quotes[tier]}
         payment={payment}
         weddingId={wedding.id}
         onBack={() => setOrder(null)}
@@ -93,14 +99,14 @@ export function CheckoutFlow({ wedding, payment, initialOrder }: CheckoutFlowPro
       />
     );
   } else {
-    step = <PackagePicker wedding={wedding} onChoose={choosePackage} />;
+    step = <PackagePicker wedding={wedding} quotes={quotes} onChoose={choosePackage} />;
   }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
       <Button variant="ghost" size="sm" className="-ml-3" asChild>
         <Link href="/dashboard">
-          <ArrowLeft className="h-4 w-4" /> Dashboard
+          <ArrowLeft className="h-4 w-4" /> Thiệp của tôi
         </Link>
       </Button>
       <h1 className="mt-2 text-3xl font-light break-words sm:text-4xl [font-family:var(--font-display-serif)]">

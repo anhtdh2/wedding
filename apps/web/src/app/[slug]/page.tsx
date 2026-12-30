@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
-import { getThemeEntry } from "@happywed/themes";
+import { ThemeRenderer } from "@/components/themes/ThemeRenderer";
 import { getClientIp } from "@/lib/api-response";
 import { loadInvitation } from "@/lib/invitation";
 import { recordWeddingView } from "@/lib/public-wedding";
@@ -70,8 +70,7 @@ export default async function PublicWeddingPage(props: {
             {record.ogTitle}
           </h1>
           <p className="text-sm text-stone-600">
-            Thiệp cưới này đã hết thời hạn lưu trữ công khai. Vui lòng liên hệ cặp đôi hoặc gia hạn
-            trên HappyWed để mở lại.
+            Thiệp này đã hết hạn lưu trên HappyWed. Bạn nhắn cô dâu chú rể nếu muốn xem lại nhé.
           </p>
         </div>
       </div>
@@ -84,11 +83,9 @@ export default async function PublicWeddingPage(props: {
     after(() => recordWeddingView(weddingId, ip));
   }
 
-  const entry = getThemeEntry(record.themeCode);
-  const ThemeComponent = entry.component;
-
   return (
-    <ThemeComponent
+    <ThemeRenderer
+      code={record.themeCode}
       data={record.content}
       guest={record.guest}
       slug={record.slug}
