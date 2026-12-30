@@ -1,4 +1,4 @@
-import { buildIcsFile, toCalendarEntry } from "@happywed/themes";
+import { buildEventUid, buildIcsFile, toCalendarEntry } from "@happywed/themes";
 import { apiError, handleApiError } from "@/lib/api-response";
 import { loadInvitation } from "@/lib/invitation";
 
@@ -18,7 +18,7 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
     if (!entry) return apiError("NOT_FOUND", "Không tìm thấy lễ cưới này.", 404);
 
     // A stable UID lets a second download update the same calendar entry instead of adding another
-    return new Response(buildIcsFile(entry, `${invitation.slug}-${index}@happywed.vn`), {
+    return new Response(buildIcsFile(entry, buildEventUid(invitation.slug, index)), {
       headers: {
         "Content-Type": "text/calendar; charset=utf-8",
         "Content-Disposition": `attachment; filename="${invitation.slug}-${index + 1}.ics"`,

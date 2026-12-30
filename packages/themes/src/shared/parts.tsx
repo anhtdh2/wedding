@@ -3,8 +3,8 @@
 import * as React from "react";
 import { CalendarPlus, Download, MapPin } from "lucide-react";
 import type { WeddingContent } from "../schema";
-import { buildGoogleCalendarUrl, buildIcsFile, toCalendarEntry } from "./calendar";
-import { useInvitation } from "./InvitationShell";
+import { buildEventUid, buildGoogleCalendarUrl, buildIcsFile, toCalendarEntry, type CalendarEntry } from "./calendar";
+import { useInvitation } from "./invitation-context";
 import type { Guestbook } from "./use-guestbook";
 
 /*
@@ -95,6 +95,38 @@ function saveIcsFile(content: string) {
   URL.revokeObjectURL(url);
 }
 
+/** Downloads one ceremony, given by its place in the couple's list, as a calendar file. */
+export function IcsLink({
+  entry,
+  index,
+  className,
+  children,
+}: {
+  entry: CalendarEntry;
+  index: number;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const { slug } = useInvitation();
+  // iOS and the Zalo browser open a calendar file from a real address, but not from a blob
+  if (slug) {
+    return (
+      <a href={`/api/v1/public/weddings/${encodeURIComponent(slug)}/calendar?event=${index}`} className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => saveIcsFile(buildIcsFile(entry, buildEventUid("preview", index)))}
+      className={className}
+    >
+      {children}
+    </button>
+  );
+}
+
 /** Directions and "add to calendar" for one ceremony. */
 export function EventActions({
   event,
@@ -102,14 +134,9 @@ export function EventActions({
   className,
   linkClassName,
 }: IndexedEvent & { className: string; linkClassName: string }) {
-  const { data, slug } = useInvitation();
+  const { data } = useInvitation();
   const entry = toCalendarEntry(event, `${data.heroData.groomName} & ${data.heroData.brideName}`);
   const itemClassName = `inline-flex min-h-11 items-center gap-1.5 text-sm ${linkClassName}`;
-  const icsLabel = (
-    <>
-      <Download className="h-4 w-4" /> Tải lịch (.ics)
-    </>
-  );
 
   return (
     <div className={className}>
@@ -128,24 +155,11 @@ export function EventActions({
           <CalendarPlus className="h-4 w-4" /> Google Calendar
         </a>
       )}
-      {entry &&
-        // iOS and the Zalo browser open a calendar file from a real address, but not from a blob
-        (slug ? (
-          <a
-            href={`/api/v1/public/weddings/${encodeURIComponent(slug)}/calendar?event=${index}`}
-            className={itemClassName}
-          >
-            {icsLabel}
-          </a>
-        ) : (
-          <button
-            type="button"
-            onClick={() => saveIcsFile(buildIcsFile(entry, `preview-${index}@happywed.vn`))}
-            className={itemClassName}
-          >
-            {icsLabel}
-          </button>
-        ))}
+      {entry && (
+        <IcsLink entry={entry} index={index} className={itemClassName}>
+          <Download className="h-4 w-4" /> Tải lịch (.ics)
+        </IcsLink>
+      )}
     </div>
   );
 }

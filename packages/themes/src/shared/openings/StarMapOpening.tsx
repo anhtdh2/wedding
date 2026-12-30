@@ -4,7 +4,7 @@ import * as React from "react";
 import { m } from "framer-motion";
 import { StarField } from "../StarField";
 import { findConstellations } from "./constellations";
-import { CoupleNames, OpeningCover } from "./OpeningCover";
+import { CoupleNames, GuestGreeting, OpeningCover } from "./OpeningCover";
 import type { OpeningProps } from "./types";
 
 /** Where each figure sits when there are two: one leaning left, one leaning right. */
@@ -81,10 +81,7 @@ export function StarMapOpening({
           transition={{ duration: 0.6, delay: 0.3 }}
           className="block"
         >
-          <span className="block text-sm text-(--hw-muted)">Dưới trời sao, kính mời</span>
-          <span className="hw-display hw-text-glow mt-3 block text-3xl leading-snug">
-            {guestName ?? "Quý khách"}
-          </span>
+          <GuestGreeting guestName={guestName} nameClassName="hw-text-glow" />
           <CoupleNames data={data} className="mt-8 text-xl leading-snug" />
           <span className="mt-1 block text-sm text-(--hw-muted)">
             {data.heroData.weddingDateLabel}
