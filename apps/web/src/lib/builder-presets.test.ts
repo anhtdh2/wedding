@@ -39,7 +39,7 @@ test("every Ngũ Hành palette keeps text readable (WCAG AA)", () => {
 });
 
 test("image quota follows the package and falls back to the smallest", () => {
-  assert.deepEqual(["FREE", "SIGNATURE", "COUTURE", "?"].map(getImageQuota), [6, 25, 60, 6]);
+  assert.deepEqual(["FREE", "SIGNATURE", "COUTURE", "?"].map(getImageQuota), [6, 30, 80, 6]);
 });
 
 test("a photo both uploaded and saved counts once", () => {

@@ -86,7 +86,7 @@ test("only open orders can be decided and only approved ones revoked", () => {
 });
 
 test("amounts are written the Vietnamese way", () => {
-  assert.equal(formatVnd(499000), "499.000đ");
+  assert.equal(formatVnd(299000), "299.000đ");
   assert.equal(formatVnd(1990000), "1.990.000đ");
   assert.equal(formatVnd(0), "0đ");
 });

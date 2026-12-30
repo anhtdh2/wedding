@@ -6,6 +6,7 @@ import { requireSession } from "@/lib/auth";
 import { ORDER_SELECT, toOrderRecord } from "@/lib/order-records";
 import { OPEN_ORDER_STATUSES } from "@/lib/orders";
 import { canPublishTheme, includesPackage, toPackageTier } from "@/lib/package-tiers";
+import { loadPriceContext, quotePackages } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Thanh toán" };
 
@@ -38,22 +39,29 @@ export default async function CheckoutPage(props: {
   }
 
   const { order: requestedId } = await props.searchParams;
-  const [paymentConfig, openOrders] = await Promise.all([
+  const [paymentConfig, openOrders, priceContext] = await Promise.all([
     prisma.paymentConfig.findUnique({ where: { id: "default" } }),
     prisma.order.findMany({
       where: { weddingId: id, status: { in: [...OPEN_ORDER_STATUSES] } },
       orderBy: { createdAt: "desc" },
       select: ORDER_SELECT,
     }),
+    loadPriceContext(prisma, { weddingId: id, userId: wedding.userId }),
   ]);
+  const quotes = quotePackages(priceContext);
 
-  // Orders that could no longer be approved are left out: nobody should pay for them
-  const payable = openOrders.filter(
-    (order) =>
-      order.status === "WAITING_VERIFY" ||
-      (canPublishTheme(order.packageTier, wedding.theme.tier) &&
-        !includesPackage(wedding.packageTier, toPackageTier(order.packageTier))),
-  );
+  // Orders that could no longer be approved, or whose price has changed since, are left out:
+  // choosing the package again brings them up to date
+  const payable = openOrders.filter((order) => {
+    if (order.status === "WAITING_VERIFY") return true;
+    const tier = toPackageTier(order.packageTier);
+    return (
+      tier !== "FREE" &&
+      order.amount === quotes[tier].amount &&
+      canPublishTheme(tier, wedding.theme.tier) &&
+      !includesPackage(wedding.packageTier, tier)
+    );
+  });
   const current =
     payable.find((order) => order.id === requestedId) ??
     payable.find((order) => order.status === "WAITING_VERIFY") ??
@@ -71,6 +79,7 @@ export default async function CheckoutPage(props: {
         themeName: wedding.theme.name,
         themeTier: wedding.theme.tier,
       }}
+      quotes={quotes}
       payment={
         paymentConfig?.isActive
           ? {

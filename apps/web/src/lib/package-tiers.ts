@@ -1,4 +1,5 @@
 import type { WeddingStatus } from "@happywed/database";
+import { formatVnd } from "./format";
 
 export type PackageTier = "FREE" | "SIGNATURE" | "COUTURE";
 export type PaidTier = Exclude<PackageTier, "FREE">;
@@ -6,6 +7,12 @@ export type PaidTier = Exclude<PackageTier, "FREE">;
 export const PAID_TIERS = ["SIGNATURE", "COUTURE"] as const satisfies readonly PaidTier[];
 
 export const PACKAGE_PRICES_VND: Record<PaidTier, number> = {
+  SIGNATURE: 299_000,
+  COUTURE: 990_000,
+};
+
+/** Prices before the launch offer, shown struck through. */
+export const PACKAGE_ORIGINAL_PRICES_VND: Record<PaidTier, number> = {
   SIGNATURE: 499_000,
   COUTURE: 1_990_000,
 };
@@ -18,34 +25,36 @@ export const PACKAGE_NAMES: Record<PackageTier, string> = {
 
 export const PACKAGE_FEATURES: Record<PaidTier, string[]> = {
   SIGNATURE: [
-    "Gỡ toàn bộ watermark",
-    "Link cá nhân hóa ?g={code} & quản lý khách mời",
-    "Sổ lưu bút, đếm ngược, VietQR Nhà Trai/Nhà Gái",
-    "Thanh toán nhanh qua QR Admin",
+    "Không giới hạn khách mời, mỗi khách một link ghi đúng tên",
+    "Khách bấm báo đi hay không, tự cộng số người",
+    "Album tối đa 30 ảnh, nhạc nền tự chọn",
+    "Mã QR mừng cưới riêng cho Nhà Trai và Nhà Gái",
+    "Giữ thiệp online 2 năm, không còn dòng chữ HappyWed trên thiệp",
   ],
   COUTURE: [
-    "Toàn bộ quyền lợi gói Signature",
-    "Mở khóa mẫu Haute Couture & hiệu ứng nâng cao",
-    "Hỗ trợ biên tập nội dung & ảnh cưới trực tiếp",
-    "Lưu giữ kỷ niệm vĩnh viễn",
+    "Có đủ mọi thứ của gói Signature",
+    "Dùng được cả các mẫu Couture",
+    "Album tối đa 80 ảnh",
+    "HappyWed giúp bạn sửa lời mời và chọn ảnh",
+    "Giữ thiệp online mãi mãi",
   ],
 };
 
 export const COUTURE_REQUIRED_MESSAGE =
-  "Mẫu Couture yêu cầu gói Couture (1.990.000đ) để xuất bản.";
+  `Mẫu Couture cần gói Couture (${formatVnd(PACKAGE_PRICES_VND.COUTURE)}) để xuất bản.`;
 
 const TIER_RANKS: Record<PackageTier, number> = { FREE: 0, SIGNATURE: 1, COUTURE: 2 };
 
 const IMAGE_QUOTAS: Record<PackageTier, number> = {
   FREE: 6,
-  SIGNATURE: 25,
-  COUTURE: 60,
+  SIGNATURE: 30,
+  COUTURE: 80,
 };
 
 const THEME_TIER_LABELS: Record<string, string> = {
-  STANDARD: "Standard",
-  SIGNATURE: "Signature 499k khi xuất bản",
-  COUTURE: "Couture 1.990k khi xuất bản",
+  STANDARD: "Gói Signature",
+  SIGNATURE: "Gói Signature",
+  COUTURE: "Gói Couture",
 };
 
 /** Tiers are plain text in the database; an unknown one gives the fewest rights. */
