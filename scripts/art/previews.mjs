@@ -2,13 +2,17 @@
  * Photographs every theme for the catalog and for shared links, from the sample invitations of a
  * running web app. Uses the Chrome installed on this machine.
  *
- *   node --experimental-websocket scripts/art/previews.mjs http://localhost:3100 [theme code...]
+ *   node --experimental-websocket scripts/art/previews.mjs http://localhost:3100 [--missing] [theme code...]
+ *
+ * Without codes it does every theme; with --missing only those that lack a picture, so an interrupted
+ * run can be picked up again. A production build (next start) is several times faster than next dev.
  *
  * {code}-phone.webp is the first screen of the sample invitation. {code}.webp is the picture of a
  * shared link; couples without a picture of their own use it too, so it carries no names.
  */
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -22,9 +26,32 @@ const PARALLEL = 5;
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, mobile: true };
 const SHARE = { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false };
 
-const [baseUrl, ...wanted] = process.argv.slice(2);
-const renderer = await readFile(path.join(ROOT, "apps/web/src/components/themes/ThemeRenderer.tsx"), "utf8");
-const codes = wanted.length > 0 ? wanted : [...renderer.matchAll(/"([a-z-]+-01)": dynamic\(/g)].map((match) => match[1]);
+/** Bytes. A catalog page shows 24 of these at once. */
+const MAX_SIZE = 55_000;
+const ATTEMPTS = 3;
+
+const [baseUrl, ...options] = process.argv.slice(2);
+if (!baseUrl?.startsWith("http")) {
+  console.error("Usage: previews.mjs <url of the running web app> [--missing] [theme code...]");
+  process.exit(1);
+}
+
+/** Every code in the preset files; they are TypeScript, which this script does not run. */
+async function readThemeCodes() {
+  const folder = path.join(ROOT, "packages/themes/src/presets");
+  const sources = await Promise.all((await readdir(folder)).map((file) => readFile(path.join(folder, file), "utf8")));
+  return sources.flatMap((source) => [...source.matchAll(/^ {2}"([a-z0-9-]+-\d{2})": \{/gm)].map((match) => match[1]));
+}
+
+const themeCodes = await readThemeCodes();
+const wanted = options.filter((option) => option !== "--missing");
+const unknown = wanted.filter((code) => !themeCodes.includes(code));
+if (unknown.length > 0) {
+  console.error(`No such theme: ${unknown.join(", ")}`);
+  process.exit(1);
+}
+const hasPictures = (code) => [`${code}.webp`, `${code}-phone.webp`].every((file) => existsSync(path.join(OUT, file)));
+const codes = (wanted.length > 0 ? wanted : themeCodes).filter((code) => !options.includes("--missing") || !hasPictures(code));
 
 /** The closed cover is one button as large as the screen. */
 const COVER = "[...document.querySelectorAll('button')].find((button) => button.offsetHeight > 600)";
@@ -72,17 +99,20 @@ function showShareImage() {
   const root = [...document.querySelectorAll("[style]")].find((node) => node.style.getPropertyValue("--hw-bg"));
   const hero = document.querySelector("main section") ?? root;
   const title = document.querySelector("h1");
-  const cover = [...hero.querySelectorAll("img")].find((image) => image.src.includes("/demo/"));
+  const isPhoto = (image) => image.src.includes("/demo/");
+  // Layouts made of letters show their first photo further down
+  const cover = [...hero.querySelectorAll("img")].find(isPhoto) ?? [...document.images].find(isPhoto);
+  const archway = hero.querySelector('svg[viewBox="0 0 300 400"]')?.parentElement.parentElement;
   const envelope = hero.querySelector('[class*="aspect-[320/212]"]');
   const mirror = document.querySelector('img[src*="frame.webp"]')?.closest('[class*="aspect-3/4"]');
   const couple = hero.querySelector('img[src*="couple-"]')?.parentElement;
-  const isSilk = root.querySelector(".hw-silk") !== null;
+  const material = ["hw-silk", "hw-lacquer", "hw-lights"].find((name) => root.querySelector(`.${name}`)) ?? "hw-paper";
 
   const board = document.createElement("div");
   board.className = "hw-share";
   board.style.cssText = "position:fixed;inset:0;z-index:9999;overflow:hidden;background-color:var(--hw-bg);color:var(--hw-text)";
   board.innerHTML = `
-    <div class="${isSilk ? "hw-silk" : "hw-paper"}" style="position:absolute;inset:0"></div>
+    <div class="${material}" style="position:absolute;inset:0"></div>
     <div class="art" style="position:absolute;inset:0 0 0 45%"></div>
     <div style="position:absolute;left:84px;top:50%;translate:0 -50%">
       <p class="hw-display ${title.className.includes("hw-metal") ? "hw-metal" : ""}" style="font-size:92px;line-height:1.3;font-weight:${getComputedStyle(title).fontWeight}">Thiệp cưới</p>
@@ -90,9 +120,10 @@ function showShareImage() {
     </div>`;
   const art = board.querySelector(".art");
 
+  // Keeps the style of the original, which may carry its colors
   const place = (node, style) => {
     const copy = node.cloneNode(true);
-    copy.style.cssText = `margin:0;position:absolute;translate:none;${style}`;
+    copy.style.cssText += `;margin:0;position:absolute;translate:none;${style}`;
     art.append(copy);
     return copy;
   };
@@ -100,6 +131,8 @@ function showShareImage() {
     const copy = place(envelope, "width:480px;left:90px;top:264px");
     const initials = [...copy.querySelectorAll("span")].find((node) => node.className === "text-xl leading-none");
     if (initials) initials.textContent = "&";
+  } else if (archway) {
+    place(archway, "width:392px;left:128px;top:74px;opacity:1;transform:none");
   } else if (mirror) {
     place(mirror, "width:420px;left:110px;top:34px");
   } else if (couple) {
@@ -115,12 +148,11 @@ function showShareImage() {
   root.append(board);
 }
 
-async function photograph(code) {
-  const tab = await openTab();
+async function photograph(tab, code) {
   await tab.send("Emulation.setDeviceMetricsOverride", PHONE);
   await tab.send("Page.navigate", { url: `${baseUrl}/demo-${code.replace(/-01$/, "")}` });
-  await until(() => tab.evaluate(`!!${COVER}`), `${code}: no invitation`);
-  // A tap before the page is ready does nothing, so keep tapping until the cover starts to leave
+  // Some themes open without a cover. On the others a tap before the page is ready does nothing, so keep
+  // tapping until the cover starts to leave.
   await until(async () => {
     await tab.evaluate(`${COVER}?.click()`);
     await pause(600);
@@ -139,13 +171,35 @@ async function photograph(code) {
   await pause(3200);
   await tab.evaluate(`document.head.insertAdjacentHTML("beforeend",
     "<style>nextjs-portal,button[aria-label*='nhạc nền']{display:none!important}</style>")`);
-  await sharp(await tab.shoot()).resize(488).webp({ quality: 82 }).toFile(path.join(OUT, `${code}-phone.webp`));
+  await save(sharp(await tab.shoot()).resize(488), `${code}-phone.webp`);
 
   await tab.send("Emulation.setDeviceMetricsOverride", SHARE);
   await tab.evaluate(`(${showShareImage})()`);
   await pause(900);
-  await sharp(await tab.shoot()).webp({ quality: 82 }).toFile(path.join(OUT, `${code}.webp`));
-  await tab.close();
+  await save(sharp(await tab.shoot()), `${code}.webp`);
+}
+
+/** As good as fits in MAX_SIZE. */
+async function save(picture, file) {
+  let output;
+  for (let quality = 82; quality >= 46; quality -= 6) {
+    output = await picture.clone().webp({ quality }).toBuffer();
+    if (output.length <= MAX_SIZE) break;
+  }
+  await writeFile(path.join(OUT, file), output);
+}
+
+async function photographWithRetries(code) {
+  for (let attempt = 1; ; attempt++) {
+    const tab = await openTab();
+    try {
+      return await photograph(tab, code);
+    } catch (error) {
+      if (attempt === ATTEMPTS) throw error;
+    } finally {
+      await tab.close().catch(() => {});
+    }
+  }
 }
 
 const profile = await mkdtemp(path.join(tmpdir(), "hw-previews-"));
@@ -164,16 +218,25 @@ const chrome = spawn(
   ],
   { stdio: "ignore" },
 );
+const failed = [];
 try {
   await until(async () => (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok, "Chrome did not start");
   const queue = [...codes];
   await Promise.all(
     Array.from({ length: PARALLEL }, async () => {
-      for (let code = queue.shift(); code; code = queue.shift()) await photograph(code);
+      for (let code = queue.shift(); code; code = queue.shift()) {
+        await photographWithRetries(code).catch((error) => failed.push(error.message));
+      }
     }),
   );
 } finally {
   chrome.kill();
   await pause(300);
   await rm(profile, { recursive: true, force: true });
+}
+
+console.log(`${codes.length - failed.length} of ${codes.length} themes photographed.`);
+if (failed.length > 0) {
+  console.error(failed.join("\n"));
+  process.exitCode = 1;
 }

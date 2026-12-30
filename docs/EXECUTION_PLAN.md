@@ -164,7 +164,7 @@ flowchart LR
 
 ### MILESTONE 5: Kiểm Thử Zalo/Mobile, Bảo Mật, Tối Ưu Hiệu Năng & Go-Live (`v1.0.0-launch` — Tuần 7–8)
 
-> **Trạng thái:** phần kỹ thuật xong ở Đợt 5A (`v0.6.0`: 10 mẫu, trang chủ, giá mới) và Đợt 5B. Đợt 6 làm lại toàn bộ mỹ thuật và nâng kho lên 25 mẫu; ảnh xem trước tạo bằng `scripts/art/previews.mjs`. Việc còn lại nằm trong [danh sách trước khi mở bán](DEPLOYMENT_GUIDE.md#8-danh-sách-trước-khi-mở-bán).
+> **Trạng thái:** phần kỹ thuật xong ở Đợt 5A (`v0.6.0`: 10 mẫu, trang chủ, giá mới) và Đợt 5B. Đợt 6 làm lại toàn bộ mỹ thuật và nâng kho lên 25 mẫu. Đợt 7A chia mẫu theo 21 dòng bố cục (mỗi dòng một component, mỗi mẫu là một preset trong `packages/themes/src/presets`), thêm 6 dòng mới và nâng kho lên 108 mẫu; ảnh xem trước tạo bằng `scripts/art/previews.mjs`. Việc còn lại nằm trong [danh sách trước khi mở bán](DEPLOYMENT_GUIDE.md#8-danh-sách-trước-khi-mở-bán).
 
 **Mục tiêu:** Đảm bảo hệ thống chịu tải tốt trong ngày cưới thật, hiển thị hoàn hảo trên Zalo/Messenger và sẵn sàng nhận khách hàng trả tiền.
 
@@ -190,7 +190,7 @@ flowchart LR
      - **Redis:** Upstash Redis (region Singapore `ap-southeast-1` cho độ trễ thấp tại Việt Nam).
      - **Media Storage:** Cloudflare R2 + Custom CDN Domain.
    - [ ] Thiết lập Observability: **Sentry** (error tracking), Uptime Monitor (`/api/v1/health`), Google Analytics / PostHog.
-   - [x] Nội dung thương mại: Điều khoản sử dụng (`/terms`), Chính sách bảo mật (`/privacy`), ảnh demo cho 25 mẫu, trang 404 và trang lỗi, `robots.txt`, `sitemap.xml`.
+   - [x] Nội dung thương mại: Điều khoản sử dụng (`/terms`), Chính sách bảo mật (`/privacy`), ảnh demo cho mọi mẫu, trang 404 và trang lỗi, `robots.txt`, `sitemap.xml`.
    - [ ] *(Chủ dự án)* Điền hotline / Zalo OA (`SUPPORT_PHONE`, `SUPPORT_EMAIL`), nhờ người am hiểu pháp luật đọc hai trang pháp lý, viết hướng dẫn tạo thiệp.
    - [ ] *(Chủ dự án)* Chạy **Soft Launch (Beta)** với 5–10 cặp đôi thật, thu thập phản hồi sửa lỗi trước khi mở bán rộng rãi (`v1.0.0`).
 
@@ -201,7 +201,6 @@ flowchart LR
 * **Phase 2 — Growth (`v1.1` – `v1.3`):**
   * Tích hợp Webhook tự động duyệt chuyển khoản **SePay / PayOS** vào bảng `Order` (tận dụng cột `externalRef` đã chuẩn bị sẵn).
   * Ra mắt **Partner / Studio B2B Portal** (`role = PARTNER`): mua gói Credit giá sỉ, quản lý hàng trăm thiệp của khách, White-label logo/footer & wildcard subdomain `studio.happywed.vn`.
-  * Mở rộng thư viện lên 12–15 mẫu High-Art phủ đủ 4 Nguyên tố & 5 Ngũ hành.
 * **Phase 3 — Ecosystem (`v2.0`):**
   * **Digital Memory Book & Live Photo Wall:** Chuyển thiệp sang chế độ lưu giữ sau lễ cưới; khách quét QR tại sảnh tiệc upload ảnh chụp thực tế lên bức tường ảnh chung.
   * **AI Love Story Assistant:** Hỗ trợ viết lại câu chuyện tình yêu theo giọng văn tạp chí/thơ mộng.
