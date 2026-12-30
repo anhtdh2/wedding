@@ -34,7 +34,21 @@ export function apiError(code: string, message: string, status = 400, details?: 
   );
 }
 
+/** Thrown to stop a transaction and answer with this error. */
+export class ApiFailure extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 export function handleApiError(error: unknown) {
+  if (error instanceof ApiFailure) {
+    return apiError(error.code, error.message, error.status);
+  }
   if (error instanceof ZodError) {
     return apiError(
       "VALIDATION_ERROR",

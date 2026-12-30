@@ -10,7 +10,7 @@ import {
   MAX_OG_DESCRIPTION_LENGTH,
   MAX_OG_TITLE_LENGTH,
 } from "@/lib/og";
-import { getImageQuota } from "@/lib/package-tiers";
+import { COUTURE_REQUIRED_MESSAGE, getImageQuota, isThemeLocked } from "@/lib/package-tiers";
 import { isUniqueViolation } from "@/lib/prisma-error";
 import { invalidateCache } from "@/lib/redis";
 import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
@@ -90,11 +90,16 @@ export async function PATCH(
       }
     }
 
+    let onlyWhileUnpublished = false;
     if (input.themeId && input.themeId !== existing.themeId) {
       const theme = await prisma.theme.findUnique({ where: { id: input.themeId } });
       if (!theme || !theme.isActive) {
         return apiError("NOT_FOUND", "Không tìm thấy mẫu thiệp.", 404);
       }
+      if (isThemeLocked(existing, theme.tier)) {
+        return apiError("PACKAGE_REQUIRED", COUTURE_REQUIRED_MESSAGE, 403);
+      }
+      onlyWhileUnpublished = isThemeLocked({ ...existing, status: "PUBLISHED" }, theme.tier);
     }
 
     // `groomName` / `brideName` columns feed the dashboard and share cards, so keep them in step
@@ -130,7 +135,8 @@ export async function PATCH(
     }
 
     const updated = await prisma.wedding.update({
-      where: { id },
+      // An order may be approved after the check above
+      where: { id, ...(onlyWhileUnpublished ? { status: { not: "PUBLISHED" } } : {}) },
       data: {
         ...nameUpdate,
         ...(nextSlug ? { slug: nextSlug } : {}),
