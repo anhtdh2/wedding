@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import {
   Be_Vietnam_Pro,
-  Bodoni_Moda,
   Cormorant_Garamond,
   Playfair_Display,
   Plus_Jakarta_Sans,
+  Prata,
 } from "next/font/google";
 import "./globals.css";
 
@@ -34,9 +34,10 @@ const playfairDisplay = Playfair_Display({
   display: "swap",
 });
 
-const bodoniModa = Bodoni_Moda({
-  subsets: ["latin"],
-  variable: "--font-bodoni",
+const prata = Prata({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-prata",
   display: "swap",
 });
 
@@ -64,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${beVietnamPro.variable} ${plusJakartaSans.variable} ${cormorantGaramond.variable} ${playfairDisplay.variable} ${bodoniModa.variable}`}
+      className={`${beVietnamPro.variable} ${plusJakartaSans.variable} ${cormorantGaramond.variable} ${playfairDisplay.variable} ${prata.variable}`}
     >
       <body className="min-h-[100dvh] bg-[#FAF8F5] text-stone-900 antialiased">{children}</body>
     </html>
