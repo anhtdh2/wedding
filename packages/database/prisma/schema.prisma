@@ -1,0 +1,207 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  PARTNER // [P2] Studio / Wedding Planner
+  ADMIN
+}
+
+enum WeddingStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING
+  WAITING_VERIFY
+  APPROVED
+  REJECTED
+}
+
+enum RsvpStatus {
+  ATTENDING
+  NOT_ATTENDING
+  MAYBE
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String?
+  name         String?
+  phone        String?
+  image        String?
+  role         UserRole  @default(USER)
+  partnerId    String?   // [P2] Link when user belongs to a B2B Partner/Studio
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  weddings     Wedding[]
+  orders       Order[]
+
+  @@index([partnerId])
+}
+
+model Theme {
+  id           String    @id @default(cuid())
+  code         String    @unique // e.g. "zodiac-water-01", "editorial-vogue-01"
+  name         String
+  category     String    // "ASTROLOGY", "NGU_HANH", "HIGH_ART"
+  tier         String    // "STANDARD", "SIGNATURE", "COUTURE"
+  previewImage String
+  demoUrl      String?
+  // Metadata for Recommendation Engine
+  elements     String[]  // ["FIRE", "WATER", "AIR", "EARTH"]
+  nguHanh      String[]  // ["KIM", "MOC", "THUY", "HOA", "THO"]
+  styleTags    String[]  // ["EDITORIAL", "MINIMAL", "FILM", "NEO_TRADITIONAL", "EXHIBITION"]
+  defaultConfig Json     // Default colors, fonts, sectionOrder, enabledSections
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  weddings     Wedding[]
+
+  @@index([category, isActive])
+  @@index([tier, isActive])
+}
+
+model Wedding {
+  id             String        @id @default(cuid())
+  userId         String
+  themeId        String
+  slug           String        @unique
+  status         WeddingStatus @default(DRAFT)
+  packageTier    String        @default("FREE") // FREE, SIGNATURE, COUTURE
+  expiresAt      DateTime?     // Null = Permanent storage
+
+  // Couple & Astrology original input
+  groomName      String
+  groomDob       DateTime?
+  groomZodiac    String?       // Computed: "LEO", "PISCES"...
+  groomNguHanh   String?       // Computed: "HOA", "THUY"...
+
+  brideName      String
+  brideDob       DateTime?
+  brideZodiac    String?
+  brideNguHanh   String?
+
+  // Dynamic invitation content (JSONB)
+  // Holds: sectionOrder, enabledSections, colorPalette, fonts, musicUrl,
+  // heroData, events (Groom/Bride), loveStory[], gallery[], vietQrData
+  contentJson    Json
+
+  // Display & OpenGraph settings
+  ogImage        String?
+  ogTitle        String?
+  ogDescription  String?
+  moderateWishes Boolean       @default(false)
+  viewCount      Int           @default(0)
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user           User          @relation(fields: [userId], references: [id])
+  theme          Theme         @relation(fields: [themeId], references: [id])
+  guests         Guest[]
+  wishes         Wish[]
+  orders         Order[]
+  mediaAssets    MediaAsset[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([themeId])
+}
+
+model Guest {
+  id             String      @id @default(cuid())
+  weddingId      String
+  code           String      // Short code used in URL ?g={code}
+  name           String      // e.g. "Anh Tuấn & Gia đình"
+  phone          String?
+  group          String?     // "NHÀ TRAI", "NHÀ GÁI", "BẠN BÈ"
+  rsvpStatus     RsvpStatus?
+  attendingCount Int         @default(1)
+  sideAttending  String?     // "GROOM", "BRIDE", "BOTH"
+  note           String?
+  openedAt       DateTime?   // Track whether guest opened invitation
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  wedding        Wedding     @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@unique([weddingId, code])
+  @@index([weddingId, rsvpStatus])
+}
+
+model Wish {
+  id         String   @id @default(cuid())
+  weddingId  String
+  guestName  String
+  message    String
+  isApproved Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  wedding    Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+
+  @@index([weddingId, isApproved, createdAt])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderCode     String      @unique // e.g. "HW2026001"
+  userId        String
+  weddingId     String
+  packageTier   String      // "SIGNATURE", "COUTURE"
+  amount        Int         // VND
+  status        OrderStatus @default(PENDING)
+  proofImageUrl String?     // Bank transfer receipt image uploaded by customer
+  adminNote     String?
+  approvedBy    String?
+  approvedAt    DateTime?
+  // [P2] Automated payment webhook readiness (SePay/PayOS)
+  externalRef   String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  user          User        @relation(fields: [userId], references: [id])
+  wedding       Wedding     @relation(fields: [weddingId], references: [id])
+
+  @@index([userId])
+  @@index([weddingId])
+  @@index([status, createdAt])
+}
+
+model PaymentConfig {
+  id            String   @id @default("default")
+  qrImageUrl    String   // Admin-uploaded personal QR image
+  bankName      String
+  accountNumber String
+  accountName   String
+  transferNote  String   @default("HW {ORDER_CODE}")
+  isActive      Boolean  @default(true)
+  updatedAt     DateTime @updatedAt
+}
+
+model MediaAsset {
+  id          String   @id @default(cuid())
+  weddingId   String?
+  userId      String
+  type        String   // "IMAGE", "AUDIO", "QR_PROOF", "ADMIN_QR"
+  originalUrl String
+  webpUrl     String?
+  thumbUrl    String?
+  sizeBytes   Int
+  createdAt   DateTime @default(now())
+
+  wedding     Wedding? @relation(fields: [weddingId], references: [id], onDelete: SetNull)
+
+  @@index([weddingId])
+  @@index([userId, type])
+}
