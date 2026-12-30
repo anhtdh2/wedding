@@ -31,3 +31,6 @@ coverage
 
 # Local media uploads (development only)
 apps/web/public/uploads/
+
+# Bank transfer receipts stored without R2 (development only)
+.private-uploads/

@@ -5,7 +5,7 @@ import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
 import { countAlbumImages, getGalleryUrls } from "@/lib/gallery-quota";
 import { processWeddingImage, UnsupportedImageError } from "@/lib/image-processor";
-import { StorageNotConfiguredError, storeMedia } from "@/lib/media-storage";
+import { StorageNotConfiguredError, storeMedia, storePrivateMedia } from "@/lib/media-storage";
 import { isMp3 } from "@/lib/mp3";
 import { getImageQuota } from "@/lib/package-tiers";
 import { checkRateLimit } from "@/lib/redis";
@@ -116,6 +116,26 @@ export async function POST(request: Request) {
     }
 
     const variants = await processWeddingImage(buffer, { includeOg });
+
+    if (assetType === "QR_PROOF") {
+      // A bank receipt: never public, only served by GET /api/v1/orders/[id]/proof
+      const key = await storePrivateMedia({
+        key: `private/qr-proof/${session.user.id}/${assetId}.webp`,
+        body: variants.desktop,
+        contentType: "image/webp",
+      });
+      const receipt = await prisma.mediaAsset.create({
+        data: {
+          userId: session.user.id,
+          weddingId,
+          type: assetType,
+          originalUrl: key,
+          sizeBytes: variants.desktop.byteLength,
+        },
+      });
+      return apiOk(receipt, 201);
+    }
+
     const prefix = `images/${assetType.toLowerCase()}/${session.user.id}/${assetId}`;
     const storeWebp = (name: string, body: Buffer) =>
       storeMedia({ key: `${prefix}-${name}.webp`, body, contentType: "image/webp" });
@@ -137,7 +157,10 @@ export async function POST(request: Request) {
         originalUrl: desktopUrl,
         webpUrl: mobileUrl,
         thumbUrl,
-        sizeBytes: variants.desktop.byteLength,
+        sizeBytes: Object.values(variants).reduce(
+          (total: number, variant?: Buffer) => total + (variant?.byteLength ?? 0),
+          0,
+        ),
       },
     });
 

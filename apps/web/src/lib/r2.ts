@@ -1,4 +1,10 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  NoSuchKey,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 
 const REQUIRED_ENV = [
   "R2_ACCOUNT_ID",
@@ -8,8 +14,18 @@ const REQUIRED_ENV = [
   "R2_PUBLIC_URL",
 ] as const;
 
+interface R2File {
+  key: string;
+  body: Buffer;
+  contentType: string;
+}
+
 export function isR2Configured(): boolean {
   return REQUIRED_ENV.every((name) => Boolean(process.env[name]));
+}
+
+export function getR2PublicUrl(): string {
+  return (process.env.R2_PUBLIC_URL || "").replace(/\/$/, "");
 }
 
 function getR2Client(): S3Client {
@@ -31,29 +47,50 @@ function getR2Client(): S3Client {
   });
 }
 
-export async function uploadToR2(params: {
-  key: string;
-  body: Buffer;
-  contentType: string;
-  cacheControl?: string;
-}): Promise<string> {
-  const bucket = process.env.R2_BUCKET_NAME;
-  const publicUrl = (process.env.R2_PUBLIC_URL || "").replace(/\/$/, "");
+function getPrivateBucket(): string | undefined {
+  return process.env.R2_PRIVATE_BUCKET_NAME || process.env.R2_BUCKET_NAME;
+}
 
-  if (!bucket || !publicUrl) {
-    throw new Error("R2_BUCKET_NAME and R2_PUBLIC_URL must be configured.");
-  }
-
-  const client = getR2Client();
-  await client.send(
+export async function uploadToR2({ key, body, contentType }: R2File): Promise<string> {
+  await getR2Client().send(
     new PutObjectCommand({
-      Bucket: bucket,
-      Key: params.key,
-      Body: params.body,
-      ContentType: params.contentType,
-      CacheControl: params.cacheControl ?? "public, max-age=31536000, immutable",
+      Bucket: process.env.R2_BUCKET_NAME,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      CacheControl: "public, max-age=31536000, immutable",
     }),
   );
+  return `${getR2PublicUrl()}/${key}`;
+}
 
-  return `${publicUrl}/${params.key}`;
+export async function deleteFromR2(key: string): Promise<void> {
+  await getR2Client().send(
+    new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: key }),
+  );
+}
+
+export async function uploadPrivateToR2({ key, body, contentType }: R2File): Promise<void> {
+  await getR2Client().send(
+    new PutObjectCommand({
+      Bucket: getPrivateBucket(),
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      CacheControl: "private, no-store",
+    }),
+  );
+}
+
+/** Null when there is no such file. */
+export async function readPrivateFromR2(key: string): Promise<ReadableStream | null> {
+  try {
+    const { Body } = await getR2Client().send(
+      new GetObjectCommand({ Bucket: getPrivateBucket(), Key: key }),
+    );
+    return Body?.transformToWebStream() ?? null;
+  } catch (error) {
+    if (error instanceof NoSuchKey) return null;
+    throw error;
+  }
 }
