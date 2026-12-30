@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   deleteFromR2,
   getR2PublicUrl,
+  hasSeparatePrivateBucket,
   isR2Configured,
   readPrivateFromR2,
   uploadPrivateToR2,
@@ -53,6 +54,11 @@ export async function storeMedia(file: StoredFile): Promise<string> {
 /** Stores a file that has no URL. Returns its key, to be read with `readPrivateMedia`. */
 export async function storePrivateMedia(file: StoredFile): Promise<string> {
   if (isR2Configured()) {
+    if (process.env.NODE_ENV === "production" && !hasSeparatePrivateBucket()) {
+      throw new StorageNotConfiguredError(
+        "Kho lưu ảnh biên lai riêng tư chưa được cấu hình trên máy chủ.",
+      );
+    }
     await uploadPrivateToR2(file);
   } else {
     assertLocalStorageAllowed();

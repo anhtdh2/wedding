@@ -1,8 +1,8 @@
-import { auth } from "@/lib/auth";
+import { requireSession } from "@/lib/auth";
 import { NavbarView } from "./NavbarView";
 
 export async function Navbar() {
-  const session = await auth();
+  const session = await requireSession();
   const user = session?.user;
 
   return (
