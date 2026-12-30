@@ -17,24 +17,20 @@ import { renderToString } from "react-dom/server";
 import type { CatalogTheme } from "./catalog";
 import { CLASSIC_WEDDINGS } from "./demo/classic";
 import { getDemoWedding } from "./demo-weddings";
+import { contrast } from "./fixtures/contrast";
 import { getThemePhoneImage } from "./theme-copy";
-import { filterThemes, NO_FILTERS, STYLE_FILTERS } from "./theme-filters";
+import {
+  filterThemes,
+  NO_FILTERS,
+  parseFilterSearch,
+  STYLE_FILTERS,
+  toFilterSearch,
+  type ThemeFilters,
+} from "./theme-filters";
+import { COLOR_FILTERS, searchThemes } from "./theme-search";
 import { THEME_ELEMENTS, THEME_NGU_HANH, THEME_STYLE_TAGS } from "./theme-tags";
 
 const COLOR_TAGS = ["CREAM", "RED", "BLUSH", "BLUE", "GREEN", "BROWN", "DARK", "GOLD"];
-
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((start) => {
-    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
-    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (light + 0.05) / (dark + 0.05);
-}
 
 test("there are more than 100 themes, each with its own code, name and known tags", () => {
   assert.ok(THEMES.length >= 100, `${THEMES.length} themes`);
@@ -186,4 +182,58 @@ test("catalog filters combine", () => {
   }
   for (const { value } of STYLE_FILTERS) assert.ok(codes({ style: value }).length > 0, value);
   for (const nguHanh of THEME_NGU_HANH) assert.ok(codes({ nguHanh }).length > 0, nguHanh);
+});
+
+test("a color dot leaves only the themes of that color", () => {
+  const themes = THEMES as unknown as CatalogTheme[];
+  const counts = COLOR_FILTERS.map(({ value }) => {
+    const found = filterThemes(themes, { ...NO_FILTERS, color: value });
+    assert.ok(found.length > 0 && found.every((theme) => theme.colorTag === value), value);
+    return found.length;
+  });
+  assert.equal(counts.reduce((sum, count) => sum + count, 0), THEMES.length);
+  const arches = filterThemes(themes, { ...NO_FILTERS, color: "BLUSH", family: "arch-frame" });
+  assert.ok(arches.length > 0 && arches.every((theme) => theme.family === "arch-frame"));
+});
+
+test("search works with and without Vietnamese accents", () => {
+  const search = (query: string) => searchThemes(THEMES as unknown as CatalogTheme[], query);
+  const families = (query: string) => new Set(search(query).map((theme) => theme.family));
+
+  assert.equal(search("  ").length, THEMES.length);
+  assert.equal(search("không có đâu").length, 0);
+  assert.deepEqual(families("vom"), new Set(["arch-frame"]));
+  assert.deepEqual(families("bento"), new Set(["bento-grid"]));
+  assert.deepEqual(search("VÒM"), search("vom"));
+  assert.deepEqual(search("vo\u0300m"), search("vòm"));
+  assert.ok(families("ao dai").has("imperial-lacquer") && families("áo dài").has("royal-curtain"));
+  assert.ok(search("bien").some((theme) => theme.colorTag === "BLUE"));
+  // Without accents both "son" and "sơn" are meant, with accents only the one typed
+  const plain = search("son");
+  assert.ok(plain.some((theme) => theme.colorTag === "RED") && families("son").has("imperial-lacquer"));
+  assert.ok(search("sơn").length > 0 && search("sơn").length < plain.length);
+  assert.ok(search("sơn").every((theme) => plain.includes(theme)));
+  assert.deepEqual(search("vòm xanh"), search("vom xanh"));
+  for (const theme of THEMES) assert.ok(search(theme.name).some((found) => found.code === theme.code), theme.name);
+});
+
+test("filters survive the trip through a shared link", () => {
+  const filters: ThemeFilters = {
+    query: "áo dài & hoa",
+    style: "TRADITIONAL",
+    color: "RED",
+    family: "royal-curtain",
+    nguHanh: "HOA",
+    tier: "COUTURE",
+  };
+  const search = toFilterSearch(filters);
+  assert.match(search, /^\?style=traditional&color=red&/);
+  const params = Object.fromEntries(new URLSearchParams(search));
+  assert.deepEqual(parseFilterSearch(params), filters);
+  assert.equal(toFilterSearch(NO_FILTERS), "");
+  assert.deepEqual(parseFilterSearch({}), NO_FILTERS);
+  assert.deepEqual(parseFilterSearch({ style: "<script>", color: ["red", "blue"], tier: "FREE" }), {
+    ...NO_FILTERS,
+    color: "RED",
+  });
 });

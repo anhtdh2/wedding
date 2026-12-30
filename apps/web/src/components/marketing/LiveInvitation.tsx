@@ -5,8 +5,9 @@ import type { ThemeCode } from "@happywed/themes/registry";
 import { cn } from "@happywed/ui";
 import { ThemeRenderer } from "@/components/themes/ThemeRenderer";
 import { createDemoContent, DEMO_WISHES } from "@/lib/demo-weddings";
+import type { DesignChoices } from "@/lib/design-choices";
 
-const SCREEN_WIDTH = 390;
+const PHONE_WIDTH = 390;
 
 interface LiveInvitationProps {
   themeCode: ThemeCode;
@@ -14,6 +15,10 @@ interface LiveInvitationProps {
   groomName?: string;
   brideName?: string;
   guestName?: string;
+  /** Colors, fonts and opening put on top of the theme's own. */
+  design?: DesignChoices;
+  /** Laid out as wide as its parent, like on a computer, instead of like on a phone. */
+  isWide?: boolean;
   /** Start on the closed cover. */
   showOpening?: boolean;
   /** Off where a finger on the invitation should keep scrolling the page. */
@@ -22,13 +27,15 @@ interface LiveInvitationProps {
 
 /**
  * A real, working invitation that fills its parent. It is laid out 390px wide like on a phone, then
- * scaled; the transform also keeps the theme's fixed elements inside.
+ * scaled (unless `isWide`); the transform also keeps the theme's fixed elements inside.
  */
 export default function LiveInvitation({
   themeCode,
   groomName,
   brideName,
   guestName,
+  design,
+  isWide = false,
   showOpening = false,
   isTouchScrollable = true,
 }: LiveInvitationProps) {
@@ -49,19 +56,20 @@ export default function LiveInvitation({
     const demo = createDemoContent(themeCode);
     return {
       ...demo,
+      ...design,
       heroData: {
         ...demo.heroData,
         groomName: groomName?.trim() || demo.heroData.groomName,
         brideName: brideName?.trim() || demo.heroData.brideName,
       },
     };
-  }, [themeCode, groomName, brideName]);
+  }, [themeCode, groomName, brideName, design]);
   const guest = React.useMemo(
     () => (guestName?.trim() ? { name: guestName.trim(), code: "preview" } : undefined),
     [guestName],
   );
 
-  const scale = box ? box.width / SCREEN_WIDTH : 1;
+  const scale = box && !isWide ? box.width / PHONE_WIDTH : 1;
   const screenHeight = box ? box.height / scale : 0;
 
   return (
@@ -70,7 +78,7 @@ export default function LiveInvitation({
         <div
           style={
             {
-              width: SCREEN_WIDTH,
+              width: isWide ? box.width : PHONE_WIDTH,
               height: screenHeight,
               transform: `scale(${scale})`,
               "--hw-screen": `${screenHeight}px`,

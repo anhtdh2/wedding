@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Play } from "lucide-react";
 import type { ThemeCode } from "@happywed/themes/registry";
 import { cn } from "@happywed/ui";
-import { saveCoupleDraft } from "@/lib/couple-draft";
+import { coupleDraft, MAX_DRAFT_NAME_LENGTH } from "@/lib/couple-draft";
+import { saveDesignDraft } from "@/lib/design-draft";
 import { getCreateWeddingHref, getThemePhoneImage } from "@/lib/theme-copy";
 import { PhoneFrame } from "./PhoneFrame";
 
@@ -85,8 +86,7 @@ export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
   const formRef = React.useRef<HTMLFormElement>(null);
   const [style, setStyle] = React.useState(styles[0]!);
   const [isNaming, setIsNaming] = React.useState(false);
-  const [groomName, setGroomName] = React.useState("");
-  const [brideName, setBrideName] = React.useState("");
+  const { groomName, brideName } = coupleDraft.useValue();
   const [guestName, setGuestName] = React.useState("");
   const [stage, setStage] = React.useState<"picture" | "loading" | "live">("picture");
   const [openingRun, setOpeningRun] = React.useState(0);
@@ -125,7 +125,7 @@ export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    saveCoupleDraft({ groomName: groomName.trim(), brideName: brideName.trim() });
+    saveDesignDraft(style.code, {});
     router.push(getCreateWeddingHref(style.code));
   }
 
@@ -154,16 +154,16 @@ export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
                   label="Chú rể"
                   autoFocus
                   value={groomName}
-                  maxLength={40}
+                  maxLength={MAX_DRAFT_NAME_LENGTH}
                   placeholder={style.groomName}
-                  onChange={(event) => setGroomName(event.target.value)}
+                  onChange={(event) => coupleDraft.write({ groomName: event.target.value, brideName })}
                 />
                 <HeroField
                   label="Cô dâu"
                   value={brideName}
-                  maxLength={40}
+                  maxLength={MAX_DRAFT_NAME_LENGTH}
                   placeholder={style.brideName}
-                  onChange={(event) => setBrideName(event.target.value)}
+                  onChange={(event) => coupleDraft.write({ groomName, brideName: event.target.value })}
                 />
                 <HeroField
                   className="col-span-2"

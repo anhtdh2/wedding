@@ -17,7 +17,14 @@ export function FeaturedThemes({ themes }: { themes: CatalogTheme[] }) {
           </li>
         ))}
       </ul>
-      {preview && <QuickPreview theme={preview} onClose={() => setPreview(null)} />}
+      {preview && (
+        <QuickPreview
+          theme={preview}
+          themes={themes}
+          onThemeChange={setPreview}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </>
   );
 }
