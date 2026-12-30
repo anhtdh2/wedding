@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@source "../../../packages/themes/src";
-@source "../../../packages/ui/src";
+@source "../../../../packages/themes/src";
+@source "../../../../packages/ui/src";
 
 :root {
   --font-display-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
