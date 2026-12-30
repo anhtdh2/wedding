@@ -21,6 +21,7 @@
     "@happywed/database": "workspace:*",
     "@happywed/themes": "workspace:*",
     "@happywed/ui": "workspace:*",
+    "@vercel/blob": "^3.0.1",
     "bcryptjs": "^3.0.2",
     "framer-motion": "^12.6.0",
     "gsap": "^3.12.7",

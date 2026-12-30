@@ -25,8 +25,15 @@ export function buildContentSecurityPolicy({
     "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
     "font-src": ["'self'", "https://fonts.gstatic.com"],
     // blob: and data: are photos being cropped, before they are uploaded
-    "img-src": ["'self'", "blob:", "data:", "https://img.vietqr.io", ...media],
-    "media-src": ["'self'", "blob:", ...media],
+    "img-src": [
+      "'self'",
+      "blob:",
+      "data:",
+      "https://img.vietqr.io",
+      "https://*.public.blob.vercel-storage.com",
+      ...media,
+    ],
+    "media-src": ["'self'", "blob:", "https://*.public.blob.vercel-storage.com", ...media],
     "connect-src": ["'self'", ...(isDevelopment ? ["ws:"] : [])],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

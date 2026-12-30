@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { del, get, put } from "@vercel/blob";
 import {
   deleteFromR2,
   getR2PublicUrl,
@@ -19,7 +20,18 @@ interface StoredFile {
 }
 
 const LOCAL_URL_PREFIX = "/uploads/";
+const VERCEL_BLOB_HOST_SUFFIX = ".public.blob.vercel-storage.com";
 const PRIVATE_KEY_RE = /^private\/qr-proof\/[\w-]+\/[\w-]+\.webp$/;
+
+function getPublicBlobToken(): string | undefined {
+  return process.env.BLOB_READ_WRITE_TOKEN?.trim() || undefined;
+}
+
+function getPrivateBlobToken(): string | undefined {
+  const token = process.env.PRIVATE_BLOB_READ_WRITE_TOKEN?.trim();
+  if (!token || token === getPublicBlobToken()) return undefined;
+  return token;
+}
 
 function getPublicPath(key: string): string {
   return path.join(process.cwd(), "public", "uploads", key);
@@ -33,7 +45,7 @@ function getPrivatePath(key: string): string {
 function assertLocalStorageAllowed(): void {
   if (process.env.NODE_ENV === "production") {
     throw new StorageNotConfiguredError(
-      "Kho lưu trữ media (Cloudflare R2) chưa được cấu hình trên máy chủ.",
+      "Kho lưu trữ media (Cloudflare R2 hoặc Vercel Blob) chưa được cấu hình trên máy chủ.",
     );
   }
 }
@@ -43,15 +55,35 @@ async function saveLocally(target: string, body: Buffer): Promise<void> {
   await writeFile(target, body);
 }
 
-/** Stores a file on R2, or under `public/uploads` on a developer machine without R2 keys. */
+function isVercelPublicBlobUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" && parsed.hostname.endsWith(VERCEL_BLOB_HOST_SUFFIX);
+  } catch {
+    return false;
+  }
+}
+
+/** Stores a file on R2, Vercel Blob, or under `public/uploads` in local development. */
 export async function storeMedia(file: StoredFile): Promise<string> {
   if (isR2Configured()) return uploadToR2(file);
+  const blobToken = getPublicBlobToken();
+  if (blobToken) {
+    const uploaded = await put(file.key, file.body, {
+      access: "public",
+      contentType: file.contentType,
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      token: blobToken,
+    });
+    return uploaded.url;
+  }
   assertLocalStorageAllowed();
   await saveLocally(getPublicPath(file.key), file.body);
   return `${LOCAL_URL_PREFIX}${file.key}`;
 }
 
-/** Stores a file that has no URL. Returns its key, to be read with `readPrivateMedia`. */
+/** Stores a file that has no public URL. Returns its key, to be read with `readPrivateMedia`. */
 export async function storePrivateMedia(file: StoredFile): Promise<string> {
   if (isR2Configured()) {
     if (process.env.NODE_ENV === "production" && !hasSeparatePrivateBucket()) {
@@ -60,10 +92,21 @@ export async function storePrivateMedia(file: StoredFile): Promise<string> {
       );
     }
     await uploadPrivateToR2(file);
-  } else {
-    assertLocalStorageAllowed();
-    await saveLocally(getPrivatePath(file.key), file.body);
+    return file.key;
   }
+  const privateBlobToken = getPrivateBlobToken();
+  if (privateBlobToken) {
+    await put(file.key, file.body, {
+      access: "private",
+      contentType: file.contentType,
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      token: privateBlobToken,
+    });
+    return file.key;
+  }
+  assertLocalStorageAllowed();
+  await saveLocally(getPrivatePath(file.key), file.body);
   return file.key;
 }
 
@@ -71,6 +114,12 @@ export async function storePrivateMedia(file: StoredFile): Promise<string> {
 export async function readPrivateMedia(key: string): Promise<BodyInit | null> {
   if (!PRIVATE_KEY_RE.test(key)) return null;
   if (isR2Configured()) return readPrivateFromR2(key);
+  const privateBlobToken = getPrivateBlobToken();
+  if (privateBlobToken) {
+    const result = await get(key, { access: "private", token: privateBlobToken });
+    if (!result || result.statusCode !== 200) return null;
+    return result.stream;
+  }
   return readFile(getPrivatePath(key)).catch((error: NodeJS.ErrnoException) => {
     if (error.code === "ENOENT") return null;
     throw error;
@@ -86,6 +135,11 @@ export async function deleteMedia(url: string): Promise<void> {
       throw new Error("The file is outside the uploads folder.");
     }
     await rm(target, { force: true });
+    return;
+  }
+  const blobToken = getPublicBlobToken();
+  if (blobToken && isVercelPublicBlobUrl(url)) {
+    await del(url, { token: blobToken });
     return;
   }
   const publicUrl = `${getR2PublicUrl()}/`;
