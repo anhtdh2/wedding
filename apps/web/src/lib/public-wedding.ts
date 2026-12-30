@@ -1,5 +1,7 @@
 import { prisma } from "@happywed/database";
-import { getCachedJson, setCachedJson } from "./redis";
+import { checkRateLimit, getCachedJson, setCachedJson } from "./redis";
+
+const VIEW_DEDUPE_SECONDS = 30 * 60;
 
 export interface CachedPublicWedding {
   id: string;
@@ -113,4 +115,16 @@ export async function lookupPublicGuest(
     code: foundGuest.code,
     group: foundGuest.group,
   };
+}
+
+/** Counts a visit, at most once every 30 minutes for the same address. Never throws. */
+export async function recordWeddingView(weddingId: string, ip: string): Promise<void> {
+  try {
+    const { allowed } = await checkRateLimit(`view:${weddingId}:${ip}`, 1, VIEW_DEDUPE_SECONDS);
+    if (!allowed) return;
+    // Raw SQL: Prisma's update would also bump `updatedAt`, which the dashboard shows as "last edited"
+    await prisma.$executeRaw`UPDATE "Wedding" SET "viewCount" = "viewCount" + 1 WHERE "id" = ${weddingId}`;
+  } catch (error) {
+    console.error("[HappyWed view count]", error);
+  }
 }
