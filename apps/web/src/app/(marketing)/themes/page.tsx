@@ -1,9 +1,18 @@
 import Link from "next/link";
+import { prisma } from "@happywed/database";
 import { THEME_REGISTRY } from "@happywed/themes";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
 
-export default function ThemesCatalogPage() {
-  const entries = Object.values(THEME_REGISTRY);
+// Themes can be switched off in /admin/themes at any time
+export const dynamic = "force-dynamic";
+
+export default async function ThemesCatalogPage() {
+  const activeThemes = await prisma.theme.findMany({
+    where: { isActive: true },
+    select: { code: true },
+  });
+  const activeCodes = new Set(activeThemes.map((theme) => theme.code));
+  const entries = Object.values(THEME_REGISTRY).filter((theme) => activeCodes.has(theme.code));
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
