@@ -5,15 +5,17 @@ import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
 import { FamilyColumns } from "../../shared/FamilyColumns";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
+import { CoverPhoto, DateLine } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
-import { DoubleJoy, FretFrame } from "../../shared/ornaments";
+import { DoubleJoy, CardFrame } from "../../shared/ornaments";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
 
-/** Son Sắt: an Indochine wedding card. Symmetric, double borders, fretwork corners, two families. */
+/** Son Sắt: an Indochine wedding card on ivory paper. A moon gate, a painted lotus pond, vermilion names. */
 
 const HEADING = "hw-display text-center text-3xl leading-snug font-semibold text-(--hw-primary)";
 const SOLID_BUTTON = "bg-(--hw-primary) px-8 text-(--hw-on-primary)";
@@ -33,40 +35,41 @@ function Divider() {
 
 function Hero() {
   const { data, guest } = useInvitation();
-  const { groomName, brideName, coverImageUrl, weddingDateLabel, tagline, astrologyBadge } =
-    data.heroData;
+  const { groomName, brideName, coverImageUrl, tagline, astrologyBadge } = data.heroData;
 
   return (
-    <section className="hw-glow relative flex min-h-(--hw-screen) flex-col items-center justify-center px-9 py-16 text-center">
-      <FretFrame />
-      <DoubleJoy className="h-14 w-auto text-(--hw-primary)" />
-      <p className="mt-5 max-w-[28ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
-      {guest && (
-        <p className="hw-display mt-2 text-2xl leading-snug text-(--hw-primary)">{guest.name}</p>
-      )}
+    <section className="relative flex min-h-(--hw-screen) flex-col justify-between overflow-hidden pt-9 text-center">
+      <Reveal isFirstScreen className="relative z-10 px-6">
+        <p className="mx-auto max-w-[30ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
+          {guest ? `Kính mời ${guest.name}` : tagline}
+        </p>
+        <h1 className="hw-display mt-3 text-[clamp(2.5rem,12cqw,4rem)] leading-[1.1] font-medium text-(--hw-primary)">
+          <span className="block">{groomName}</span>
+          <span className="block text-[0.45em] font-normal text-(--hw-muted) italic">và</span>
+          <span className="block">{brideName}</span>
+        </h1>
+        <DateLine className="mx-auto mt-4 max-w-xs" />
+        {astrologyBadge && <p className="mt-2 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
+      </Reveal>
 
-      {coverImageUrl && (
-        <Reveal className={`mt-7 w-[74%] max-w-[300px] bg-(--hw-accent) p-px ${NOTCHED}`}>
-          <div className={`bg-(--hw-bg) p-2 ${NOTCHED}`}>
-            <img
-              src={coverImageUrl}
-              alt={`${groomName} và ${brideName}`}
-              fetchPriority="high"
-              className={`aspect-[3/4] w-full object-cover ${NOTCHED}`}
-            />
+      <div className="relative mt-5 h-[calc(var(--hw-screen)*0.6)]">
+        {/* A moon gate, as in the garden houses of Huế */}
+        <div className="absolute top-0 left-1/2 aspect-square w-[min(80%,calc(var(--hw-screen)*0.4))] -translate-x-1/2 rounded-full p-2 ring-1 ring-(--hw-primary)/60">
+          <div className="h-full w-full overflow-hidden rounded-full shadow-[inset_0_0_0_3px_var(--hw-primary)] ring-3 ring-(--hw-primary)">
+            {coverImageUrl ? (
+              <CoverPhoto className="hw-breathe h-full w-full" />
+            ) : (
+              <div className="hw-tint-strong flex h-full items-center justify-center">
+                <DoubleJoy className="h-2/3 text-(--hw-primary)" />
+              </div>
+            )}
           </div>
-        </Reveal>
-      )}
-
-      <h1 className="hw-display mt-7 text-[clamp(2.4rem,11.5cqw,3.75rem)] leading-[1.15] font-semibold text-(--hw-primary)">
-        <span className="block">{groomName}</span>
-        <span className="block text-2xl font-normal text-(--hw-accent)">và</span>
-        <span className="block">{brideName}</span>
-      </h1>
-      <div className="mt-6">
-        <Divider />
-        <p className="mt-4 text-lg font-medium tabular-nums">{weddingDateLabel}</p>
-        {astrologyBadge && <p className="mt-1 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
+        </div>
+        <img
+          src="/art/lotus-pond.webp"
+          alt=""
+          className="absolute -bottom-[7%] left-1/2 w-[112%] max-w-none -translate-x-1/2"
+        />
       </div>
     </section>
   );
@@ -152,7 +155,7 @@ function EventInfo() {
           const date = getVietnamDateParts(event.dateIso);
           return (
             <Reveal key={index} className="relative bg-(--hw-surface) px-8 py-14 text-center">
-              <FretFrame />
+              <CardFrame />
               <p className="text-sm text-(--hw-muted)">
                 Kính mời {guest?.name ?? "quý khách"} tới dự
               </p>
@@ -223,7 +226,7 @@ function Rsvp() {
   const { openRsvp } = useInvitation();
   return (
     <section className="relative bg-(--hw-primary) px-10 py-20 text-center text-(--hw-on-primary)">
-      <FretFrame />
+      <CardFrame />
       <h2 className="hw-display text-3xl leading-snug font-semibold text-balance">
         Sự hiện diện của quý khách là niềm vinh hạnh cho gia đình
       </h2>
@@ -294,22 +297,22 @@ const SECTIONS: ThemeSections = {
   weddingGift: WeddingGift,
 };
 
-/** A square chop pressed in red, as on a formal letter. */
 const SEAL = {
-  art: (
-    <span className="hw-wax relative flex h-full w-full items-center justify-center rounded-lg bg-(--hw-primary)">
-      <span className="absolute inset-2 rounded-sm border-2 border-(--hw-on-primary)/85" />
-      <span className="absolute inset-3.5 border border-(--hw-on-primary)/60" />
-      <DoubleJoy className="h-20 w-auto text-(--hw-on-primary)" />
-    </span>
-  ),
+  art: <Seal motif="joy" />,
   doorArt: (
-    <div className="hw-glow absolute inset-0">
-      <FretFrame />
+    <div className="hw-paper absolute inset-0">
+      <CardFrame />
     </div>
   ),
 };
 
 export function NeoTraditionalTheme(props: WeddingThemeProps) {
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
+  return (
+    <InvitationShell
+      {...props}
+      sections={SECTIONS}
+      seal={SEAL}
+      backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}
+    />
+  );
 }

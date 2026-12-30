@@ -36,20 +36,25 @@ export function Reveal({
   children,
   className,
   delay = 0,
+  isFirstScreen = false,
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
+  /** Fade in right away: the first screen must be complete, down to its last line, without scrolling. */
+  isFirstScreen?: boolean;
 }) {
   const level = useMotionLevel();
   if (level === "none") return <div className={className}>{children}</div>;
 
+  const shown = { opacity: 1, y: 0 };
   return (
     <m.div
       className={className}
       initial={{ opacity: 0, y: level === "full" ? 28 : 0 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -6% 0px" }}
+      {...(isFirstScreen
+        ? { animate: shown }
+        : { whileInView: shown, viewport: { once: true, margin: "0px 0px -6% 0px" } })}
       transition={{ duration: level === "full" ? 0.8 : 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}

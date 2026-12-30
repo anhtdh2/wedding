@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@happywed/ui";
 
-/** A phone drawn around its children. Set the width with `className`. */
+/** A phone with a hairline glass edge around its children. Set the width with `className`. */
 export function PhoneFrame({
   className,
   screenClassName = "aspect-[390/844]",
@@ -14,7 +14,7 @@ export function PhoneFrame({
   return (
     <div
       className={cn(
-        "rounded-[2.4rem] bg-stone-900 p-2 shadow-[0_30px_60px_-20px_rgb(28_25_23/0.45)] ring-1 ring-white/15",
+        "rounded-[2.3rem] bg-white/55 p-1.5 shadow-[0_34px_60px_-26px_rgb(70_45_25/0.5)] ring-1 ring-stone-900/10 backdrop-blur-md",
         className,
       )}
     >

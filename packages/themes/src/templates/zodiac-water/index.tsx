@@ -6,6 +6,7 @@ import { InvitationShell, useInvitation, type ThemeSections } from "../../shared
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
 import { StarField } from "../../shared/StarField";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
@@ -52,7 +53,7 @@ function Hero() {
             src={coverImageUrl}
             alt={`${groomName} và ${brideName}`}
             fetchPriority="high"
-            className="hw-drift h-full w-full object-cover"
+            className="hw-soft-sides hw-drift h-full w-full object-cover object-top"
           />
           <div className="hw-fade-to-bg absolute inset-0" />
         </div>
@@ -60,7 +61,7 @@ function Hero() {
         <Moon className="absolute top-[12%] right-[12%] h-44 w-44" />
       )}
 
-      <Reveal className="relative">
+      <Reveal isFirstScreen className="relative">
         {guest && <p className="mb-5 text-base text-(--hw-accent) [text-shadow:0_0_10px_var(--hw-bg)]">Kính mời {guest.name}</p>}
         <h1 className="hw-display text-[clamp(2.5rem,12.4cqw,4.25rem)] leading-[1.14]">
           <span className="block">{groomName}</span>
@@ -286,13 +287,7 @@ const SECTIONS: ThemeSections = {
 };
 
 const SEAL = {
-  art: (
-    <span className="hw-wax relative block h-full w-full overflow-hidden rounded-full bg-(--hw-primary)">
-      <span className="absolute top-7 left-1/2 h-14 w-14 -translate-x-1/2 rounded-full border-2 border-(--hw-on-primary)/70" />
-      <span className="hw-wave-x absolute inset-x-0 bottom-10 h-4 bg-(--hw-on-primary)" />
-      <span className="hw-wave-x absolute inset-x-0 bottom-6 h-4 translate-x-4 bg-(--hw-on-primary)" />
-    </span>
-  ),
+  art: <Seal motif="wreath" />,
   doorArt: <StarField className="h-full w-full" />,
 };
 

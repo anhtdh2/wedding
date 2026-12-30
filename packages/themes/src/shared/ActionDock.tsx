@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarCheck, Heart, MessageCircleHeart, QrCode } from "lucide-react";
+import { Gift, Heart, Mail } from "lucide-react";
 import { useMotionLevel } from "./motion";
 
 interface ActionDockProps {
@@ -9,7 +9,7 @@ interface ActionDockProps {
   onRsvp?: () => void;
   onWish?: () => void;
   onGift?: () => void;
-  music: React.ReactNode;
+  isVisible: boolean;
 }
 
 interface FlyingHeart {
@@ -50,7 +50,12 @@ function HeartButton({ className }: { className: string }) {
   }
 
   return (
-    <button type="button" onClick={sendHearts} className={`relative ${className}`}>
+    <button
+      type="button"
+      aria-label="Thả tim"
+      onClick={sendHearts}
+      className={`relative ${className}`}
+    >
       <span aria-hidden="true" className="pointer-events-none absolute bottom-8 left-1/2">
         {hearts.map((heart) => (
           <Heart
@@ -65,8 +70,10 @@ function HeartButton({ className }: { className: string }) {
           />
         ))}
       </span>
-      <Heart className={`h-5 w-5 ${count > 0 ? "fill-rose-500 text-rose-500" : ""}`} />
-      <span>Thả tim</span>
+      <Heart
+        strokeWidth={1.5}
+        className={`h-5 w-5 ${count > 0 ? "fill-rose-500 text-rose-500" : ""}`}
+      />
       <span role="status" className="sr-only">
         {count > 0 && `Đã gửi ${count} lượt tim chúc phúc`}
       </span>
@@ -74,42 +81,49 @@ function HeartButton({ className }: { className: string }) {
   );
 }
 
-/** The bar that keeps the guest's four actions, and the music, one tap away. */
-export function ActionDock({ onRsvp, onWish, onGift, music }: ActionDockProps) {
-  const actions = [
-    { label: "Xác nhận", hint: "Xác nhận tham dự", icon: CalendarCheck, onClick: onRsvp },
-    { label: "Lời chúc", hint: "Gửi lời chúc", icon: MessageCircleHeart, onClick: onWish },
-    { label: "Mừng cưới", hint: "Mừng cưới qua mã QR", icon: QrCode, onClick: onGift },
-  ];
-  const itemClassName =
-    "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-full text-[11px] leading-none font-medium whitespace-nowrap transition-colors active:bg-(--hw-text)/10";
+/** A slim bar of glass with the guest's four actions. It stays away while the first screen shows. */
+export function ActionDock({ onRsvp, onWish, onGift, isVisible }: ActionDockProps) {
+  const iconClassName =
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors active:bg-(--hw-text)/10";
 
   return (
-    <div className="hw-dock pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="pointer-events-auto flex w-full max-w-[400px] items-center gap-2">
-        <div
-          role="group"
-          aria-label="Thao tác nhanh"
-          className="flex h-14 min-w-0 flex-1 rounded-full border border-(--hw-text)/15 bg-(--hw-surface) px-1.5 text-(--hw-text) shadow-lg"
-        >
-          {actions.map(
-            ({ label, hint, icon: Icon, onClick }) =>
-              onClick && (
-                <button
-                  key={label}
-                  type="button"
-                  aria-label={hint}
-                  onClick={onClick}
-                  className={itemClassName}
-                >
-                  <Icon className="h-5 w-5" />
-                  <span>{label}</span>
-                </button>
-              ),
-          )}
-          <HeartButton className={itemClassName} />
-        </div>
-        {music}
+    <div
+      inert={!isVisible}
+      className={`hw-dock pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(0.875rem,env(safe-area-inset-bottom))] transition-[translate,opacity] duration-500 motion-reduce:transition-none ${
+        isVisible ? "" : "translate-y-24 opacity-0"
+      }`}
+    >
+      <div
+        role="group"
+        aria-label="Thao tác nhanh"
+        className="hw-glass pointer-events-auto flex items-center gap-0.5 rounded-full p-1"
+      >
+        {onRsvp && (
+          <button
+            type="button"
+            aria-label="Xác nhận tham dự"
+            onClick={onRsvp}
+            className="flex h-11 items-center rounded-full bg-(--hw-primary) px-5 text-sm font-medium whitespace-nowrap text-(--hw-on-primary)"
+          >
+            Xác nhận
+          </button>
+        )}
+        {onWish && (
+          <button type="button" aria-label="Gửi lời chúc" onClick={onWish} className={iconClassName}>
+            <Mail className="h-5 w-5" strokeWidth={1.5} />
+          </button>
+        )}
+        {onGift && (
+          <button
+            type="button"
+            aria-label="Mừng cưới qua mã QR"
+            onClick={onGift}
+            className={iconClassName}
+          >
+            <Gift className="h-5 w-5" strokeWidth={1.5} />
+          </button>
+        )}
+        <HeartButton className={iconClassName} />
       </div>
     </div>
   );

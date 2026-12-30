@@ -7,6 +7,7 @@ import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal, useMotionLevel } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
@@ -122,7 +123,7 @@ function Hero() {
               <span className="absolute inset-x-0 bottom-0 h-1/3 bg-(--hw-primary)" />
             </div>
           )}
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-(--hw-primary) px-5 py-3 text-(--hw-on-primary)">
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-(--hw-primary) py-3 pr-16 pl-5 text-(--hw-on-primary)">
             <span className="flex items-center gap-2 text-sm font-semibold">
               <PlaneTakeoff className="h-4 w-4" /> Thẻ lên tàu bay
             </span>
@@ -470,11 +471,7 @@ const SECTIONS: ThemeSections = {
 };
 
 const SEAL = {
-  art: (
-    <span className="hw-wax flex h-full w-full items-center justify-center rounded-full bg-(--hw-accent) text-(--hw-surface)">
-      <Plane className="h-16 w-16 rotate-45 fill-current" strokeWidth={0} />
-    </span>
-  ),
+  art: <Seal motif="ampersand" waxClassName="bg-(--hw-accent)" />,
   doorArt: (
     <div className="absolute inset-4 rounded-3xl border-2 border-dashed border-(--hw-primary)/30" />
   ),

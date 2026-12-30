@@ -28,7 +28,7 @@ export function ReturnedLetter({
         style={{ background: AIRMAIL_BORDER }}
       >
         <div className="relative aspect-[8/5] overflow-hidden bg-[#fffdf8] p-5 sm:p-6">
-          <p className="text-2xl text-stone-800 [font-family:var(--font-dancing)] sm:text-3xl">
+          <p className="text-2xl text-stone-800 [font-family:var(--font-pinyon)] sm:text-3xl">
             Trân trọng kính mời
           </p>
           <div className="mt-4 w-1/2 space-y-4 sm:mt-6">

@@ -5,100 +5,75 @@ import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
 import { FamilyColumns } from "../../shared/FamilyColumns";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
+import { CoverPhoto, DateLine } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
-import { DoubleJoy, FretFrame } from "../../shared/ornaments";
+import { DoubleJoy, CardFrame } from "../../shared/ornaments";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
 
-/** Song Hỷ Cát Tường: the red and gold card parents expect. Two families, lanterns, everything in pairs. */
+/** Song Hỷ Cát Tường: the red and gold card parents expect. Brocade, a gold double joy, painted peonies. */
 
 const HEADING = "hw-display hw-metal text-center text-[clamp(2.1rem,9.8cqw,3.1rem)] leading-[1.35] text-balance";
 const GOLD_BUTTON = "hw-gold hw-shine rounded-full px-9 text-sm font-semibold text-stone-900 shadow-lg";
-const CARD = "relative rounded-lg border border-(--hw-accent)/60 bg-(--hw-surface)";
+const CARD =
+  "hw-paper relative rounded-2xl bg-(--hw-surface) shadow-[0_18px_36px_-18px_rgb(0_0_0/0.6)] ring-1 ring-(--hw-accent)/35";
 
-/** Rows of auspicious clouds, faint behind the whole page. */
+/** Brocade over the whole page, in whatever red the couple chose. */
 function Backdrop() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 text-(--hw-accent) opacity-[0.09]">
-      <svg className="h-full w-full">
-        <pattern id="hw-royal-clouds" width="72" height="36" patternUnits="userSpaceOnUse">
-          <g fill="none" stroke="currentColor" strokeWidth="1.5">
-            {[36, 27, 18, 9].map((radius) => (
-              <React.Fragment key={radius}>
-                <circle cx="36" cy="36" r={radius} />
-                <circle cx="0" cy="18" r={radius} />
-                <circle cx="72" cy="18" r={radius} />
-              </React.Fragment>
-            ))}
-          </g>
-        </pattern>
-        <rect width="100%" height="100%" fill="url(#hw-royal-clouds)" />
-      </svg>
-    </div>
-  );
+  return <div aria-hidden="true" className="hw-silk pointer-events-none absolute inset-0 opacity-80" />;
 }
 
-function Lantern({ className = "" }: { className?: string }) {
+function Peony({ className }: { className: string }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 60 130"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      className={`text-(--hw-accent) ${className}`}
-    >
-      <path d="M30 0V22M22 22H38V28H22ZM22 74H38V80H22Z" />
-      <ellipse cx="30" cy="51" rx="26" ry="23" className="fill-(--hw-primary)" />
-      <ellipse cx="30" cy="51" rx="13" ry="23" />
-      <path d="M30 28V74M30 80V92M25 92H35L33 124M30 92V128M25 92L27 124" />
-    </svg>
+    <img
+      src="/art/peony-crimson.webp"
+      alt=""
+      className={`pointer-events-none absolute max-w-none drop-shadow-[0_12px_18px_rgb(0_0_0/0.45)] ${className}`}
+    />
   );
 }
 
 function Hero() {
   const { data, guest } = useInvitation();
-  const { groomName, brideName, coverImageUrl, weddingDateLabel, tagline, astrologyBadge } =
-    data.heroData;
+  const { groomName, brideName, coverImageUrl, tagline, astrologyBadge } = data.heroData;
 
   return (
-    <section className="relative flex min-h-(--hw-screen) flex-col items-center px-8 pt-14 pb-12 text-center">
-      <FretFrame />
-      <Lantern className="absolute top-3 left-7 h-32 w-auto" />
-      <Lantern className="absolute top-3 right-7 h-32 w-auto" />
-
-      <DoubleJoy className="h-20 w-auto text-(--hw-accent) drop-shadow-lg" />
-      <p className="mt-4 text-sm leading-relaxed text-(--hw-muted)">Trân trọng báo tin</p>
-      <h1 className="hw-display hw-metal mt-1 px-2 text-[clamp(2.7rem,13cqw,4.25rem)] leading-[1.3]">
-        <span className="block">{groomName}</span>
-        <span className="block text-[0.5em] leading-none">&amp;</span>
-        <span className="block">{brideName}</span>
-      </h1>
-      <p className="mt-2 text-lg font-medium tabular-nums">{weddingDateLabel}</p>
-
-      {coverImageUrl && (
-        <Reveal className="hw-gold mt-6 w-[78%] max-w-[320px] rounded-t-full rounded-b-lg p-1 shadow-2xl">
-          <img
-            src={coverImageUrl}
-            alt={`${groomName} và ${brideName}`}
-            fetchPriority="high"
-            className="aspect-[3/4] w-full rounded-t-full rounded-b-md border-4 border-(--hw-bg) object-cover"
-          />
-        </Reveal>
+    <section className="relative flex min-h-(--hw-screen) flex-col justify-between overflow-hidden pb-9 text-center">
+      {coverImageUrl ? (
+        <div className="relative h-[calc(var(--hw-screen)*0.53)]">
+          {/* The photo hangs like a silk banner with a gold hem */}
+          <div className="hw-gold absolute inset-0 [clip-path:ellipse(92%_100%_at_50%_0)]" />
+          <div className="absolute inset-x-0 top-0 bottom-1.5 [clip-path:ellipse(92%_100%_at_50%_0)]">
+            <CoverPhoto className="hw-breathe h-full w-full object-[50%_18%]" />
+          </div>
+          <div className="absolute -bottom-14 left-1/2 h-28 w-28 -translate-x-1/2">
+            <Seal motif="joy" waxClassName="hw-gold" />
+          </div>
+        </div>
+      ) : (
+        <div className="mx-auto mt-[calc(var(--hw-screen)*0.14)] h-52 w-52">
+          <Seal motif="joy" waxClassName="hw-gold" />
+        </div>
       )}
+      <Peony className="-bottom-[7%] -left-[30%] w-[66%] rotate-6" />
+      <Peony className="-right-[32%] -bottom-[8%] w-[62%] -scale-x-100 -rotate-3" />
 
-      <div className="mt-6">
-        {guest && (
-          <p className="text-base">
-            Kính mời <strong className="font-semibold">{guest.name}</strong>
-          </p>
-        )}
-        <p className="mx-auto mt-1 max-w-[32ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
+      <Reveal isFirstScreen className="relative px-6 pt-16">
+        <p className="mx-auto max-w-[34ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
+          {guest ? `Kính mời ${guest.name}` : tagline}
+        </p>
+        <h1 className="hw-display hw-metal mt-2 text-[clamp(2.6rem,12.6cqw,4.2rem)] leading-[1.25]">
+          <span className="block">{groomName}</span>
+          <span className="-my-2 block text-[0.5em]">&amp;</span>
+          <span className="block">{brideName}</span>
+        </h1>
+        <DateLine className="mx-auto mt-4 max-w-[17rem]" />
         {astrologyBadge && <p className="mt-2 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -190,7 +165,7 @@ function EventInfo() {
           const date = getVietnamDateParts(event.dateIso);
           return (
             <Reveal key={index} className={`px-9 py-14 text-center ${CARD}`}>
-              <FretFrame />
+              <CardFrame />
               <h3 className="hw-display hw-metal text-3xl leading-[1.35] text-balance">{event.title}</h3>
               {/* The date block of a printed Vietnamese card: weekday | day | month */}
               {date && (
@@ -259,8 +234,8 @@ function Rsvp() {
   const { openRsvp } = useInvitation();
   return (
     <section className="relative px-9 py-20 text-center">
-      <FretFrame />
-      <DoubleJoy className="mx-auto h-14 w-auto text-(--hw-accent)" />
+      <CardFrame />
+      <DoubleJoy className="mx-auto h-20 text-(--hw-accent)" />
       <h2 className={`mt-5 ${HEADING}`}>Kính mong quý khách tới dự</h2>
       <p className="mx-auto mt-3 max-w-[34ch] text-sm leading-relaxed text-(--hw-muted)">
         Sự có mặt của quý khách là niềm vui lớn của hai gia đình. Xin cho biết trước để gia đình tiện
@@ -309,7 +284,9 @@ function WeddingGift() {
             className={`absolute top-3 flex h-56 w-36 items-center justify-center overflow-hidden rounded-md border border-(--hw-accent) bg-(--hw-primary) text-(--hw-accent) shadow-2xl ${position}`}
           >
             <span className="absolute inset-x-0 top-0 h-14 rounded-b-[50%] border-b border-(--hw-accent) bg-black/20" />
-            <DoubleJoy className="mt-8 h-14 w-auto" />
+            <span className="mt-8 h-20 w-20">
+              <Seal motif="joy" waxClassName="hw-gold" />
+            </span>
           </span>
         ))}
         <span className="absolute inset-x-0 bottom-0">
@@ -333,12 +310,12 @@ const SECTIONS: ThemeSections = {
 };
 
 const SEAL = {
-  art: (
-    <span className="hw-wax flex h-full w-full items-center justify-center rounded-full bg-(--hw-primary)">
-      <DoubleJoy className="h-18 w-auto text-(--hw-accent)" />
-    </span>
+  art: <Seal motif="joy" waxClassName="hw-gold" />,
+  doorArt: (
+    <div className="hw-silk absolute inset-0">
+      <CardFrame />
+    </div>
   ),
-  doorArt: <FretFrame />,
 };
 
 export function RoyalCurtainTheme(props: WeddingThemeProps) {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { pickInkOn, WeddingContentSchema } from "@happywed/themes";
@@ -23,8 +23,8 @@ function contrast(a: string, b: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-test("there are ten themes, each with known tags", () => {
-  assert.equal(THEMES.length, 10);
+test("there are 25 themes, each with known tags", () => {
+  assert.equal(THEMES.length, 25);
   for (const theme of THEMES) {
     for (const [values, known] of [
       [theme.elements, THEME_ELEMENTS],
@@ -82,6 +82,16 @@ test("every theme has a share image and a phone screenshot", () => {
   }
 });
 
+test("every painting and material the themes use exists", () => {
+  const folder = "../../packages/themes/src";
+  const sources = (readdirSync(folder, { recursive: true }) as string[]).filter((file) => /\.(tsx?|css)$/.test(file));
+  const used = sources.flatMap(
+    (file) => readFileSync(path.join(folder, file), "utf8").match(/\/art\/[\w-]+\.webp/g) ?? [],
+  );
+  assert.ok(used.length > 10);
+  for (const file of new Set(used)) assert.ok(existsSync(path.join("public", file)), file);
+});
+
 test("the renderer knows every theme", () => {
   const source = readFileSync("src/components/themes/ThemeRenderer.tsx", "utf8");
   for (const { code } of THEMES) assert.ok(source.includes(`"${code}": dynamic(`), code);
@@ -92,8 +102,15 @@ test("catalog filters combine", () => {
   const codes = (filters: Partial<typeof NO_FILTERS>) =>
     filterThemes(themes, { ...NO_FILTERS, ...filters }).map((theme) => theme.code);
 
-  assert.equal(codes({}).length, 10);
-  assert.deepEqual(codes({ style: "TRADITIONAL" }), ["royal-curtain-01", "neo-traditional-01"]);
+  assert.equal(codes({}).length, THEMES.length);
+  assert.deepEqual(codes({ style: "TRADITIONAL" }), [
+    "royal-curtain-01",
+    "neo-traditional-01",
+    "letter-burgundy-01",
+    "veil-garnet-01",
+    "golden-joy-01",
+    "storybook-lotus-01",
+  ]);
   assert.deepEqual(codes({ style: "ASTROLOGY" }), ["zodiac-fire-01", "zodiac-water-01"]);
   assert.deepEqual(codes({ style: "TRADITIONAL", tier: "COUTURE", nguHanh: "THUY" }), []);
   for (const { value } of STYLE_FILTERS) assert.ok(codes({ style: value }).length > 0, value);

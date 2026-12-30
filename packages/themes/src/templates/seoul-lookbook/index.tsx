@@ -5,8 +5,10 @@ import { ArrowRight } from "lucide-react";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
+import { CoverPhoto, ScrollCue } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
@@ -17,14 +19,9 @@ import type { WeddingThemeProps } from "../../types";
 const HAIRLINE = "border-(--hw-text)/15";
 const HEADING = "hw-display text-[clamp(1.9rem,8.6cqw,2.75rem)] leading-[1.25] font-light text-balance";
 
-/** Morning light through a window, falling across the page. */
-function WindowLight({ className = "" }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute block h-72 w-56 -skew-x-12 opacity-60 blur-md [background:linear-gradient(var(--hw-surface),var(--hw-surface))_0_0/46%_30%_no-repeat,linear-gradient(var(--hw-surface),var(--hw-surface))_100%_0/46%_30%_no-repeat,linear-gradient(var(--hw-surface),var(--hw-surface))_0_50%/46%_30%_no-repeat,linear-gradient(var(--hw-surface),var(--hw-surface))_100%_50%/46%_30%_no-repeat] ${className}`}
-    />
-  );
+/** Morning sun through the leaves outside a window. */
+function LeafLight({ className = "opacity-60" }: { className?: string }) {
+  return <div aria-hidden="true" className={`hw-leaf-light pointer-events-none absolute -inset-10 ${className}`} />;
 }
 
 function Hero() {
@@ -34,35 +31,32 @@ function Hero() {
 
   return (
     <section className="relative flex min-h-(--hw-screen) flex-col justify-end overflow-hidden">
-      {coverImageUrl ? (
-        <div className="absolute inset-0 overflow-hidden">
-          <img
-            src={coverImageUrl}
-            alt={`${groomName} và ${brideName}`}
-            fetchPriority="high"
-            className="h-full w-full object-cover"
-          />
-          {/* The photo dissolves into the page where the names begin */}
-          <div className="absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-t from-(--hw-bg) from-38% to-transparent" />
-        </div>
-      ) : (
-        <div className="hw-tint absolute inset-0">
-          <WindowLight className="top-24 left-1/4" />
-        </div>
-      )}
+      {/* The photo dissolves into the paper itself, with no edge anywhere */}
+      <div className="absolute inset-x-0 top-0 h-[78%] overflow-hidden [mask-image:linear-gradient(#000_58%,rgb(0_0_0/0.55)_76%,rgb(0_0_0/0.14)_90%,transparent)]">
+        {coverImageUrl ? (
+          <CoverPhoto className="hw-soft-sides hw-breathe h-full w-full object-[50%_28%]" />
+        ) : (
+          <div className="hw-tint h-full w-full" />
+        )}
+      </div>
+      <LeafLight className="opacity-80" />
 
-      <Reveal className="relative px-7 pb-24 text-center">
-        <h1 className="hw-display text-[clamp(2.1rem,10cqw,3.4rem)] leading-[1.18] font-light">
-          <span className="inline-block">{groomName}</span>
-          <span className="mx-3 inline-block text-[0.6em] text-(--hw-accent)">&amp;</span>
-          <span className="inline-block">{brideName}</span>
+      <Reveal isFirstScreen className="relative px-7 pb-8 text-center">
+        <h1 className="hw-display text-[clamp(2.7rem,13cqw,4.3rem)] leading-[1.02] font-light">
+          <span className="block">{groomName}</span>
+          <span className="my-1 block [font-family:var(--font-pinyon)] text-[0.62em] text-(--hw-accent)">&amp;</span>
+          <span className="block">{brideName}</span>
         </h1>
-        <p className="mt-3 text-base tabular-nums">{weddingDateLabel}</p>
-        <div className={`mx-auto mt-5 max-w-xs border-t pt-4 ${HAIRLINE}`}>
-          {guest && <p className="hw-display text-xl leading-snug">Gửi {guest.name}</p>}
-          <p className="mt-1 text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
-          {astrologyBadge && <p className="mt-2 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
-        </div>
+        <p className="mt-6 flex items-center justify-center gap-4">
+          <span className="h-px w-12 bg-(--hw-text)/35" />
+          <span className="hw-display text-lg">{weddingDateLabel}</span>
+          <span className="h-px w-12 bg-(--hw-text)/35" />
+        </p>
+        <p className="mx-auto mt-3 max-w-[32ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
+          {guest ? `Gửi ${guest.name}` : tagline}
+        </p>
+        {astrologyBadge && <p className="mt-1 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
+        <ScrollCue className="mt-5 text-(--hw-muted)" />
       </Reveal>
     </section>
   );
@@ -73,7 +67,7 @@ function Countdown() {
   const [days, hours, minutes] = useCountdown(data.heroData.weddingDateIso);
   return (
     <section className="relative overflow-hidden px-9 py-20">
-      <WindowLight className="-top-10 -right-10" />
+      <LeafLight />
       <Reveal className="relative mx-auto max-w-sm">
         <WeddingCalendar titleClassName="hw-display pb-6 text-center text-3xl font-light" />
         <p className={`mt-8 border-t pt-6 text-center text-sm text-balance text-(--hw-muted) ${HAIRLINE}`}>
@@ -205,7 +199,7 @@ function Rsvp() {
   const { openRsvp } = useInvitation();
   return (
     <section className="hw-tint relative overflow-hidden px-7 py-24 text-center">
-      <WindowLight className="top-0 left-6" />
+      <LeafLight className="opacity-70" />
       <h2 className={`relative ${HEADING}`}>Bạn tới chung vui với tụi mình nhé?</h2>
       <p className="relative mx-auto mt-3 max-w-[32ch] text-sm leading-relaxed text-(--hw-muted)">
         Báo trước một tiếng để tụi mình giữ chỗ ngồi đẹp cho bạn.
@@ -275,16 +269,21 @@ const SECTIONS: ThemeSections = {
 };
 
 const SEAL = {
-  art: (
-    <span className="hw-wax flex h-full w-full items-center justify-center rounded-full bg-(--hw-primary) text-(--hw-on-primary)">
-      <svg viewBox="0 0 24 24" fill="currentColor" className="h-14 w-14">
-        <path d="M12 20.4C6 16 2.6 12.7 2.6 8.7c0-2.8 2.2-5 4.9-5 1.8 0 3.5 1 4.5 2.6 1-1.6 2.7-2.6 4.5-2.6 2.7 0 4.9 2.2 4.9 5 0 4-3.4 7.3-9.4 11.7Z" />
-      </svg>
-    </span>
+  art: <Seal motif="wreath" waxClassName="bg-(--hw-accent)" />,
+  doorArt: (
+    <div className="hw-paper absolute inset-0">
+      <LeafLight />
+    </div>
   ),
-  doorArt: <WindowLight className="top-16 right-10" />,
 };
 
 export function SeoulLookbookTheme(props: WeddingThemeProps) {
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
+  return (
+    <InvitationShell
+      {...props}
+      sections={SECTIONS}
+      seal={SEAL}
+      backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}
+    />
+  );
 }

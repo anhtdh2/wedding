@@ -22,18 +22,26 @@ export interface WeddingThemeProps {
   wishes?: PublicWishItem[];
 }
 
-const PRATA_STACK = 'var(--font-prata), "Prata", Georgia, serif';
+const NOTO_DISPLAY_STACK =
+  'var(--font-noto-display), "Noto Serif Display", "Playfair Display", Georgia, serif';
+const PINYON_STACK = 'var(--font-pinyon), "Pinyon Script", cursive';
 
 const FONT_VAR_MAP: Record<string, string> = {
   "Cormorant Garamond": 'var(--font-cormorant), "Cormorant Garamond", Georgia, serif',
   "Playfair Display": 'var(--font-playfair), "Playfair Display", Georgia, serif',
-  Prata: PRATA_STACK,
-  // Replaced by Prata because it has no Vietnamese letters; saved invitations may still name it
-  "Bodoni Moda": PRATA_STACK,
-  "Dancing Script": 'var(--font-dancing), "Dancing Script", cursive',
+  "Noto Serif Display": NOTO_DISPLAY_STACK,
+  "Pinyon Script": PINYON_STACK,
+  // No longer offered, because Vietnamese accents looked clumsy in them or were missing; saved
+  // invitations may still name them
+  Prata: NOTO_DISPLAY_STACK,
+  "Bodoni Moda": NOTO_DISPLAY_STACK,
+  "Dancing Script": PINYON_STACK,
   "Be Vietnam Pro": 'var(--font-be-vietnam), "Be Vietnam Pro", system-ui, sans-serif',
   "Plus Jakarta Sans": 'var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif',
 };
+
+/** Scripts are drawn small beside other faces; this brings their lowercase letters up to size. */
+const SCRIPT_X_HEIGHT = "0.36";
 
 const DARK_INK = "#1C1917";
 const LIGHT_INK = "#FFFFFF";
@@ -64,6 +72,7 @@ export function buildThemeCssVars(data: WeddingContent): React.CSSProperties {
     "--hw-text": data.colorPalette.text,
     "--hw-muted": data.colorPalette.muted,
     "--hw-font-display": resolveFontStack(data.fonts.display, "Georgia, serif"),
+    "--hw-display-adjust": resolveFontStack(data.fonts.display, "") === PINYON_STACK ? SCRIPT_X_HEIGHT : "none",
     "--hw-font-body": resolveFontStack(data.fonts.body, "system-ui, sans-serif"),
   } as React.CSSProperties;
 }

@@ -10,10 +10,12 @@ export const NO_FILTERS: ThemeFilters = { style: "ALL", nguHanh: null, tier: nul
 
 export const STYLE_FILTERS: Array<{ value: string; label: string; tags: string[] }> = [
   { value: "ALL", label: "Tất cả", tags: [] },
+  { value: "ROMANTIC", label: "Lãng mạn", tags: ["ROMANTIC"] },
   { value: "KOREAN", label: "Hàn Quốc", tags: ["KOREAN"] },
   { value: "EDITORIAL", label: "Tạp chí", tags: ["EDITORIAL"] },
   { value: "TRADITIONAL", label: "Truyền thống", tags: ["TRADITIONAL", "NEO_TRADITIONAL"] },
   { value: "PRESS_FILM", label: "Báo cưới & Phim", tags: ["NEWSPRINT", "FILM", "VINTAGE"] },
+  { value: "ILLUSTRATED", label: "Không cần ảnh", tags: ["ILLUSTRATED"] },
   { value: "LUXURY", label: "Sang trọng", tags: ["LUXURY"] },
   { value: "ASTROLOGY", label: "Chiêm tinh", tags: [] },
 ];

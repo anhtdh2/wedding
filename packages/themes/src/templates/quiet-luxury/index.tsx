@@ -5,30 +5,31 @@ import { Maximize2 } from "lucide-react";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
+import { CoverPhoto, ScrollCue } from "../../shared/kit";
 import { Reveal, useMotionLevel } from "../../shared/motion";
 import { EventActions, GuestbookForm, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
 
-/** Dạ Tiệc Đen: a black-tie evening. Matte black, champagne metal, frosted glass, photos asleep in B/W. */
+/** Dạ Tiệc Đen: a black-tie evening. One photo coming up like a film poster, thin champagne lettering on smoke. */
 
-const HEADING = "hw-display hw-metal text-[clamp(1.9rem,8.8cqw,3rem)] leading-[1.25] text-balance";
-const GLASS =
-  "rounded-3xl border border-(--hw-text)/15 bg-(--hw-text)/[0.06] shadow-2xl backdrop-blur-xl";
+const HEADING =
+  "hw-display hw-metal text-[clamp(2rem,9.2cqw,3.2rem)] leading-[1.25] font-extralight text-balance";
+/** Two hairlines and air: nothing here sits in a box. */
+const LINED = "border-t border-(--hw-accent)/30";
 
 /** A black-and-white photo; its real colors spread from where the guest taps. */
 function RevealPhoto({
   src,
   alt,
-  isPriority = false,
   className = "",
   children,
 }: {
   src: string;
   alt: string;
-  isPriority?: boolean;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -49,8 +50,7 @@ function RevealPhoto({
 
   const imageProps = {
     src,
-    loading: isPriority ? undefined : ("lazy" as const),
-    fetchPriority: isPriority ? ("high" as const) : undefined,
+    loading: "lazy" as const,
     className: "absolute inset-0 h-full w-full object-cover",
   };
 
@@ -82,50 +82,35 @@ function RevealPhoto({
   );
 }
 
-function Backdrop() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-      <span className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-(--hw-accent)/20 blur-3xl" />
-      <span className="absolute top-1/2 -right-32 h-80 w-80 rounded-full bg-(--hw-muted)/20 blur-3xl" />
-      <span className="absolute -bottom-32 left-1/4 h-96 w-96 rounded-full bg-(--hw-accent)/15 blur-3xl" />
-    </div>
-  );
-}
-
 function Hero() {
   const { data, guest } = useInvitation();
   const { groomName, brideName, coverImageUrl, weddingDateLabel, tagline, astrologyBadge } =
     data.heroData;
 
   return (
-    <section className="relative min-h-(--hw-screen)">
+    <section className="relative flex min-h-(--hw-screen) flex-col justify-end overflow-hidden">
       {coverImageUrl ? (
-        <RevealPhoto
-          src={coverImageUrl}
-          alt={`${groomName} và ${brideName}`}
-          isPriority
-          className="h-[calc(var(--hw-screen)*0.7)]"
-        >
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-(--hw-bg) to-transparent" />
-          <p className="pointer-events-none absolute top-5 right-5 rounded-full border border-white/25 bg-black/45 px-4 py-2 text-xs text-white backdrop-blur-md">
-            Chạm vào ảnh để hiện màu
-          </p>
-        </RevealPhoto>
+        <div className="absolute inset-x-0 top-0 h-[82%] overflow-hidden">
+          <CoverPhoto className="hw-soft-sides hw-develop h-full w-full object-[50%_22%]" />
+        </div>
       ) : (
-        <div className="hw-glow h-[calc(var(--hw-screen)*0.5)]" />
+        <div className="hw-glow absolute inset-0" />
       )}
+      {/* Smoke rising from the foot of the poster: no box, no edge */}
+      <div className="absolute inset-x-0 bottom-0 h-[66%] bg-linear-to-t from-(--hw-bg) from-30% via-(--hw-bg)/75 via-58% to-transparent" />
 
-      <div className={`relative mx-4 -mt-24 px-6 pt-8 pb-7 text-center ${GLASS}`}>
-        {guest && <p className="mb-3 text-sm">Kính mời {guest.name}</p>}
-        <h1 className="hw-display hw-metal text-[clamp(2.2rem,10.5cqw,3.75rem)] leading-[1.2]">
+      <Reveal isFirstScreen delay={0.9} className="relative px-7 pb-8 text-center">
+        {guest && <p className="mb-4 text-sm">Kính mời {guest.name}</p>}
+        <h1 className="hw-display hw-metal text-[clamp(2.7rem,13cqw,4.5rem)] leading-[1.12] font-extralight">
           <span className="block">{groomName}</span>
-          <span className="block text-[0.55em]">&amp;</span>
+          <span className="block text-[0.45em] italic">&amp;</span>
           <span className="block">{brideName}</span>
         </h1>
-        <p className="mt-4 text-lg tabular-nums">{weddingDateLabel}</p>
+        <p className="hw-display mt-5 text-xl font-light">{weddingDateLabel}</p>
         <p className="mx-auto mt-2 max-w-[32ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
         {astrologyBadge && <p className="mt-2 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
-      </div>
+        <ScrollCue className="mt-6 text-(--hw-accent)" />
+      </Reveal>
     </section>
   );
 }
@@ -135,14 +120,14 @@ function Countdown() {
   const units = useCountdown(data.heroData.weddingDateIso);
   return (
     <section className="relative px-4 py-16">
-      <div className={`px-6 py-9 ${GLASS}`}>
-        <div className="grid grid-cols-4 divide-x divide-(--hw-text)/15 text-center">
+      <div className="mx-auto max-w-sm px-3">
+        <div className="grid grid-cols-4 text-center">
           {units.map((unit) => (
             <p key={unit.label}>
               {/* The server and the browser render at different seconds */}
               <span
                 suppressHydrationWarning
-                className="hw-display hw-metal block text-3xl leading-none tabular-nums"
+                className="hw-display hw-metal block text-4xl leading-tight font-extralight"
               >
                 {String(unit.value).padStart(2, "0")}
               </span>
@@ -151,8 +136,8 @@ function Countdown() {
           ))}
         </div>
         <WeddingCalendar
-          className="mt-9 border-t border-(--hw-text)/15"
-          titleClassName="hw-display hw-metal pt-9 pb-4 text-center text-2xl"
+          className="mt-12"
+          titleClassName="hw-display hw-metal text-center text-2xl"
           markerClassName="text-(--hw-accent)"
           markedDayClassName="text-(--hw-bg)"
         />
@@ -172,10 +157,15 @@ function LoveStory() {
           <Reveal key={chapter.id}>
             <article>
               {chapter.imageUrl && (
-                <RevealPhoto src={chapter.imageUrl} alt={chapter.title} className="aspect-[4/3]" />
+                <img
+                  src={chapter.imageUrl}
+                  alt={chapter.title}
+                  loading="lazy"
+                  className="aspect-[4/5] w-full object-cover [mask-image:linear-gradient(#000_62%,transparent)]"
+                />
               )}
               <div
-                className={`relative mx-4 px-6 py-6 ${GLASS} ${chapter.imageUrl ? "-mt-12" : ""}`}
+                className={`relative px-9 text-center ${chapter.imageUrl ? "-mt-20" : ""}`}
               >
                 <p className="text-sm text-(--hw-accent)">{chapter.dateLabel}</p>
                 <h3 className="hw-display mt-1 text-2xl leading-snug">{chapter.title}</h3>
@@ -205,9 +195,9 @@ function EventInfo() {
         {events.map(({ event, index }) => {
           const date = getVietnamDateParts(event.dateIso);
           return (
-            <Reveal key={index} className={`px-6 py-7 ${GLASS}`}>
+            <Reveal key={index} className={`px-3 pt-10 pb-6 ${LINED}`}>
               <div className="flex items-center gap-5">
-                <p className="hw-display hw-metal text-6xl leading-none">{date?.day}</p>
+                <p className="hw-display hw-metal text-7xl leading-none font-extralight">{date?.day}</p>
                 <p className="border-l border-(--hw-text)/20 pl-5 text-sm leading-relaxed">
                   {date?.weekday}
                   <br />
@@ -231,7 +221,7 @@ function EventInfo() {
           );
         })}
       </div>
-      <DressCode className={`mt-5 px-6 py-8 ${GLASS}`} titleClassName="hw-display hw-metal text-2xl" />
+      <DressCode className={`mt-5 px-3 pt-12 ${LINED}`} titleClassName="hw-display hw-metal text-2xl" />
     </section>
   );
 }
@@ -294,13 +284,13 @@ function GuestbookSection() {
       <h2 className={`px-3 text-center ${HEADING}`}>Nâng ly chúc mừng</h2>
       <GuestbookForm
         book={book}
-        className={`mt-7 space-y-3 px-5 py-6 text-center ${GLASS}`}
-        fieldClassName="rounded-2xl border border-(--hw-text)/20 px-4 py-3"
+        className="mt-7 space-y-3 px-3 text-center"
+        fieldClassName="border-b border-(--hw-text)/25 py-3"
         buttonClassName="rounded-full border border-(--hw-accent) px-8 text-(--hw-accent)"
       />
-      <div className="mt-5 space-y-3">
+      <div className="mt-12">
         {book.wishes.map((wish) => (
-          <blockquote key={wish.id} className={`px-6 py-5 ${GLASS}`}>
+          <blockquote key={wish.id} className={`px-3 py-7 text-center ${LINED}`}>
             <p className="text-[0.95rem] leading-relaxed">{wish.message}</p>
             <footer className="mt-2 text-sm text-(--hw-accent)">{wish.guestName}</footer>
           </blockquote>
@@ -342,14 +332,10 @@ const SECTIONS: ThemeSections = {
 };
 
 const SEAL = {
-  art: (
-    <span className="hw-gold hw-wax hw-display flex h-full w-full items-center justify-center rounded-full text-5xl text-stone-900">
-      &amp;
-    </span>
-  ),
-  doorArt: <div className="hw-glow absolute inset-0" />,
+  art: <Seal motif="ampersand" waxClassName="hw-gold" />,
+  doorArt: <div className="hw-paper hw-glow absolute inset-0" />,
 };
 
 export function QuietLuxuryTheme(props: WeddingThemeProps) {
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} backdrop={<Backdrop />} />;
+  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
 }

@@ -5,8 +5,10 @@ import { ArrowRight } from "lucide-react";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
+import { CoverPhoto } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
@@ -15,7 +17,8 @@ import type { WeddingThemeProps } from "../../types";
 /** Atelier Blanc: a fashion magazine. Hairlines, sharp corners, large type, nothing centered. */
 
 const RULE = "border-(--hw-text)/25";
-const HEADING = "hw-display text-[clamp(2.25rem,10.5cqw,4rem)] leading-[1.2] text-balance";
+const HEADING =
+  "hw-display text-[clamp(2.4rem,11.4cqw,4.4rem)] leading-[1.12] font-extralight tracking-[-0.01em] text-balance";
 /** Longer chapters read better as body text than as a pull-quote. */
 const PULL_QUOTE_MAX_LENGTH = 130;
 
@@ -37,57 +40,31 @@ function Cover() {
   const date = getVietnamDateParts(weddingDateIso);
 
   return (
-    <section className="flex min-h-(--hw-screen) flex-col px-5 pt-5 pb-10">
-      {date && (
-        <div className="flex items-baseline justify-between border-b-2 border-(--hw-text) pb-2 text-xs">
-          <span>
-            Số {date.day}/{date.month}
-          </span>
-          <span>{date.weekday}</span>
-          <span>{date.year}</span>
-        </div>
-      )}
-
-      <h1 className="hw-display relative z-10 pt-3 text-[clamp(2.75rem,13.8cqw,7rem)] leading-[1.12]">
+    <section className="flex h-(--hw-screen) min-h-[600px] flex-col pb-6">
+      <h1 className="hw-display px-5 pt-14 text-[clamp(3rem,16cqw,8rem)] leading-[1.02] font-extralight tracking-[-0.02em]">
         <span className="block">{groomName}</span>
-        <span className="block text-right">
-          <span className="text-(--hw-accent)">&amp; </span>
-          {brideName}
-        </span>
+        <span className="block text-right italic">{brideName}</span>
       </h1>
 
-      <div className="mt-5 grid flex-1 grid-cols-[2.25rem_1fr] gap-x-4">
-        <p className="self-end text-sm [writing-mode:vertical-rl] [text-orientation:mixed]">
-          {weddingDateLabel}
-        </p>
+      <div className="relative mt-5 min-h-0 flex-1 overflow-hidden">
         {coverImageUrl ? (
-          <div className="-mr-5 aspect-[3/4] overflow-hidden">
-            <img
-              src={coverImageUrl}
-              alt={`${groomName} và ${brideName}`}
-              fetchPriority="high"
-              className="hw-drift h-full w-full object-cover"
-            />
-          </div>
+          <CoverPhoto className="hw-breathe h-full w-full object-[50%_22%] contrast-[1.04] saturate-[0.82]" />
         ) : (
-          date && (
-            <p
-              aria-hidden="true"
-              className="hw-display -mr-5 flex flex-col justify-center overflow-hidden border-y border-l border-(--hw-text)/25 bg-(--hw-surface) pl-5 text-[min(46cqw,20rem)] leading-[0.95] tabular-nums"
-            >
-              <span>{date.day}</span>
-              <span className="text-(--hw-accent)">{date.month}</span>
-            </p>
-          )
+          <p
+            aria-hidden="true"
+            className="hw-display flex h-full items-center justify-center border-y border-(--hw-text)/25 bg-(--hw-surface) text-[42cqw] leading-none font-extralight"
+          >
+            {date?.day}
+          </p>
         )}
       </div>
 
-      <div className="mt-6 grid grid-cols-[2.25rem_1fr] gap-x-4">
-        <div className="col-start-2 space-y-2">
-          {guest && <p className="hw-display text-xl leading-snug">Kính mời {guest.name}</p>}
-          <p className="max-w-[34ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{tagline}</p>
-          {astrologyBadge && <p className="text-xs text-(--hw-accent)">{astrologyBadge}</p>}
-        </div>
+      <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 px-5 pt-4">
+        <p className="hw-display text-2xl font-light">{weddingDateLabel}</p>
+        <p className="justify-self-end text-right text-sm leading-relaxed text-balance text-(--hw-muted)">
+          {guest ? `Kính mời ${guest.name}` : tagline}
+        </p>
+        {astrologyBadge && <p className="col-span-2 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
       </div>
     </section>
   );
@@ -104,7 +81,7 @@ function Countdown() {
           {/* The server and the browser render at different seconds */}
           <span
             suppressHydrationWarning
-            className="hw-display text-[clamp(4rem,22cqw,9rem)] leading-none tabular-nums"
+            className="hw-display text-[clamp(4rem,24cqw,10rem)] leading-none font-extralight"
           >
             {days?.value}
           </span>
@@ -150,7 +127,7 @@ function LoveStory() {
                   <h3 className="text-base font-semibold">{chapter.title}</h3>
                 </header>
                 {isPullQuote ? (
-                  <blockquote className="hw-display mt-6 text-[clamp(1.6rem,7.4cqw,2.75rem)] leading-[1.4]">
+                  <blockquote className="hw-display mt-6 text-[clamp(1.7rem,7.6cqw,2.9rem)] leading-[1.35] font-light italic">
                     “{chapter.story}”
                   </blockquote>
                 ) : (
@@ -322,11 +299,7 @@ const SECTIONS: ThemeSections = {
 };
 
 const SEAL = {
-  art: (
-    <span className="hw-wax hw-display flex h-full w-full items-center justify-center rounded-full bg-(--hw-primary) text-5xl text-(--hw-on-primary)">
-      &amp;
-    </span>
-  ),
+  art: <Seal motif="ampersand" />,
   doorArt: <div className="absolute inset-5 border border-(--hw-text)/25" />,
 };
 

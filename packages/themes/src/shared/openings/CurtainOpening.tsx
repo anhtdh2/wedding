@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { m } from "framer-motion";
-import { DoubleJoy } from "../ornaments";
+import { Seal } from "../Seal";
 import { CoupleNames, OpeningCover } from "./OpeningCover";
 import type { OpeningProps } from "./types";
 
@@ -10,7 +10,7 @@ const EASE = [0.65, 0, 0.2, 1] as const;
 
 /** Solid, so the gold hems of the curtains do not run through the words. */
 const PLAQUE =
-  "block max-w-full rounded-2xl border border-(--hw-accent)/70 bg-(--hw-primary) px-7 py-4 shadow-2xl";
+  "hw-silk block max-w-full rounded-[2rem] bg-(--hw-primary) px-8 py-5 shadow-2xl ring-1 ring-(--hw-accent)/50";
 
 /** Each half of the double happiness leaves with its own curtain. */
 const HALVES = [
@@ -70,7 +70,7 @@ export function CurtainOpening({ data, guestName, isOpening, motionLevel, onOpen
           </span>
         </m.span>
 
-        <span className="relative block h-36 w-36 transition-transform duration-200 group-active:scale-95">
+        <span className="relative block h-40 w-40 transition-transform duration-200 group-active:scale-95">
           {HALVES.map((half) => (
             <m.span
               key={half.key}
@@ -79,13 +79,7 @@ export function CurtainOpening({ data, guestName, isOpening, motionLevel, onOpen
               transition={{ duration: 1.35, delay: 0.25, ease: EASE }}
               className={`absolute inset-0 ${half.badge}`}
             >
-              <span className="hw-gold flex h-full w-full items-center justify-center rounded-full p-1.5 shadow-2xl">
-                <span className="flex h-full w-full items-center justify-center rounded-full bg-(--hw-primary) p-1.5">
-                  <span className="flex h-full w-full items-center justify-center rounded-full border border-(--hw-accent)">
-                    <DoubleJoy className="h-16 w-auto text-(--hw-accent)" />
-                  </span>
-                </span>
-              </span>
+              <Seal motif="joy" waxClassName="hw-gold" />
             </m.span>
           ))}
         </span>

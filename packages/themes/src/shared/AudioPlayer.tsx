@@ -6,10 +6,13 @@ interface AudioPlayerProps {
   musicUrl?: string;
   isPlaying: boolean;
   onToggle: () => void;
+  className?: string;
 }
 
-/** The music button: a vinyl record that turns while the song plays. */
-export function AudioPlayer({ musicUrl, isPlaying, onToggle }: AudioPlayerProps) {
+const BARS = [0, 1, 2, 3];
+
+/** The music button: a small piece of glass with bars that dance while the song plays. */
+export function AudioPlayer({ musicUrl, isPlaying, onToggle, className = "" }: AudioPlayerProps) {
   if (!musicUrl) return null;
 
   return (
@@ -18,32 +21,16 @@ export function AudioPlayer({ musicUrl, isPlaying, onToggle }: AudioPlayerProps)
       onClick={onToggle}
       aria-label={isPlaying ? "Tắt nhạc nền" : "Bật nhạc nền"}
       aria-pressed={isPlaying}
-      className="relative h-14 w-14 shrink-0 rounded-full shadow-lg transition-transform active:scale-95"
+      className={`hw-glass flex h-11 w-11 items-center justify-center gap-[3px] rounded-full transition-transform active:scale-95 ${className}`}
     >
-      <span
-        data-playing={isPlaying}
-        className="hw-vinyl flex h-full w-full items-center justify-center rounded-full"
-      >
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-(--hw-primary) ring-1 ring-white/30">
-          <span className="h-1.5 w-1.5 rounded-full bg-white/90" />
-        </span>
-      </span>
-      {/* The tone arm rests beside the record until the music starts */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 56 56"
-        fill="none"
-        stroke="#E7E5E4"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={`absolute inset-0 origin-[50px_6px] drop-shadow transition-transform duration-500 ${
-          isPlaying ? "" : "-rotate-24"
-        }`}
-      >
-        <circle cx="50" cy="6" r="3" fill="#E7E5E4" stroke="none" />
-        <path d="M50 6L47 24L39 32" />
-      </svg>
+      {BARS.map((bar) => (
+        <span
+          key={bar}
+          data-playing={isPlaying}
+          style={{ animationDelay: `${bar * -0.37}s` }}
+          className="hw-music-bar h-3.5 w-[1.5px] rounded-full bg-current"
+        />
+      ))}
     </button>
   );
 }

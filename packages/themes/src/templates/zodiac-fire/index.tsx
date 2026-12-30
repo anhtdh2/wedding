@@ -5,6 +5,7 @@ import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
@@ -304,22 +305,7 @@ const SECTIONS: ThemeSections = {
 };
 
 const SEAL = {
-  art: (
-    <span className="hw-wax relative block h-full w-full rounded-[48%_52%_50%_50%/52%_47%_53%_48%] bg-(--hw-primary)">
-      <svg
-        viewBox="-100 -100 200 200"
-        fill="none"
-        stroke="currentColor"
-        className="absolute inset-3 text-(--hw-on-primary) opacity-80"
-      >
-        <circle r="96" strokeWidth="2" />
-        <circle r="34" strokeWidth="3" />
-        {/* Every ray of the page's sun, scaled down onto the wax */}
-        <path d={RAYS} strokeWidth="2.6" transform="scale(0.88)" />
-        <path d="M-64 0H-44M44 0H64M0-64V-44M0 44V64M-45-45L-31-31M31 31L45 45M-45 45L-31 31M31-31L45-45" strokeWidth="4" strokeLinecap="round" />
-      </svg>
-    </span>
-  ),
+  art: <Seal motif="wreath" />,
   doorArt: (
     <div className="hw-glow absolute inset-0">
       <SunRings className="absolute top-1/2 left-1/2 h-[44rem] w-[44rem] -translate-x-1/2 -translate-y-1/2 opacity-45" />

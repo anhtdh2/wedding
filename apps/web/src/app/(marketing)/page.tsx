@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { buildThemeCssVars } from "@happywed/themes";
 import type { ThemeCode } from "@happywed/themes/registry";
 import { Button } from "@happywed/ui";
 import { CoupleMatcher } from "@/components/astrology/CoupleMatcher";
@@ -17,16 +16,25 @@ import { getShortThemeName } from "@/lib/theme-copy";
 // Themes can be switched off in /admin/themes at any time
 export const dynamic = "force-dynamic";
 
-/** Five looks as far apart as possible. */
-const HERO_THEMES: ThemeCode[] = [
-  "royal-curtain-01",
-  "seoul-lookbook-01",
-  "quiet-luxury-01",
-  "newsprint-gazette-01",
-  "coastal-passport-01",
+/** Five looks as far apart as possible, each in front of a photo of the same mood. */
+const HERO_THEMES: Array<{ code: ThemeCode; photo: string }> = [
+  { code: "letter-blush-01", photo: "/demo/golden-solstice.webp" },
+  { code: "quiet-luxury-01", photo: "/demo/luxury-lights.webp" },
+  { code: "neo-traditional-01", photo: "/demo/ao-dai-heritage.webp" },
+  { code: "antique-mirror-01", photo: "/demo/studio-portrait.webp" },
+  { code: "seoul-lookbook-01", photo: "/demo/film-moment.webp" },
 ];
 
-const FEATURED_COUNT = 6;
+const FEATURED_THEMES: ThemeCode[] = [
+  "letter-burgundy-01",
+  "royal-curtain-01",
+  "veil-forest-01",
+  "storybook-lotus-01",
+  "golden-joy-01",
+  "vintage-film-01",
+  "letter-ivory-01",
+  "storybook-sakura-01",
+];
 
 const HEADING =
   "text-4xl leading-tight font-light text-balance [font-family:var(--font-display-serif)] sm:text-5xl";
@@ -78,20 +86,13 @@ const FAQS = [
 
 export default async function HomePage() {
   const themes = await loadCatalogThemes();
-  const heroStyles: HeroStyle[] = HERO_THEMES.flatMap((code) => {
+  const heroStyles: HeroStyle[] = HERO_THEMES.flatMap(({ code, photo }) => {
     const theme = themes.find((item) => item.code === code);
     if (!theme) return [];
-    const content = createDemoContent(code);
-    return [
-      {
-        code,
-        name: getShortThemeName(theme.name),
-        groomName: content.heroData.groomName,
-        brideName: content.heroData.brideName,
-        cssVars: buildThemeCssVars(content),
-      },
-    ];
+    const { groomName, brideName } = createDemoContent(code).heroData;
+    return [{ code, photo, name: getShortThemeName(theme.name), groomName, brideName }];
   });
+  const featured = FEATURED_THEMES.flatMap((code) => themes.find((item) => item.code === code) ?? []);
 
   return (
     <>
@@ -107,7 +108,7 @@ export default async function HomePage() {
             Xem cả {themes.length} mẫu <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <FeaturedThemes themes={themes.slice(0, FEATURED_COUNT)} />
+        <FeaturedThemes themes={featured.length > 0 ? featured : themes} />
       </section>
 
       <section className="border-y border-stone-200 bg-white">
@@ -126,20 +127,30 @@ export default async function HomePage() {
         </CoupleMatcher>
       </section>
 
-      <section className="bg-stone-900 text-stone-50">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <h2 className={HEADING}>Làm xong trong một buổi tối</h2>
-          <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="border-t border-stone-600 pt-5">
-                <span className="text-5xl font-light text-amber-200 [font-family:var(--font-display-serif)]">
-                  {index + 1}
-                </span>
-                <h3 className="mt-3 text-lg font-medium">{step.title}</h3>
-                <p className="mt-2 leading-relaxed text-stone-300">{step.text}</p>
-              </li>
-            ))}
-          </ol>
+      <section className="border-y border-stone-200 bg-white">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+          <img
+            src="/demo/pine-forest.webp"
+            alt="Cô dâu chú rể trong rừng thông lúc nắng chiều"
+            loading="lazy"
+            className="aspect-[4/5] w-full object-cover lg:aspect-auto lg:h-full"
+          />
+          <div className="lg:py-8">
+            <h2 className={HEADING}>Làm xong trong một buổi tối</h2>
+            <ol className="mt-10 space-y-9">
+              {STEPS.map((step, index) => (
+                <li key={step.title} className="grid grid-cols-[3.5rem_1fr]">
+                  <span className="text-5xl leading-none font-light text-[#A9743F] [font-family:var(--font-display-serif)]">
+                    {index + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-medium">{step.title}</h3>
+                    <p className="mt-1.5 leading-relaxed text-stone-600">{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 

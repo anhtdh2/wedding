@@ -10,7 +10,8 @@ import { AudioPlayer } from "./AudioPlayer";
 import { Lightbox } from "./Lightbox";
 import { MotionLevelProvider, useDetectedMotionLevel } from "./motion";
 import { CurtainOpening } from "./openings/CurtainOpening";
-import { EnvelopeOpening } from "./openings/EnvelopeOpening";
+import { EnvelopeOpening, type EnvelopeDesign } from "./openings/EnvelopeOpening";
+import { MirrorOpening } from "./openings/MirrorOpening";
 import { StarMapOpening } from "./openings/StarMapOpening";
 import type { OpeningProps } from "./openings/types";
 import { WaxSealOpening, type SealDesign } from "./openings/WaxSealOpening";
@@ -40,6 +41,7 @@ interface InvitationShellProps extends WeddingThemeProps {
   /** How this theme draws each section; the couple decides the order and which ones show. */
   sections: ThemeSections;
   seal: SealDesign;
+  envelope?: EnvelopeDesign;
   columnClassName?: string;
   /** Decoration that stays behind the whole page. */
   backdrop?: React.ReactNode;
@@ -51,8 +53,14 @@ const OPENING_DURATION_MS = { full: 2000, light: 500, none: 0 };
 
 const DRAFT_WATERMARK_ROWS = 4;
 
-function Opening({ style, seal, ...props }: OpeningProps & { style: OpeningStyle; seal: SealDesign }) {
-  if (style === "ENVELOPE") return <EnvelopeOpening {...props} />;
+function Opening({
+  style,
+  seal,
+  envelope,
+  ...props
+}: OpeningProps & { style: OpeningStyle; seal: SealDesign; envelope?: EnvelopeDesign }) {
+  if (style === "ENVELOPE") return <EnvelopeOpening {...props} envelope={envelope} />;
+  if (style === "MIRROR") return <MirrorOpening {...props} />;
   if (style === "CURTAIN") return <CurtainOpening {...props} />;
   if (style === "STAR_MAP") return <StarMapOpening {...props} />;
   return <WaxSealOpening {...props} seal={seal} />;
@@ -60,6 +68,36 @@ function Opening({ style, seal, ...props }: OpeningProps & { style: OpeningStyle
 
 function hasOpening(data: WeddingContent, isPreview: boolean, showOpening: boolean): boolean {
   return data.openingStyle !== "NONE" && (!isPreview || showOpening);
+}
+
+/** The first screen belongs to the couple: the dock waits until most of it has scrolled away. */
+const HERO_LEFT_RATIO = 0.4;
+
+function findScroller(element: HTMLElement): HTMLElement | null {
+  let node = element.parentElement;
+  while (node && node !== document.body) {
+    if (/auto|scroll/.test(getComputedStyle(node).overflowY)) return node;
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function useIsPastHero(isShown: boolean, hasHero: boolean) {
+  const heroRef = React.useRef<HTMLDivElement | null>(null);
+  const [isPastHero, setIsPastHero] = React.useState(false);
+  React.useEffect(() => {
+    if (!isShown) return;
+    const hero = heroRef.current;
+    // Without a hero nothing is worth keeping clear
+    if (!hero || !hasHero) return setIsPastHero(true);
+    const observer = new IntersectionObserver(
+      ([entry]) => entry && setIsPastHero(entry.intersectionRatio < HERO_LEFT_RATIO),
+      { root: findScroller(hero), threshold: [0, HERO_LEFT_RATIO, 0.6] },
+    );
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [isShown, hasHero]);
+  return { heroRef, isPastHero };
 }
 
 /** Everything the themes share: opening cover, music, draft marks, dialogs and motion settings. */
@@ -73,6 +111,7 @@ export function InvitationShell({
   wishes,
   sections,
   seal,
+  envelope,
   columnClassName = "max-w-[540px]",
   backdrop,
 }: InvitationShellProps) {
@@ -84,6 +123,8 @@ export function InvitationShell({
   const guestbookRef = React.useRef<HTMLDivElement | null>(null);
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
   const motionLevel = useDetectedMotionLevel();
+  const hasHero = !!data.enabledSections.hero && data.sectionOrder.includes("hero");
+  const { heroRef, isPastHero } = useIsPastHero(stage !== "closed", hasHero);
 
   React.useEffect(() => {
     if (stage !== "opening") return;
@@ -117,6 +158,11 @@ export function InvitationShell({
     section.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
   }
 
+  const sectionRefs: Partial<Record<SectionId, React.Ref<HTMLDivElement>>> = {
+    hero: heroRef,
+    guestbook: guestbookRef,
+  };
+
   const invitation = React.useMemo<Invitation>(
     () => ({
       data,
@@ -149,6 +195,7 @@ export function InvitationShell({
             <Opening
               style={data.openingStyle}
               seal={seal}
+              envelope={envelope}
               data={data}
               guestName={guest?.name}
               isOpening={stage === "opening"}
@@ -161,13 +208,13 @@ export function InvitationShell({
             <InvitationContext.Provider value={invitation}>
               <main
                 // Room for the dock below the last line
-                className={`@container relative mx-auto w-full overflow-x-clip pb-20 ${columnClassName}`}
+                className={`@container relative mx-auto w-full overflow-x-clip pb-20 shadow-[0_0_90px_-20px_rgb(0_0_0/0.35)] ${columnClassName}`}
               >
                 {data.sectionOrder.map((sectionId) => {
                   const Section = sections[sectionId];
                   return (
                     data.enabledSections[sectionId] && (
-                      <div key={sectionId} ref={sectionId === "guestbook" ? guestbookRef : undefined}>
+                      <div key={sectionId} ref={sectionRefs[sectionId]}>
                         <Section />
                       </div>
                     )
@@ -179,13 +226,13 @@ export function InvitationShell({
                 onRsvp={data.enabledSections.rsvp ? invitation.openRsvp : undefined}
                 onWish={data.enabledSections.guestbook ? goToGuestbook : undefined}
                 onGift={data.enabledSections.weddingGift ? invitation.openGift : undefined}
-                music={
-                  <AudioPlayer
-                    musicUrl={data.musicUrl}
-                    isPlaying={isPlaying}
-                    onToggle={handleToggleMusic}
-                  />
-                }
+                isVisible={isPastHero}
+              />
+              <AudioPlayer
+                musicUrl={data.musicUrl}
+                isPlaying={isPlaying}
+                onToggle={handleToggleMusic}
+                className={`fixed right-4 z-30 ${isDraft ? "top-20" : "top-[max(1rem,env(safe-area-inset-top))]"}`}
               />
             </InvitationContext.Provider>
           )}
