@@ -6,6 +6,8 @@ const LINKS = [
   { href: "/pricing", label: "Bảng giá" },
   { href: "/builder/demo", label: "Sửa thử thiệp" },
   { href: "/dashboard", label: "Thiệp của tôi" },
+  { href: "/terms", label: "Điều khoản" },
+  { href: "/privacy", label: "Bảo mật" },
 ];
 
 export function Footer() {

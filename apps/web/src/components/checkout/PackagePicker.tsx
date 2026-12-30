@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check } from "lucide-react";
 import { Button, cn } from "@happywed/ui";
 import { FieldError } from "@/components/builder/fields";
+import { LegalConsent } from "@/components/shared/LegalConsent";
 import { toErrorNotice } from "@/components/shared/notice";
 import { formatVnd } from "@/lib/format";
 import {
@@ -110,6 +111,7 @@ export function PackagePicker({ wedding, quotes, onChoose }: PackagePickerProps)
           ? "Đang tạo đơn..."
           : `Thanh toán gói ${PACKAGE_NAMES[selected]}, ${formatVnd(quotes[selected].amount)}`}
       </Button>
+      <LegalConsent action="Thanh toán" />
     </form>
   );
 }
