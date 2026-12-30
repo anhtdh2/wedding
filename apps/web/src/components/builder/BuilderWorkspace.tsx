@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, Monitor, Pencil, Rocket, Save, Smartphone, Users } from "lucide-react";
 import type { WeddingContent } from "@happywed/themes";
+import { getDemoSlug } from "@happywed/themes/registry";
 import { Badge, Button, cn } from "@happywed/ui";
 import { useAutoSave, type AutoSaveState } from "@/hooks/use-auto-save";
 import { requestApi } from "@/lib/api-client";
@@ -14,7 +15,9 @@ import { WEDDING_STATUS_BADGES } from "@/lib/wedding-status";
 import { PanelSection } from "./fields";
 import { LivePreview } from "./LivePreview";
 import { DesignPanel } from "./panels/DesignPanel";
+import { DressCodePanel } from "./panels/DressCodePanel";
 import { EventsPanel } from "./panels/EventsPanel";
+import { FamiliesPanel } from "./panels/FamiliesPanel";
 import { GalleryPanel } from "./panels/GalleryPanel";
 import { GiftPanel } from "./panels/GiftPanel";
 import { HeroPanel } from "./panels/HeroPanel";
@@ -159,7 +162,7 @@ export function BuilderWorkspace({
 
   function changeTheme(nextCode: string) {
     const defaults = themes.find((item) => item.code === nextCode)?.defaults ?? {};
-    // A theme is its palette, fonts, opening and rhythm; what the couple chose to show stays theirs
+    // A theme is its palette, fonts, effects and rhythm; what the couple chose to show stays theirs
     setDraft((prev) => ({
       ...prev,
       themeCode: nextCode,
@@ -168,6 +171,7 @@ export function BuilderWorkspace({
         colorPalette: defaults.colorPalette ?? prev.content.colorPalette,
         fonts: defaults.fonts ?? prev.content.fonts,
         openingStyle: defaults.openingStyle ?? prev.content.openingStyle,
+        ambientEffect: defaults.ambientEffect ?? prev.content.ambientEffect,
         sectionOrder: defaults.sectionOrder ?? prev.content.sectionOrder,
       },
     }));
@@ -222,7 +226,7 @@ export function BuilderWorkspace({
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Button variant="ghost" size="sm" asChild>
               <Link href={wedding ? "/dashboard" : "/"} onClick={handleLeave}>
-                <ArrowLeft className="h-4 w-4" /> {wedding ? "Dashboard" : "Trang chủ"}
+                <ArrowLeft className="h-4 w-4" /> {wedding ? "Thiệp của tôi" : "Trang chủ"}
               </Link>
             </Button>
             {wedding ? (
@@ -243,8 +247,8 @@ export function BuilderWorkspace({
               value={viewport}
               onChange={setViewport}
               options={[
-                { value: "mobile", label: "Mobile", icon: Smartphone },
-                { value: "desktop", label: "Desktop", icon: Monitor },
+                { value: "mobile", label: "Điện thoại", icon: Smartphone },
+                { value: "desktop", label: "Máy tính", icon: Monitor },
               ]}
             />
             {wedding && (
@@ -256,11 +260,11 @@ export function BuilderWorkspace({
             )}
             <Button size="sm" variant="outline" asChild>
               <a
-                href={slug ? `/${slug}` : `/demo-${themeCode.replace(/-01$/, "")}?g=anh-tuan`}
+                href={slug ? `/${slug}` : `/${getDemoSlug(themeCode)}?g=anh-tuan`}
                 target="_blank"
                 rel="noreferrer"
               >
-                <Eye className="h-3.5 w-3.5" /> Xem Public
+                <Eye className="h-3.5 w-3.5" /> Xem thiệp
               </a>
             </Button>
             {wedding && checkoutLabel && (
@@ -350,6 +354,16 @@ export function BuilderWorkspace({
                     summary={`${content.events.length} lễ`}
                   >
                     <EventsPanel {...panelProps} />
+                  </PanelSection>
+                  <PanelSection group="builder-content" title="Ba mẹ hai bên">
+                    <FamiliesPanel {...panelProps} />
+                  </PanelSection>
+                  <PanelSection
+                    group="builder-content"
+                    title="Trang phục khách mời"
+                    summary={content.dressCode ? `${content.dressCode.colors.length} màu` : "Chưa có"}
+                  >
+                    <DressCodePanel {...panelProps} />
                   </PanelSection>
                   <PanelSection
                     group="builder-content"
@@ -446,7 +460,7 @@ function SegmentedControl<T extends string>({
           aria-pressed={option === value}
           onClick={() => onChange(option)}
           className={cn(
-            "inline-flex flex-1 items-center justify-center gap-1 rounded-full px-3 py-1 text-xs font-medium",
+            "inline-flex flex-1 items-center justify-center gap-1 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap",
             option === value ? "bg-stone-900 text-white" : "text-stone-600",
           )}
         >

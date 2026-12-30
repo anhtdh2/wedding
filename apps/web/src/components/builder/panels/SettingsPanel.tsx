@@ -9,7 +9,7 @@ import { ChoiceTile, FieldError, PanelHeading, TextField } from "../fields";
 import type { ContentPanelProps, UpdateSettings, WeddingSettings } from "../types";
 
 const CEREMONY_MODES: Array<{ value: CeremonyMode; label: string; description: string }> = [
-  { value: "COMBINED", label: "Thiệp gộp", description: "Hiển thị cả hai lễ" },
+  { value: "COMBINED", label: "Thiệp chung", description: "Hiển thị cả hai lễ" },
   { value: "GROOM_ONLY", label: "Nhà Trai", description: "Chỉ lễ của Nhà Trai" },
   { value: "BRIDE_ONLY", label: "Nhà Gái", description: "Chỉ lễ của Nhà Gái" },
 ];
