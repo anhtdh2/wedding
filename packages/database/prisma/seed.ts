@@ -228,13 +228,10 @@ async function main() {
   for (const theme of INITIAL_THEMES) {
     await prisma.theme.upsert({
       where: { code: theme.code },
+      // Tier and tags are managed in /admin/themes: seeding again must not undo those changes
       update: {
         name: theme.name,
         category: theme.category,
-        tier: theme.tier,
-        elements: [...theme.elements],
-        nguHanh: [...theme.nguHanh],
-        styleTags: [...theme.styleTags],
         defaultConfig: theme.defaultConfig,
       },
       create: {

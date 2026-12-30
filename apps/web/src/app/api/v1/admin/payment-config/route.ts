@@ -2,13 +2,20 @@ import { prisma } from "@happywed/database";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireAdminSession } from "@/lib/auth";
+import { isStoredImageUrl } from "@/lib/og";
+import { DEFAULT_TRANSFER_NOTE, ORDER_CODE_PLACEHOLDER } from "@/lib/orders";
 
 const paymentConfigSchema = z.object({
-  qrImageUrl: z.string().min(1),
-  bankName: z.string().min(2).max(100),
-  accountNumber: z.string().min(4).max(40),
-  accountName: z.string().min(2).max(120),
-  transferNote: z.string().min(2).max(80).default("HW {ORDER_CODE}"),
+  qrImageUrl: z.string().min(1).max(500).refine(isStoredImageUrl),
+  bankName: z.string().trim().min(2).max(100),
+  accountNumber: z.string().trim().min(4).max(40),
+  accountName: z.string().trim().min(2).max(120),
+  transferNote: z
+    .string()
+    .trim()
+    .max(80)
+    .refine((value) => value.includes(ORDER_CODE_PLACEHOLDER))
+    .default(DEFAULT_TRANSFER_NOTE),
   isActive: z.boolean().default(true),
 });
 
