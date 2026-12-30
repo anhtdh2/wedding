@@ -1,135 +1,24 @@
-"use client";
+import type { Metadata } from "next";
+import { CoupleMatcher } from "@/components/astrology/CoupleMatcher";
 
-import * as React from "react";
-import Link from "next/link";
-import { Sparkles } from "lucide-react";
-import type { CoupleSynergyResult, ScoredThemeRecommendation } from "@happywed/astrology";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
-import { SynergyCard } from "@/components/astrology/SynergyCard";
-
-interface AnalyzeResponse {
-  success: boolean;
-  data?: {
-    synergy: CoupleSynergyResult;
-    recommendedThemes: ScoredThemeRecommendation[];
-  };
-  error?: { message: string };
-}
+export const metadata: Metadata = {
+  title: "Chọn thiệp theo cung mệnh",
+  description: "Nhập ngày sinh hai bạn để xem cung hoàng đạo, tuổi âm lịch, mệnh Ngũ Hành và mẫu thiệp hợp.",
+};
 
 export default function AstrologyPage() {
-  const [groomDob, setGroomDob] = React.useState("1996-08-10");
-  const [brideDob, setBrideDob] = React.useState("1998-03-05");
-  const [loading, setLoading] = React.useState(false);
-  const [result, setResult] = React.useState<AnalyzeResponse["data"] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-
-  async function handleAnalyze(event: React.FormEvent) {
-    event.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/v1/astrology/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ groomDob, brideDob }),
-      });
-      const json = (await res.json()) as AnalyzeResponse;
-      if (!res.ok || !json.success || !json.data) {
-        setError(json.error?.message ?? "Không thể phân tích ngày sinh.");
-      } else {
-        setResult(json.data);
-      }
-    } catch {
-      setError("Lỗi kết nối máy chủ.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <Badge variant="accent">Astrology &amp; Ngũ Hành Engine</Badge>
-          <h1 className="mt-3 text-4xl font-light [font-family:var(--font-display-serif)]">
-            Gợi Ý Concept Theo Cung &amp; Mệnh
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <CoupleMatcher
+        title={
+          <h1 className="text-4xl font-light text-balance [font-family:var(--font-display-serif)] sm:text-5xl">
+            Chọn thiệp hợp mệnh hai bạn
           </h1>
-          <p className="mt-2 text-sm text-stone-600">
-            Nhập ngày sinh Dương lịch của Cô dâu &amp; Chú rể để tính 12 Cung Hoàng Đạo, 4 Nguyên
-            tố, Can Chi Âm lịch và Mệnh Ngũ Hành.
-          </p>
-        </div>
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/">Về trang chủ</Link>
-        </Button>
-      </div>
-
-      <Card>
-        <CardContent className="pt-6">
-          <form onSubmit={handleAnalyze} className="grid gap-4 sm:grid-cols-3 sm:items-end">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium">Ngày sinh Chú rể (Dương lịch)</label>
-              <input
-                type="date"
-                required
-                value={groomDob}
-                onChange={(e) => setGroomDob(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium">Ngày sinh Cô dâu (Dương lịch)</label>
-              <input
-                type="date"
-                required
-                value={brideDob}
-                onChange={(e) => setBrideDob(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
-              />
-            </div>
-            <Button type="submit" disabled={loading}>
-              <Sparkles className="h-4 w-4" />
-              {loading ? "Đang phân tích..." : "Phân tích & Gợi ý mẫu"}
-            </Button>
-          </form>
-          {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
-        </CardContent>
-      </Card>
-
-      {result && (
-        <div className="mt-8 space-y-6">
-          <SynergyCard synergy={result.synergy} />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {result.recommendedThemes.map((item) => (
-              <Card key={item.theme.code}>
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant={item.isRecommended ? "accent" : "outline"}>
-                      {item.badgeLabel ?? `Độ phù hợp ${item.matchScore}%`}
-                    </Badge>
-                    <span className="text-xs font-semibold text-stone-500">{item.matchScore}/100</span>
-                  </div>
-                  <CardTitle className="mt-2">{item.theme.name}</CardTitle>
-                  <CardDescription>
-                    {item.matchReasons.join(" • ") || "Thiết kế High-Art chọn lọc"}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider text-stone-500">
-                    Tier: {item.theme.tier}
-                  </span>
-                  <Button size="sm" variant="outline" asChild>
-                    <Link href={`/builder/demo?theme=${encodeURIComponent(item.theme.code)}`}>
-                      Dùng mẫu này
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
+        }
+      >
+        Nhập ngày sinh dương lịch. Mình tính cung hoàng đạo, tuổi âm lịch và mệnh Ngũ Hành, rồi xếp các
+        mẫu từ hợp nhất trở xuống.
+      </CoupleMatcher>
     </div>
   );
 }

@@ -32,17 +32,21 @@ const HARMONIZING_BRIDGE: Partial<Record<`${NguHanh}_${NguHanh}`, NguHanh>> = {
   KIM_HOA: "THO",
 };
 
-const ELEMENT_SYNERGY_POETRY: Record<string, string> = {
-  "FIRE+WATER": "Cảm hứng ánh sáng rực rỡ giao thoa cùng chuyển động mềm mại đầy chất thơ",
-  "FIRE+AIR": "Bản giao hưởng của đam mê rực cháy và nhịp điệu phóng khoáng hiện đại",
-  "FIRE+EARTH": "Sự nồng ấm của ánh dương kết hợp vẻ đẹp vững chãi, sang trọng cổ điển",
-  "FIRE+FIRE": "Nguồn năng lượng rực sáng, kiêu hãnh và đậm chất triển lãm nghệ thuật",
-  "WATER+EARTH": "Vẻ đẹp dịu dàng sâu lắng neo đậu trên nền tảng tinh tế và bền vững",
-  "WATER+AIR": "Chất thơ lãng mạn bay bổng hòa quyện cùng không gian tối giản thanh thoát",
-  "WATER+WATER": "Chiều sâu cảm xúc tinh tế, mềm mại tựa ánh trăng và làn nước tĩnh lặng",
-  "EARTH+AIR": "Cấu trúc biên tập chuẩn mực kết hợp sự thanh lịch tối giản vượt thời gian",
-  "EARTH+EARTH": "Dấu ấn tinh xảo, trang trọng với gam màu tự nhiên ấm áp và trường tồn",
-  "AIR+AIR": "Tinh thần đương đại bay bổng, bố cục tạp chí thanh thoát và giàu tính nghệ thuật",
+/** What each pair of elements suggests for the look of the invitation. */
+const ELEMENT_PAIR_ADVICE: Record<string, string> = {
+  "FIRE+WATER":
+    "Một người sôi nổi, một người dịu dàng. Màu ấm đi cùng ảnh nhẹ nhàng sẽ hợp với cả hai.",
+  "FIRE+AIR":
+    "Hai bạn đều thích sự mới mẻ. Mẫu kiểu tạp chí hoặc ảnh phim sẽ ra đúng chất hai bạn.",
+  "FIRE+EARTH":
+    "Nồng nhiệt mà vững vàng. Tông đỏ, cam đất và vàng đồng rất hợp để in tên hai bạn.",
+  "FIRE+FIRE": "Hai người cùng rực rỡ. Cứ chọn màu nổi và một tấm ảnh thật lớn.",
+  "WATER+EARTH": "Dịu dàng và đáng tin. Màu trầm, bố cục gọn gàng sẽ hợp với hai bạn.",
+  "WATER+AIR": "Lãng mạn và nhẹ nhõm. Thiệp nhiều khoảng trống, màu trong trẻo là đẹp nhất.",
+  "WATER+WATER": "Hai người cùng sống tình cảm. Xanh đêm, ánh trăng và nhạc chậm là của hai bạn.",
+  "EARTH+AIR": "Người chỉn chu, người phóng khoáng. Mẫu tối giản, ít màu sẽ vừa ý cả hai.",
+  "EARTH+EARTH": "Hai bạn đều thích sự chắc chắn. Mẫu truyền thống, màu đất ấm rất hợp.",
+  "AIR+AIR": "Hai người cùng thích tự do. Mẫu sáng, thoáng, có chút dí dỏm là hợp nhất.",
 };
 
 function parseDateParts(input: Date | string): { year: number; month: number; day: number; iso: string } {
@@ -103,26 +107,23 @@ export function analyzeCouple(
 
   let nguHanhRelationVi: string;
   if (gNh === bNh) {
-    nguHanhRelationVi = `Lưỡng ${NGU_HANH_LABELS_VI[gNh]} đồng hành — đồng điệu khí chất, tôn vinh bản sắc chung`;
+    nguHanhRelationVi = `Hai bạn cùng mệnh ${NGU_HANH_LABELS_VI[gNh]}, dễ hợp nhau từ màu sắc tới nếp nhà.`;
   } else if (GENERATES[gNh] === bNh || GENERATES[bNh] === gNh) {
-    nguHanhRelationVi = `${NGU_HANH_LABELS_VI[gNh]} – ${NGU_HANH_LABELS_VI[bNh]} Tương Sinh — nâng đỡ và lan tỏa vượng khí viên mãn`;
+    const [giver, receiver] = GENERATES[gNh] === bNh ? [gNh, bNh] : [bNh, gNh];
+    nguHanhRelationVi = `${NGU_HANH_LABELS_VI[giver]} sinh ${NGU_HANH_LABELS_VI[receiver]}: hai mệnh tương sinh, người này nâng đỡ người kia.`;
   } else {
     const bridge = HARMONIZING_BRIDGE[`${gNh}_${bNh}`];
-    if (bridge) {
-      recommendedNguHanhSet.add(bridge);
-      nguHanhRelationVi = `${NGU_HANH_LABELS_VI[gNh]} – ${NGU_HANH_LABELS_VI[bNh]} giao hòa qua hành ${NGU_HANH_LABELS_VI[bridge]} — cân bằng sắc độ và chiều sâu thẩm mỹ`;
-    } else {
-      nguHanhRelationVi = `Hòa quyện ngũ hành ${NGU_HANH_LABELS_VI[gNh]} & ${NGU_HANH_LABELS_VI[bNh]}`;
-    }
+    if (bridge) recommendedNguHanhSet.add(bridge);
+    const pair = `${NGU_HANH_LABELS_VI[gNh]} và ${NGU_HANH_LABELS_VI[bNh]}`;
+    nguHanhRelationVi = bridge
+      ? `${pair} khác tính nhau, thêm chút màu của mệnh ${NGU_HANH_LABELS_VI[bridge]} là hài hòa.`
+      : `${pair} đi cùng nhau.`;
   }
 
-  const pairKey = getElementPairKey(gEl, bEl);
-  const poetry =
-    ELEMENT_SYNERGY_POETRY[pairKey] ??
-    "Sự hòa quyện tinh tế giữa cá tính riêng biệt và vẻ đẹp nghệ thuật đương đại";
-
-  const headlineVi = `Sự giao thoa giữa ${ELEMENT_LABELS_VI[gEl]} (${groom.zodiac.nameVi}) & ${ELEMENT_LABELS_VI[bEl]} (${bride.zodiac.nameVi})`;
-  const poeticSummaryVi = `${headlineVi} — ${poetry}.`;
+  const headlineVi = `Chú rể ${groom.zodiac.nameVi} (${ELEMENT_LABELS_VI[gEl]}), cô dâu ${bride.zodiac.nameVi} (${ELEMENT_LABELS_VI[bEl]})`;
+  const poeticSummaryVi =
+    ELEMENT_PAIR_ADVICE[getElementPairKey(gEl, bEl)] ??
+    "Hai cá tính khác nhau, nên chọn mẫu mà cả hai cùng thích.";
 
   const artDirectionTags = Array.from(
     new Set([
@@ -148,7 +149,7 @@ export function rankThemesForCouple<T extends ThemeMatchCandidate>(
   themes: T[],
 ): ScoredThemeRecommendation<T>[] {
   const scored = themes.map((theme) => {
-    let score = 20; // Base score for all curated High-Art themes
+    let score = 20; // Every theme starts here
     const matchReasons: string[] = [];
 
     const themeElements = new Set(theme.elements.map((e) => e.toUpperCase()));
@@ -159,12 +160,12 @@ export function rankThemesForCouple<T extends ThemeMatchCandidate>(
     if (matchedElements.length === synergy.recommendedElements.length && matchedElements.length > 0) {
       score += 40;
       matchReasons.push(
-        `Hợp trọn vẹn nguyên tố ${matchedElements.map((e) => ELEMENT_LABELS_VI[e]).join(" & ")}`,
+        `Hợp cung của hai bạn (${matchedElements.map((e) => ELEMENT_LABELS_VI[e]).join(", ")})`,
       );
     } else if (matchedElements.length > 0) {
       score += 24;
       matchReasons.push(
-        `Hài hòa nguyên tố ${matchedElements.map((e) => ELEMENT_LABELS_VI[e]).join(", ")}`,
+        `Hợp nguyên tố ${matchedElements.map((e) => ELEMENT_LABELS_VI[e]).join(", ")}`,
       );
     }
 
@@ -176,14 +177,14 @@ export function rankThemesForCouple<T extends ThemeMatchCandidate>(
     if (coreMatched.length >= 2) {
       score += 35;
       matchReasons.push(
-        `Tương hợp Ngũ hành ${Array.from(new Set(coreMatched))
+        `Hợp mệnh ${Array.from(new Set(coreMatched))
           .map((n) => NGU_HANH_LABELS_VI[n])
-          .join(" & ")}`,
+          .join(", ")}`,
       );
     } else if (matchedNguHanh.length > 0) {
       score += 22;
       matchReasons.push(
-        `Cân bằng sắc độ hành ${matchedNguHanh.map((n) => NGU_HANH_LABELS_VI[n]).join(", ")}`,
+        `Có màu của mệnh ${matchedNguHanh.map((n) => NGU_HANH_LABELS_VI[n]).join(", ")}`,
       );
     }
 
@@ -199,7 +200,7 @@ export function rankThemesForCouple<T extends ThemeMatchCandidate>(
       theme,
       matchScore: clampedScore,
       isRecommended,
-      badgeLabel: isRecommended ? "Gợi ý theo Cung & Mệnh của bạn" : null,
+      badgeLabel: isRecommended ? "Hợp cung mệnh hai bạn" : null,
       matchReasons,
     };
   });

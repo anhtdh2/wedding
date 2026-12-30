@@ -35,8 +35,8 @@ describe("@happywed/astrology", () => {
 
   it("analyzes couple synergy and ranks matching themes highest", () => {
     const synergy = analyzeCouple("1996-08-10", "1998-03-05");
-    assert.ok(synergy.poeticSummaryVi.includes("Sư Tử"));
-    assert.ok(synergy.poeticSummaryVi.includes("Song Ngư"));
+    assert.ok(synergy.headlineVi.includes("Sư Tử"));
+    assert.ok(synergy.headlineVi.includes("Song Ngư"));
 
     const ranked = rankThemesForCouple(synergy, [
       {
@@ -65,7 +65,7 @@ describe("@happywed/astrology", () => {
 
     assert.equal(ranked[0]?.theme.code, "zodiac-water-01");
     assert.equal(ranked[0]?.isRecommended, true);
-    assert.equal(ranked[0]?.badgeLabel, "Gợi ý theo Cung & Mệnh của bạn");
+    assert.equal(ranked[0]?.badgeLabel, "Hợp cung mệnh hai bạn");
     assert.ok((ranked[0]?.matchScore ?? 0) > (ranked[1]?.matchScore ?? 0));
   });
 });
