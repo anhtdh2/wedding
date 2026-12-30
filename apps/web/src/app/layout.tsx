@@ -1,12 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Alex_Brush,
   Allison,
   Be_Vietnam_Pro,
   Cormorant_Garamond,
+  Fraunces,
+  Great_Vibes,
+  Lora,
+  Ms_Madi,
   Noto_Serif_Display,
   Pinyon_Script,
   Playfair_Display,
   Plus_Jakarta_Sans,
+  Quicksand,
+  WindSong,
 } from "next/font/google";
 import "./globals.css";
 
@@ -64,6 +71,61 @@ const allison = Allison({
   preload: false,
 });
 
+const fraunces = Fraunces({
+  subsets: ["vietnamese", "latin"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+  preload: false,
+});
+
+const lora = Lora({
+  subsets: ["vietnamese", "latin"],
+  style: ["normal", "italic"],
+  variable: "--font-lora",
+  display: "swap",
+  preload: false,
+});
+
+const quicksand = Quicksand({
+  subsets: ["vietnamese", "latin"],
+  variable: "--font-quicksand",
+  display: "swap",
+  preload: false,
+});
+
+const greatVibes = Great_Vibes({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-great-vibes",
+  display: "swap",
+  preload: false,
+});
+
+const alexBrush = Alex_Brush({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-alex-brush",
+  display: "swap",
+  preload: false,
+});
+
+const windSong = WindSong({
+  subsets: ["vietnamese", "latin"],
+  weight: "500",
+  variable: "--font-windsong",
+  display: "swap",
+  preload: false,
+});
+
+const msMadi = Ms_Madi({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-ms-madi",
+  display: "swap",
+  preload: false,
+});
+
 const FONT_VARIABLES = [
   beVietnamPro,
   plusJakartaSans,
@@ -72,6 +134,13 @@ const FONT_VARIABLES = [
   notoSerifDisplay,
   pinyonScript,
   allison,
+  fraunces,
+  lora,
+  quicksand,
+  greatVibes,
+  alexBrush,
+  windSong,
+  msMadi,
 ]
   .map((font) => font.variable)
   .join(" ");

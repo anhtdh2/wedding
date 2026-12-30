@@ -10,9 +10,9 @@ import type { OpeningProps } from "./types";
 const EASE = [0.6, 0, 0.2, 1] as const;
 
 export interface EnvelopeDesign {
-  /** Sets the paper color, as a text color. */
-  className?: string;
-  waxClassName?: string;
+  /** CSS colors of the paper and of the wax. */
+  color?: string;
+  wax?: string;
   /** Flowers, pearls: laid over the closed envelope, which is 320:212. */
   art?: React.ReactNode;
 }
@@ -50,7 +50,8 @@ export function EnvelopeOpening({
         </m.span>
 
         <span
-          className={`relative block aspect-[320/212] w-[min(330px,86%)] drop-shadow-[0_22px_28px_rgb(0_0_0/0.28)] [perspective:900px] ${envelope.className ?? "hw-envelope"}`}
+          style={{ color: envelope.color }}
+          className={`relative block aspect-[320/212] w-[min(330px,86%)] drop-shadow-[0_22px_28px_rgb(0_0_0/0.28)] [perspective:900px] ${envelope.color ? "" : "hw-envelope"}`}
         >
           <EnvelopeBack />
           <m.span
@@ -80,7 +81,7 @@ export function EnvelopeOpening({
             <span className="hw-paper absolute inset-0 opacity-70" />
             {envelope.art}
             <span className="absolute top-[58%] left-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2">
-              <Seal motif="blank" waxClassName={envelope.waxClassName}>
+              <Seal motif="blank" wax={envelope.wax}>
                 <span className="text-xl leading-none">
                   {getInitial(groomName)}
                   <span className="mx-px text-sm">&amp;</span>

@@ -7,7 +7,7 @@ import { X } from "lucide-react";
 import { Button } from "@happywed/ui";
 import type { CatalogTheme } from "@/lib/catalog";
 import { getThemeTierLabel } from "@/lib/package-tiers";
-import { getCreateWeddingHref, getShortThemeName, getThemeBlurb } from "@/lib/theme-copy";
+import { getCreateWeddingHref, getShortThemeName } from "@/lib/theme-copy";
 
 const LiveInvitation = dynamic(() => import("./LiveInvitation"), {
   ssr: false,
@@ -71,7 +71,7 @@ export function QuickPreview({ theme, onClose }: { theme: CatalogTheme; onClose:
               {getThemeTierLabel(theme.tier)}
             </p>
             <p className="mt-3 hidden text-sm leading-relaxed text-stone-600 sm:block">
-              {getThemeBlurb(theme.code)}
+              {theme.blurb}
             </p>
           </div>
           <Button asChild className="shrink-0 sm:h-12">

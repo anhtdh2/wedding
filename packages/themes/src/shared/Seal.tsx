@@ -1,12 +1,14 @@
 import * as React from "react";
 
-export type SealMotif = "joy" | "ampersand" | "wreath" | "blank";
+import type { SealMotif } from "../variant";
 
 interface SealProps {
   motif: SealMotif;
   className?: string;
   /** The color of the wax. The picture on top only holds light and shade, so any color works. */
   waxClassName?: string;
+  /** The same as a CSS color, for colors that come from a theme's variant. */
+  wax?: string;
   /** Pressed into the wax, such as the couple's initials. */
   children?: React.ReactNode;
 }
@@ -16,11 +18,15 @@ export function Seal({
   motif,
   className = "h-full w-full",
   waxClassName = "bg-(--hw-primary)",
+  wax,
   children,
 }: SealProps) {
   return (
     <span aria-hidden="true" className={`relative block ${className}`}>
-      <span className={`hw-seal-shape absolute inset-0 ${waxClassName}`} />
+      <span
+        style={{ backgroundColor: wax }}
+        className={`hw-seal-shape absolute inset-0 ${wax ? "" : waxClassName}`}
+      />
       <img
         src={`/art/seal-${motif}.webp`}
         alt=""

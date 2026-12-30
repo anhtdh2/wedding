@@ -73,14 +73,67 @@ export const NGU_HANH_PALETTES: PalettePreset[] = [
   },
 ];
 
-export const FONT_PAIRINGS: Array<{ fonts: Fonts; note: string }> = [
-  { fonts: { display: "Cormorant Garamond", body: "Be Vietnam Pro" }, note: "Mềm mại, cổ điển" },
-  { fonts: { display: "Cormorant Garamond", body: "Plus Jakarta Sans" }, note: "Thanh, hiện đại" },
-  { fonts: { display: "Playfair Display", body: "Be Vietnam Pro" }, note: "Sang trọng, rõ nét" },
-  { fonts: { display: "Playfair Display", body: "Plus Jakarta Sans" }, note: "Trang nhã, gọn" },
-  { fonts: { display: "Noto Serif Display", body: "Plus Jakarta Sans" }, note: "Tạp chí, nét mảnh" },
-  { fonts: { display: "Noto Serif Display", body: "Be Vietnam Pro" }, note: "Thời trang, thanh thoát" },
-  { fonts: { display: "Pinyon Script", body: "Be Vietnam Pro" }, note: "Chữ ký thư pháp" },
+export const FONT_PAIRINGS: Array<{ fonts: Fonts; name: string; note: string }> = [
+  {
+    fonts: { display: "Great Vibes", body: "Be Vietnam Pro" },
+    name: "Thư pháp hoàng gia",
+    note: "Nét bay sang trọng, hợp thiệp đỏ, thiệp gấm",
+  },
+  {
+    fonts: { display: "Alex Brush", body: "Lora" },
+    name: "Thư tay êm dịu",
+    note: "Chữ viết tay dễ đọc, hợp tên dài nhiều dấu",
+  },
+  {
+    fonts: { display: "WindSong", body: "Plus Jakarta Sans" },
+    name: "Gió châu Âu",
+    note: "Nét mảnh, bay bổng như chữ ký cô dâu",
+  },
+  {
+    fonts: { display: "Ms Madi", body: "Quicksand" },
+    name: "Trẻ trung Gen Z",
+    note: "Chữ ký nghịch ngợm đi với chữ tròn",
+  },
+  {
+    fonts: { display: "Pinyon Script", body: "Be Vietnam Pro" },
+    name: "Thiệp in truyền thống",
+    note: "Chữ nghiêng cổ điển như thiệp của ba mẹ",
+  },
+  {
+    fonts: { display: "Cormorant Garamond", body: "Plus Jakarta Sans" },
+    name: "Hàn Quốc tối giản",
+    note: "Mảnh, thoáng, hợp ảnh studio",
+  },
+  {
+    fonts: { display: "Cormorant Garamond", body: "Lora" },
+    name: "Cổ điển văn học",
+    note: "Như trang đầu một cuốn tiểu thuyết",
+  },
+  {
+    fonts: { display: "Cormorant Garamond", body: "Be Vietnam Pro" },
+    name: "Thanh lịch dễ đọc",
+    note: "Mềm mà rõ, hợp mời cả ông bà",
+  },
+  {
+    fonts: { display: "Noto Serif Display", body: "Plus Jakarta Sans" },
+    name: "Tạp chí Vogue",
+    note: "Nét thanh nét đậm như bìa tạp chí",
+  },
+  {
+    fonts: { display: "Playfair Display", body: "Be Vietnam Pro" },
+    name: "Sang trọng rõ nét",
+    note: "Chữ to, chắc, in ra vẫn đẹp",
+  },
+  {
+    fonts: { display: "Fraunces", body: "Lora" },
+    name: "Báo hỷ hoài cổ",
+    note: "Ấm và hơi xưa, hợp ảnh phim, Đà Lạt",
+  },
+  {
+    fonts: { display: "Quicksand", body: "Quicksand" },
+    name: "Tròn trịa vui tươi",
+    note: "Chữ tròn gọn gàng, đọc nhanh trên điện thoại",
+  },
 ];
 
 export const OPENING_STYLES: Array<{ value: OpeningStyle; label: string }> = [

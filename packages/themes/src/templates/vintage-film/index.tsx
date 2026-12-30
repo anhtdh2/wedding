@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { VINTAGE_FILM_PRESETS } from "../../presets/vintage-film";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily, useVariant } from "../../shared/family";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { CoverPhoto } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
@@ -12,6 +14,7 @@ import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
+import type { FilmVariant } from "../../variant";
 
 /** Thước Phim 35mm: sun-warm prints fresh from the lab on cream paper, dated by the camera, captioned by hand. */
 
@@ -40,6 +43,25 @@ function Polaroid({
   );
 }
 
+/** How each lab develops its prints: sun-warm, forest-cool, or in black and white. */
+const PRINTS: Record<FilmVariant["print"], { cover: string; photo: string; blank: string }> = {
+  warm: {
+    cover: "contrast-[1.06] saturate-[0.9] sepia-[0.22]",
+    photo: "sepia-[0.18]",
+    blank: "from-[#E8B777] to-[#A5552C]",
+  },
+  cool: {
+    cover: "contrast-[1.04] saturate-[0.78] sepia-[0.14] hue-rotate-[14deg]",
+    photo: "saturate-[0.82] sepia-[0.1] hue-rotate-[10deg]",
+    blank: "from-[#B9C7A5] to-[#4F6B55]",
+  },
+  mono: { cover: "contrast-[1.12] grayscale", photo: "contrast-[1.08] grayscale", blank: "from-[#C9C3B8] to-[#4A4641]" },
+};
+
+function usePrint() {
+  return PRINTS[useVariant<FilmVariant>().print];
+}
+
 /** "11 04 '27", as cameras of the nineties printed it. */
 function toStamp(iso: string): string {
   const date = getVietnamDateParts(iso);
@@ -47,6 +69,7 @@ function toStamp(iso: string): string {
 }
 
 function Hero() {
+  const print = usePrint();
   const { data, guest } = useInvitation();
   const { groomName, brideName, coverImageUrl, weddingDateIso, tagline, astrologyBadge } = data.heroData;
 
@@ -58,9 +81,9 @@ function Hero() {
       >
         <div className="relative h-full overflow-hidden">
           {coverImageUrl ? (
-            <CoverPhoto className="hw-breathe h-full w-full object-[50%_30%] contrast-[1.06] saturate-[0.9] sepia-[0.22]" />
+            <CoverPhoto className={`hw-breathe h-full w-full object-[50%_30%] ${print.cover}`} />
           ) : (
-            <div className="h-full bg-linear-to-br from-[#E8B777] to-[#A5552C]" />
+            <div className={`h-full bg-linear-to-br ${print.blank}`} />
           )}
           <div className="hw-light-leak pointer-events-none absolute inset-0" />
           <p className="hw-date-stamp absolute right-4 bottom-3 text-lg">{toStamp(weddingDateIso)}</p>
@@ -120,6 +143,7 @@ function Countdown() {
 }
 
 function LoveStory() {
+  const print = usePrint();
   const { data } = useInvitation();
   if (data.loveStory.length === 0) return null;
   return (
@@ -136,7 +160,7 @@ function LoveStory() {
                       src={chapter.imageUrl}
                       alt={chapter.title}
                       loading="lazy"
-                      className="aspect-square w-full object-cover sepia-[0.18]"
+                      className={`aspect-square w-full object-cover ${print.photo}`}
                     />
                   </Polaroid>
                 </div>
@@ -202,6 +226,7 @@ function EventInfo() {
 }
 
 function Gallery() {
+  const print = usePrint();
   const { data } = useInvitation();
   if (data.gallery.length === 0) return null;
   return (
@@ -211,7 +236,7 @@ function Gallery() {
         {data.gallery.map((image, index) => (
           <Reveal key={image.id} className="mb-6 break-inside-avoid">
             <Polaroid caption={image.caption} className={TILTS[index % TILTS.length]}>
-              <PhotoButton image={image} index={index} className="w-full sepia-[0.18]" />
+              <PhotoButton image={image} index={index} className={`w-full ${print.photo}`} />
             </Polaroid>
           </Reveal>
         ))}
@@ -268,12 +293,13 @@ function GuestbookSection() {
 }
 
 function WeddingGift() {
+  const print = usePrint();
   const { openGift } = useInvitation();
   return (
     <section className="px-7 pt-6 pb-24 text-center">
       <button type="button" onClick={openGift} className="mx-auto block w-64 -rotate-2">
         <Polaroid caption="Chạm để xem mã QR">
-          <span className="relative flex aspect-square items-center justify-center overflow-hidden bg-linear-to-br from-[#E8B777] to-[#A5552C]">
+          <span className={`relative flex aspect-square items-center justify-center overflow-hidden bg-linear-to-br ${print.blank}`}>
             <span className="hw-light-leak absolute inset-0" />
             <span className="hw-display relative text-4xl text-white italic">Mừng cưới</span>
           </span>
@@ -299,7 +325,7 @@ const SEAL = {
   doorArt: <div className="hw-paper absolute inset-0" />,
 };
 
-export function VintageFilmTheme(props: WeddingThemeProps) {
+function VintageFilmTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell
       {...props}
@@ -309,3 +335,5 @@ export function VintageFilmTheme(props: WeddingThemeProps) {
     />
   );
 }
+
+export default createFamily(VINTAGE_FILM_PRESETS, () => VintageFilmTheme);

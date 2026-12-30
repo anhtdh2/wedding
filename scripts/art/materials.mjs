@@ -479,6 +479,32 @@ async function renderLeafShadow() {
     .toFile(path.join(OUT, "leaf-shadow.webp"));
 }
 
+/** Flakes of gold leaf caught under the lacquer. Tiles. */
+async function renderGoldLeaf() {
+  const size = 480;
+  const random = mulberry(41);
+  const flakes = Array.from({ length: 230 }, () => {
+    const [x, y] = [random() * size, random() * size];
+    const reach = 0.7 + random() ** 4 * 7;
+    const points = Array.from({ length: 6 }, (_, i) => {
+      const angle = (i / 6) * Math.PI * 2 + random() * 0.8;
+      const r = reach * (0.45 + random() * 0.7);
+      return [Math.cos(angle) * r, Math.sin(angle) * r];
+    });
+    const color = ["#f6dc98", "#d9ab57", "#b9852f", "#fff0c2"][Math.floor(random() * 4)];
+    const opacity = (0.25 + random() * 0.65).toFixed(2);
+    // A flake on an edge continues on the opposite side
+    return [-size, 0, size]
+      .flatMap((dx) => [-size, 0, size].map((dy) => [x + dx, y + dy]))
+      .filter(([cx, cy]) => cx > -9 && cy > -9 && cx < size + 9 && cy < size + 9)
+      .map(([cx, cy]) => `<polygon fill="${color}" opacity="${opacity}" points="${points.map(([px, py]) => `${(cx + px).toFixed(1)},${(cy + py).toFixed(1)}`).join(" ")}"/>`)
+      .join("");
+  }).join("");
+  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">${flakes}</svg>`))
+    .webp({ quality: 70, alphaQuality: 80, effort: 6 })
+    .toFile(path.join(OUT, "gold-leaf.webp"));
+}
+
 const { mkdir } = await import("node:fs/promises");
 await mkdir(OUT, { recursive: true });
 await Promise.all([
@@ -489,4 +515,5 @@ await Promise.all([
   renderFrame(),
   renderPearls(),
   renderLeafShadow(),
+  renderGoldLeaf(),
 ]);

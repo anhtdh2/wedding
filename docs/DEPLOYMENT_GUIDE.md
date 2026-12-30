@@ -56,7 +56,7 @@ Biên lai có số tài khoản và tên người chuyển. Vì vậy khi `R2_PR
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
 ```
 
-Lệnh này build image, tạo bảng, thêm tài khoản quản trị cùng 25 mẫu thiệp, rồi mở web ở `127.0.0.1:3000`. Web chỉ khởi động khi bước tạo bảng thành công.
+Lệnh này build image, tạo bảng, thêm tài khoản quản trị cùng 108 mẫu thiệp, rồi mở web ở `127.0.0.1:3000`. Web chỉ khởi động khi bước tạo bảng thành công.
 
 Dùng PostgreSQL hay Redis thuê ngoài thì xóa dịch vụ tương ứng trong `docker-compose.prod.yml`, cùng các dòng nhắc tới nó dưới `depends_on`.
 

@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { Scissors } from "lucide-react";
+import { NEWSPRINT_GAZETTE_PRESETS } from "../../presets/newsprint-gazette";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily, useVariant } from "../../shared/family";
 import { FamilyColumns } from "../../shared/FamilyColumns";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
@@ -13,6 +15,7 @@ import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
+import type { GazetteVariant } from "../../variant";
 
 /** Báo Hỷ Thời Đại: the front page of an old newspaper. Columns, rules, halftone photos, headlines. */
 
@@ -23,7 +26,10 @@ const COLUMNS =
   "columns-2 gap-6 text-[0.9rem] leading-relaxed [column-rule:1px_solid_color-mix(in_srgb,var(--hw-text)_35%,transparent)]";
 const DROP_CAP =
   "first-letter:float-left first-letter:mt-1 first-letter:mr-1.5 first-letter:text-[3.4rem] first-letter:leading-[0.8] first-letter:font-bold first-letter:[font-family:var(--hw-font-display)]";
-const PRESS_PHOTO = "contrast-125 grayscale";
+const PRESS_PHOTO: Record<GazetteVariant["photo"], string> = {
+  gray: "contrast-125 grayscale",
+  sepia: "contrast-110 grayscale-[0.55] sepia-[0.62]",
+};
 
 function SectionBar({ children }: { children: React.ReactNode }) {
   return (
@@ -42,6 +48,7 @@ function Halftone() {
 }
 
 function FrontPage() {
+  const { masthead, edition, photo } = useVariant<GazetteVariant>();
   const { data, guest } = useInvitation();
   const { groomName, brideName, coverImageUrl, weddingDateIso, weddingDateLabel, tagline, astrologyBadge } =
     data.heroData;
@@ -55,12 +62,15 @@ function FrontPage() {
           <span>Phát hành đúng một số</span>
         </div>
         <p
-          className={`hw-display mt-1 border-t text-[clamp(4rem,23cqw,9.5rem)] leading-[1.12] font-black tracking-tight ${INK}`}
+          className={`hw-display mt-1 border-t leading-[1.12] font-black tracking-tight whitespace-nowrap ${INK} ${
+            // Fraunces is a third wider than the other newspaper faces
+            data.fonts.display === "Fraunces" ? "text-[clamp(3.2rem,18cqw,7.5rem)]" : "text-[clamp(4rem,23cqw,9.5rem)]"
+          }`}
         >
-          BÁO HỶ
+          {masthead}
         </p>
         <p className="border-y-4 border-double border-(--hw-text) py-1.5 text-sm font-semibold">
-          SỐ ĐẶC BIỆT • Báo tin vui của hai gia đình
+          {edition} • Báo tin vui của hai gia đình
         </p>
       </header>
 
@@ -76,7 +86,7 @@ function FrontPage() {
               src={coverImageUrl}
               alt={`${groomName} và ${brideName}`}
               fetchPriority="high"
-              className={`aspect-[4/3] w-full object-cover object-[50%_35%] ${PRESS_PHOTO}`}
+              className={`aspect-[4/3] w-full object-cover object-[50%_35%] ${PRESS_PHOTO[photo]}`}
             />
             <Halftone />
           </div>
@@ -129,6 +139,7 @@ function Countdown() {
 }
 
 function LoveStory() {
+  const { photo } = useVariant<GazetteVariant>();
   const { data } = useInvitation();
   if (data.loveStory.length === 0) return null;
   return (
@@ -146,7 +157,7 @@ function LoveStory() {
                     src={chapter.imageUrl}
                     alt={chapter.title}
                     loading="lazy"
-                    className={`aspect-[4/3] w-full object-cover ${PRESS_PHOTO}`}
+                    className={`aspect-[4/3] w-full object-cover ${PRESS_PHOTO[photo]}`}
                   />
                   <Halftone />
                 </div>
@@ -213,6 +224,7 @@ function EventInfo() {
 }
 
 function Gallery() {
+  const { photo } = useVariant<GazetteVariant>();
   const { data } = useInvitation();
   if (data.gallery.length === 0) return null;
   return (
@@ -223,7 +235,7 @@ function Gallery() {
           const isLead = index % 5 === 0;
           return (
             <figure key={image.id} className={isLead ? "col-span-6" : "col-span-3"}>
-              <div className={PRESS_PHOTO}>
+              <div className={PRESS_PHOTO[photo]}>
                 <PhotoButton image={image} index={index} isLarge={isLead} className="w-full" />
               </div>
               {image.caption && (
@@ -331,8 +343,10 @@ const SEAL = {
   ),
 };
 
-export function NewsprintGazetteTheme(props: WeddingThemeProps) {
+function NewsprintGazetteTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell {...props} sections={SECTIONS} seal={SEAL} columnClassName="max-w-[640px]" />
   );
 }
+
+export default createFamily(NEWSPRINT_GAZETTE_PRESETS, () => NewsprintGazetteTheme);

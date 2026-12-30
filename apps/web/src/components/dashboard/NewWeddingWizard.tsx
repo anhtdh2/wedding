@@ -3,14 +3,21 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
-import type { CoupleSynergyResult, ScoredThemeRecommendation } from "@happywed/astrology";
+import type {
+  CoupleSynergyResult,
+  ScoredThemeRecommendation,
+  ThemeMatchCandidate,
+} from "@happywed/astrology";
 import { Badge, Button, Card, cn } from "@happywed/ui";
 import { SynergyCard } from "@/components/astrology/SynergyCard";
+import { ShowMoreButton } from "@/components/marketing/ShowMoreButton";
+import type { CatalogTheme } from "@/lib/catalog";
 import { getThemeTierLabel } from "@/lib/package-tiers";
 import { readCoupleDraft } from "@/lib/couple-draft";
-import { getShortThemeName, getThemeBlurb } from "@/lib/theme-copy";
+import { getShortThemeName } from "@/lib/theme-copy";
 import { slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
+import { useShowMore } from "@/lib/use-show-more";
 import { isValidBirthDate } from "@/lib/validation";
 
 interface CoupleForm {
@@ -22,9 +29,11 @@ interface CoupleForm {
   customSlug: string | null;
 }
 
+type Recommendation = ScoredThemeRecommendation<ThemeMatchCandidate & CatalogTheme>;
+
 interface Analysis {
   synergy: CoupleSynergyResult;
-  recommendedThemes: ScoredThemeRecommendation[];
+  recommendedThemes: Recommendation[];
 }
 
 interface ApiResult<T> {
@@ -36,6 +45,7 @@ interface ApiResult<T> {
 type FieldErrors = Partial<Record<"groomName" | "groomDob" | "brideName" | "brideDob" | "slug", string>>;
 type Step = 1 | 2 | 3;
 
+const THEMES_PER_PAGE = 12;
 const STEP_LABELS = ["Cặp đôi", "Chọn mẫu", "Tạo thiệp"];
 
 const EMPTY_FORM: CoupleForm = {
@@ -118,7 +128,7 @@ function ThemeOption({
   selected,
   onSelect,
 }: {
-  item: ScoredThemeRecommendation;
+  item: Recommendation;
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -141,6 +151,7 @@ function ThemeOption({
       <img
         src={theme.previewImage}
         alt=""
+        loading="lazy"
         className="aspect-[1200/630] w-full bg-stone-100 object-cover"
       />
       {selected && (
@@ -161,7 +172,7 @@ function ThemeOption({
           </Badge>
         )}
         <span className="text-sm text-stone-600">
-          {item.matchReasons.join(". ") || getThemeBlurb(theme.code)}
+          {item.matchReasons.join(". ") || theme.blurb}
         </span>
         <Badge
           variant={theme.tier === "COUTURE" ? "default" : "outline"}
@@ -198,6 +209,9 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
   const suggestedSlug = suggestWeddingSlug(form.groomName, form.brideName);
   const customSlug = form.customSlug ? slugifyVietnamese(form.customSlug) : "";
   const selected = analysis?.recommendedThemes.find((item) => item.theme.id === themeId);
+  const { shown, remaining, showMore } = useShowMore(analysis?.recommendedThemes ?? [], THEMES_PER_PAGE);
+  // The theme picked in the catalog may rank far down; it still has to be on the page
+  const options = selected && !shown.includes(selected) ? [selected, ...shown] : shown;
 
   React.useEffect(() => {
     // Only the browser has the draft, so it cannot be the initial state
@@ -379,7 +393,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
               Xếp từ hợp cung mệnh nhất trở xuống. Thích mẫu nào cứ chọn mẫu đó.
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
-              {analysis.recommendedThemes.map((item) => (
+              {options.map((item) => (
                 <ThemeOption
                   key={item.theme.id}
                   item={item}
@@ -388,6 +402,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
                 />
               ))}
             </div>
+            <ShowMoreButton remaining={remaining} onClick={showMore} />
           </fieldset>
           <div className="sticky bottom-0 -mx-4 flex justify-between gap-3 border-t border-stone-200 bg-[#FAF8F5]/95 px-4 py-4 backdrop-blur-md sm:mx-0 sm:px-0">
             <Button variant="ghost" onClick={() => goToStep(1)}>

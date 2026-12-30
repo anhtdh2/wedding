@@ -2,16 +2,20 @@
 
 import * as React from "react";
 import { MapPin, Plane, PlaneTakeoff } from "lucide-react";
+import { COASTAL_PASSPORT_PRESETS } from "../../presets/coastal-passport";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily, useVariant } from "../../shared/family";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal, useMotionLevel } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
 import { Seal } from "../../shared/Seal";
+import { StarField } from "../../shared/StarField";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
+import type { PassportVariant } from "../../variant";
 
 /** Chuyến Bay Hạnh Phúc: a trip for two. Boarding passes, an airport board, visa stamps, postcards. */
 
@@ -477,6 +481,18 @@ const SEAL = {
   ),
 };
 
-export function CoastalPassportTheme(props: WeddingThemeProps) {
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
+/** What the plane flies through. */
+const SKIES: Record<PassportVariant["sky"], React.ReactNode> = {
+  day: null,
+  dusk: (
+    <div className="pointer-events-none fixed inset-0 bg-linear-to-b from-[#F7C9B4] via-[#FBE3D2] to-[#F6D3DB]" />
+  ),
+  night: <StarField className="fixed inset-0 h-full w-full opacity-80" />,
+};
+
+function CoastalPassportTheme(props: WeddingThemeProps) {
+  const { sky } = useVariant<PassportVariant>();
+  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} backdrop={SKIES[sky]} />;
 }
+
+export default createFamily(COASTAL_PASSPORT_PRESETS, () => CoastalPassportTheme);

@@ -1,6 +1,6 @@
 import type { CatalogTheme } from "@/lib/catalog";
 import { getThemeTierLabel } from "@/lib/package-tiers";
-import { getShortThemeName, getThemeBlurb, getThemePhoneImage } from "@/lib/theme-copy";
+import { getShortThemeName, getThemePhoneImage } from "@/lib/theme-copy";
 import { PhoneFrame } from "./PhoneFrame";
 
 /** A theme as a phone. The phone itself is the button that opens the quick preview. */
@@ -42,7 +42,7 @@ export function ThemeCard({
         {name}
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-stone-600">
-        {note ?? getThemeBlurb(theme.code)}
+        {note ?? theme.blurb}
       </p>
       <p className="mt-auto pt-2 text-sm text-stone-500">{getThemeTierLabel(theme.tier)}</p>
       <div className="flex flex-wrap items-center gap-x-5 text-sm font-medium">

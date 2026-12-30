@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { ZODIAC_WATER_PRESETS } from "../../presets/zodiac-water";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily } from "../../shared/family";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
@@ -291,7 +293,7 @@ const SEAL = {
   doorArt: <StarField className="h-full w-full" />,
 };
 
-export function ZodiacWaterTheme(props: WeddingThemeProps) {
+function ZodiacWaterTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell
       {...props}
@@ -301,3 +303,5 @@ export function ZodiacWaterTheme(props: WeddingThemeProps) {
     />
   );
 }
+
+export default createFamily(ZODIAC_WATER_PRESETS, () => ZodiacWaterTheme);

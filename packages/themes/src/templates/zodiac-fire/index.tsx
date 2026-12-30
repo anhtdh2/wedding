@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { ZODIAC_FIRE_PRESETS } from "../../presets/zodiac-fire";
 import { DressCode } from "../../shared/DressCode";
+import { createFamily } from "../../shared/family";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
@@ -313,6 +315,8 @@ const SEAL = {
   ),
 };
 
-export function ZodiacFireTheme(props: WeddingThemeProps) {
+function ZodiacFireTheme(props: WeddingThemeProps) {
   return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
 }
+
+export default createFamily(ZODIAC_FIRE_PRESETS, () => ZodiacFireTheme);

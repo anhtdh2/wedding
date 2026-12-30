@@ -14,8 +14,10 @@ export const STYLE_FILTERS: Array<{ value: string; label: string; tags: string[]
   { value: "KOREAN", label: "Hàn Quốc", tags: ["KOREAN"] },
   { value: "EDITORIAL", label: "Tạp chí", tags: ["EDITORIAL"] },
   { value: "TRADITIONAL", label: "Truyền thống", tags: ["TRADITIONAL", "NEO_TRADITIONAL"] },
+  { value: "YOUTHFUL", label: "Trẻ trung", tags: ["YOUTHFUL"] },
+  { value: "MINIMAL", label: "Tối giản", tags: ["MINIMAL"] },
   { value: "PRESS_FILM", label: "Báo cưới & Phim", tags: ["NEWSPRINT", "FILM", "VINTAGE"] },
-  { value: "ILLUSTRATED", label: "Không cần ảnh", tags: ["ILLUSTRATED"] },
+  { value: "ILLUSTRATED", label: "Không cần ảnh", tags: ["ILLUSTRATED", "TYPOGRAPHY"] },
   { value: "LUXURY", label: "Sang trọng", tags: ["LUXURY"] },
   { value: "ASTROLOGY", label: "Chiêm tinh", tags: [] },
 ];

@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@happywed/database";
-import {
-  createDefaultWeddingContent,
-  DEFAULT_THEME_CODE,
-  THEMES,
-  WeddingContentSchema,
-} from "@happywed/themes";
+import { createDefaultWeddingContent, WeddingContentSchema } from "@happywed/themes";
+import { DEFAULT_THEME_CODE, THEMES } from "@happywed/themes/registry";
 import { BuilderWorkspace } from "@/components/builder/BuilderWorkspace";
 import type { BuilderTheme } from "@/components/builder/types";
 import { requireSession } from "@/lib/auth";

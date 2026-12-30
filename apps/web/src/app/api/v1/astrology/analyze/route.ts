@@ -1,12 +1,9 @@
-import {
-  analyzeCouple,
-  rankThemesForCouple,
-  type ThemeMatchCandidate,
-} from "@happywed/astrology";
+import { analyzeCouple, rankThemesForCouple } from "@happywed/astrology";
 import { prisma } from "@happywed/database";
 import { THEMES } from "@happywed/themes/registry";
 import { z } from "zod";
 import { apiOk, handleApiError } from "@/lib/api-response";
+import { toCatalogThemes } from "@/lib/catalog";
 import { birthDateSchema } from "@/lib/validation";
 
 const analyzeSchema = z.object({
@@ -22,19 +19,38 @@ export async function POST(request: Request) {
     const synergy = analyzeCouple(groomDob, brideDob);
 
     const activeThemes = await prisma.theme
-      .findMany({ where: { isActive: true }, orderBy: { createdAt: "asc" } })
+      .findMany({
+        where: { isActive: true },
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          category: true,
+          tier: true,
+          previewImage: true,
+          elements: true,
+          nguHanh: true,
+          styleTags: true,
+        },
+      })
       .catch(() => []);
     // Before the database is seeded the tool still answers, with the themes as they ship
     const themes =
       activeThemes.length > 0
         ? activeThemes
-        : THEMES.map((theme) => ({
-            ...theme,
-            id: theme.code,
-            previewImage: `/themes/${theme.code}.webp`,
+        : THEMES.map(({ code, name, category, tier, elements, nguHanh, styleTags }) => ({
+            id: code,
+            code,
+            name,
+            category,
+            tier,
+            previewImage: `/themes/${code}.webp`,
+            elements,
+            nguHanh,
+            styleTags,
           }));
 
-    const recommendedThemes = rankThemesForCouple<ThemeMatchCandidate>(synergy, themes);
+    const recommendedThemes = rankThemesForCouple(synergy, toCatalogThemes(themes));
 
     return apiOk({
       synergy,
