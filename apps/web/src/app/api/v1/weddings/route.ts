@@ -1,24 +1,38 @@
 import { analyzePerson } from "@happywed/astrology";
-import { prisma } from "@happywed/database";
-import {
-  createDefaultWeddingContent,
-  OpeningStyleSchema,
-  SectionIdSchema,
-  type SectionId,
-} from "@happywed/themes";
+import { prisma, Prisma } from "@happywed/database";
+import { createDefaultWeddingContent } from "@happywed/themes";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
-import { slugifyVietnamese } from "@/lib/sanitize";
+import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
+import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
+import { parseThemeDefaults } from "@/lib/theme-defaults";
+import { birthDateSchema } from "@/lib/validation";
+
+function personNameSchema(message: string) {
+  return z
+    .string()
+    .max(100)
+    .transform((value) => sanitizePlainText(value, 100))
+    .pipe(z.string().min(1, message));
+}
 
 const createWeddingSchema = z.object({
   themeId: z.string().min(1),
-  groomName: z.string().min(1).max(100),
-  brideName: z.string().min(1).max(100),
-  groomDob: z.string().optional(),
-  brideDob: z.string().optional(),
+  groomName: personNameSchema("Vui lòng nhập tên Chú rể"),
+  brideName: personNameSchema("Vui lòng nhập tên Cô dâu"),
+  groomDob: birthDateSchema("Ngày sinh Chú rể không hợp lệ").optional(),
+  brideDob: birthDateSchema("Ngày sinh Cô dâu không hợp lệ").optional(),
   slug: z.string().min(3).max(64).optional(),
 });
+
+function slugConflict() {
+  return apiError("CONFLICT", "Đường dẫn thiệp (slug) này đã có người sử dụng.", 409);
+}
+
+async function isSlugTaken(slug: string): Promise<boolean> {
+  return (await prisma.wedding.count({ where: { slug } })) > 0;
+}
 
 export async function GET() {
   try {
@@ -56,19 +70,22 @@ export async function POST(request: Request) {
     const groomAstro = input.groomDob ? analyzePerson(input.groomDob) : null;
     const brideAstro = input.brideDob ? analyzePerson(input.brideDob) : null;
 
-    const baseSlug =
-      input.slug
-        ? slugifyVietnamese(input.slug)
-        : slugifyVietnamese(`${input.groomName}-${input.brideName}`);
-    const uniqueSlug = `${baseSlug || "wedding"}-${Math.random().toString(36).slice(2, 6)}`;
+    let slug: string;
+    if (input.slug) {
+      // A link the couple typed themselves is used as is, never silently altered
+      slug = slugifyVietnamese(input.slug);
+      if (!isUsableSlug(slug)) {
+        return apiError("VALIDATION_ERROR", "Đường dẫn thiệp (slug) này không dùng được.", 400);
+      }
+      if (await isSlugTaken(slug)) return slugConflict();
+    } else {
+      slug = suggestWeddingSlug(input.groomName, input.brideName);
+      if (!isUsableSlug(slug) || (await isSlugTaken(slug))) {
+        slug = `${slug || "wedding"}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+    }
 
-    const themeDefaults = (theme.defaultConfig ?? {}) as Record<string, unknown>;
-    const parsedOpening = OpeningStyleSchema.safeParse(themeDefaults.openingStyle);
-    const parsedOrder = z.array(SectionIdSchema).safeParse(themeDefaults.sectionOrder);
-    const parsedEnabled = z
-      .record(SectionIdSchema, z.boolean())
-      .safeParse(themeDefaults.enabledSections);
-
+    const themeDefaults = parseThemeDefaults(theme.defaultConfig);
     const contentJson = createDefaultWeddingContent({
       groomName: input.groomName,
       brideName: input.brideName,
@@ -76,18 +93,14 @@ export async function POST(request: Request) {
         groomAstro && brideAstro
           ? `${groomAstro.zodiac.nameVi} (${groomAstro.eastern.nguHanhVi}) × ${brideAstro.zodiac.nameVi} (${brideAstro.eastern.nguHanhVi})`
           : undefined,
-      colorPalette: themeDefaults.colorPalette as Record<string, string> | undefined,
-      fonts: themeDefaults.fonts as Record<string, string> | undefined,
-      openingStyle: parsedOpening.success ? parsedOpening.data : undefined,
-      sectionOrder: parsedOrder.success ? (parsedOrder.data as SectionId[]) : undefined,
-      enabledSections: parsedEnabled.success ? parsedEnabled.data : undefined,
+      ...themeDefaults,
     });
 
     const wedding = await prisma.wedding.create({
       data: {
         userId: session.user.id,
         themeId: theme.id,
-        slug: uniqueSlug,
+        slug,
         groomName: input.groomName,
         groomDob: input.groomDob ? new Date(input.groomDob) : null,
         groomZodiac: groomAstro?.zodiac.sign,
@@ -105,6 +118,10 @@ export async function POST(request: Request) {
 
     return apiOk(wedding, 201);
   } catch (error) {
+    // Two requests can pass the availability check at once; the unique index has the last word
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return slugConflict();
+    }
     return handleApiError(error);
   }
 }

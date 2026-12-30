@@ -2,10 +2,11 @@ import { analyzeCouple, rankThemesForCouple } from "@happywed/astrology";
 import { prisma } from "@happywed/database";
 import { z } from "zod";
 import { apiOk, handleApiError } from "@/lib/api-response";
+import { birthDateSchema } from "@/lib/validation";
 
 const analyzeSchema = z.object({
-  groomDob: z.string().min(8, "Ngày sinh Chú rể không hợp lệ"),
-  brideDob: z.string().min(8, "Ngày sinh Cô dâu không hợp lệ"),
+  groomDob: birthDateSchema("Ngày sinh Chú rể không hợp lệ"),
+  brideDob: birthDateSchema("Ngày sinh Cô dâu không hợp lệ"),
 });
 
 export async function POST(request: Request) {

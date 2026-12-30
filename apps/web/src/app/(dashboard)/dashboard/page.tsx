@@ -1,62 +1,111 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
+import { redirect } from "next/navigation";
+import { Plus } from "lucide-react";
+import { prisma } from "@happywed/database";
+import { CeremonyModeSchema } from "@happywed/themes";
+import { Button, Card } from "@happywed/ui";
+import { WeddingCard, type WeddingCardData } from "@/components/dashboard/WeddingCard";
+import { requireSession } from "@/lib/auth";
 
-export default function CoupleDashboardPage() {
+export const metadata: Metadata = { title: "Dashboard" };
+
+async function loadWeddings(userId: string): Promise<WeddingCardData[]> {
+  const weddings = await prisma.wedding.findMany({
+    where: { userId },
+    select: {
+      id: true,
+      slug: true,
+      status: true,
+      packageTier: true,
+      groomName: true,
+      brideName: true,
+      contentJson: true,
+      updatedAt: true,
+      theme: { select: { name: true, previewImage: true } },
+      _count: { select: { guests: true, wishes: true } },
+    },
+    orderBy: { updatedAt: "desc" },
+  });
+
+  return weddings.map(({ contentJson, theme, _count, ...wedding }) => {
+    const content = contentJson as { ceremonyMode?: unknown } | null;
+    return {
+      ...wedding,
+      ceremonyMode: CeremonyModeSchema.catch("COMBINED").parse(content?.ceremonyMode),
+      themeName: theme.name,
+      previewImage: theme.previewImage,
+      guestCount: _count.guests,
+      wishCount: _count.wishes,
+    };
+  });
+}
+
+export default async function CoupleDashboardPage() {
+  const session = await requireSession();
+  if (!session) redirect("/login?callbackUrl=%2Fdashboard");
+
+  const weddings = await loadWeddings(session.user.id);
+  const stats = [
+    { label: "Tổng số thiệp", value: weddings.length },
+    { label: "Đã xuất bản", value: weddings.filter((w) => w.status === "PUBLISHED").length },
+    { label: "Tổng khách mời", value: weddings.reduce((sum, w) => sum + w.guestCount, 0) },
+    { label: "Tổng lời chúc", value: weddings.reduce((sum, w) => sum + w.wishCount, 0) },
+  ];
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Badge variant="outline">Couple Workspace</Badge>
-          <h1 className="mt-2 text-3xl font-light [font-family:var(--font-display-serif)]">
-            Quản Trị Thiệp Cưới &amp; Khách Mời
+          <h1 className="text-3xl font-light sm:text-4xl [font-family:var(--font-display-serif)]">
+            Thiệp cưới của bạn
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Quản lý bản nháp, danh sách khách mời cá nhân hóa (?g=code), thống kê RSVP và đơn thanh toán QR.
+            Chỉnh sửa, xem trước và tách thiệp riêng cho Nhà Trai, Nhà Gái.
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/astrology">Gợi ý Cung &amp; Mệnh</Link>
+        {weddings.length > 0 && (
+          <Button asChild>
+            <Link href="/dashboard/new">
+              <Plus className="h-4 w-4" /> Tạo thiệp mới
+            </Link>
           </Button>
-          <Button size="sm" asChild>
-            <Link href="/builder/demo">Mở Hybrid Builder</Link>
+        )}
+      </div>
+
+      <dl className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        {stats.map((stat) => (
+          <Card key={stat.label} className="flex flex-col-reverse p-4 sm:p-5">
+            <dt className="text-xs text-stone-500 sm:text-sm">{stat.label}</dt>
+            <dd className="text-3xl font-light tabular-nums">
+              {stat.value}
+            </dd>
+          </Card>
+        ))}
+      </dl>
+
+      {weddings.length === 0 ? (
+        <Card className="px-6 py-14 text-center">
+          <h2 className="text-2xl font-light [font-family:var(--font-display-serif)]">
+            Bắt đầu tấm thiệp đầu tiên
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">
+            Nhập tên và ngày sinh của hai bạn, HappyWed sẽ gợi ý mẫu hợp Cung &amp; Mệnh. Bản nháp
+            hoàn toàn miễn phí.
+          </p>
+          <Button className="mt-6" asChild>
+            <Link href="/dashboard/new">
+              <Plus className="h-4 w-4" /> Tạo thiệp mới
+            </Link>
           </Button>
+        </Card>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {weddings.map((wedding) => (
+            <WeddingCard key={wedding.id} wedding={wedding} />
+          ))}
         </div>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Thiệp của bạn</CardTitle>
-            <CardDescription>Quản lý thiệp gộp hoặc nhân bản tách riêng Nhà Trai / Nhà Gái.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button size="sm" variant="outline" asChild>
-              <Link href="/builder/demo">Chỉnh sửa bản mẫu</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Danh sách Khách mời &amp; RSVP</CardTitle>
-            <CardDescription>Import Excel/CSV, sinh link cá nhân hóa và copy lời mời Zalo.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-stone-500">API sẵn sàng: POST /api/v1/weddings/:id/guests/import</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Xuất bản &amp; Thanh toán QR</CardTitle>
-            <CardDescription>Nâng cấp Signature/Couture, upload ảnh bill và theo dõi trạng thái duyệt.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-stone-500">API sẵn sàng: POST /api/v1/orders</p>
-          </CardContent>
-        </Card>
-      </div>
+      )}
     </div>
   );
 }
