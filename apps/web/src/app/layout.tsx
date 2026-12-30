@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import {
+  Allison,
   Be_Vietnam_Pro,
   Cormorant_Garamond,
-  Dancing_Script,
-  Patrick_Hand,
+  Noto_Serif_Display,
+  Pinyon_Script,
   Playfair_Display,
   Plus_Jakarta_Sans,
-  Prata,
 } from "next/font/google";
 import "./globals.css";
 
@@ -17,44 +17,49 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["vietnamese", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+// From here on only some themes use the font: not preloaded, so other pages do not pay for it
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["vietnamese", "latin"],
   variable: "--font-jakarta",
   display: "swap",
-});
-
-const cormorantGaramond = Cormorant_Garamond({
-  subsets: ["vietnamese", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-cormorant",
-  display: "swap",
+  preload: false,
 });
 
 const playfairDisplay = Playfair_Display({
   subsets: ["vietnamese", "latin"],
   variable: "--font-playfair",
   display: "swap",
+  preload: false,
 });
 
-const prata = Prata({
+const notoSerifDisplay = Noto_Serif_Display({
   subsets: ["vietnamese", "latin"],
-  weight: "400",
-  variable: "--font-prata",
-  display: "swap",
-});
-
-// Handwriting of a few themes: not preloaded, so other pages do not pay for it
-const dancingScript = Dancing_Script({
-  subsets: ["vietnamese", "latin"],
-  variable: "--font-dancing",
+  style: ["normal", "italic"],
+  variable: "--font-noto-display",
   display: "swap",
   preload: false,
 });
 
-const patrickHand = Patrick_Hand({
+const pinyonScript = Pinyon_Script({
   subsets: ["vietnamese", "latin"],
   weight: "400",
-  variable: "--font-patrick",
+  variable: "--font-pinyon",
+  display: "swap",
+  preload: false,
+});
+
+const allison = Allison({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-allison",
   display: "swap",
   preload: false,
 });
@@ -64,9 +69,9 @@ const FONT_VARIABLES = [
   plusJakartaSans,
   cormorantGaramond,
   playfairDisplay,
-  prata,
-  dancingScript,
-  patrickHand,
+  notoSerifDisplay,
+  pinyonScript,
+  allison,
 ]
   .map((font) => font.variable)
   .join(" ");

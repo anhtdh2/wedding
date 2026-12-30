@@ -22,7 +22,7 @@ test("an invitation saved before this version opens with nothing changed", () =>
 });
 
 test("the openings of older invitations are still accepted", () => {
-  for (const openingStyle of ["ENVELOPE", "WAX_SEAL", "STAR_MAP", "NONE", "CURTAIN"]) {
+  for (const openingStyle of ["ENVELOPE", "WAX_SEAL", "STAR_MAP", "NONE", "CURTAIN", "MIRROR"]) {
     const parsed = WeddingContentSchema.parse({ ...loadOldContent(), openingStyle });
     assert.equal(parsed.openingStyle, openingStyle);
   }

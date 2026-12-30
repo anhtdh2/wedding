@@ -7,44 +7,35 @@ const CORNERS = [
   "bottom-0 left-0 -rotate-90",
 ];
 
-/** A double border whose corners are Indochine fretwork, laid over the nearest positioned parent. */
-export function FretFrame({ className = "text-(--hw-accent)" }: { className?: string }) {
+/** Two hairlines whose corners curve inward, like an old printed card. Laid over the nearest positioned parent. */
+export function CardFrame({ className = "text-(--hw-accent)" }: { className?: string }) {
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-3 ${className}`}>
-      <div className="absolute inset-0 border border-current" />
-      <div className="absolute inset-1.5 border border-current opacity-60" />
+      <span className="absolute inset-x-6 top-0 h-px bg-current" />
+      <span className="absolute inset-x-6 bottom-0 h-px bg-current" />
+      <span className="absolute inset-y-6 left-0 w-px bg-current" />
+      <span className="absolute inset-y-6 right-0 w-px bg-current" />
+      <span className="absolute inset-x-8 top-1.5 h-px bg-current opacity-45" />
+      <span className="absolute inset-x-8 bottom-1.5 h-px bg-current opacity-45" />
+      <span className="absolute inset-y-8 left-1.5 w-px bg-current opacity-45" />
+      <span className="absolute inset-y-8 right-1.5 w-px bg-current opacity-45" />
       {CORNERS.map((position) => (
         <svg
           key={position}
-          viewBox="0 0 56 56"
+          viewBox="0 0 32 32"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.5"
-          className={`absolute h-14 w-14 ${position}`}
+          className={`absolute h-8 w-8 ${position}`}
         >
-          <path d="M14 56V14H56M14 30H30V14M21 21H37V37H21ZM30 46V30H46" />
+          <path d="M24 .5A23.5 23.5 0 0 1 .5 24" />
+          <path d="M32 6.5A25.5 25.5 0 0 1 6.5 32" opacity="0.45" />
         </svg>
       ))}
     </div>
   );
 }
 
-const HALF_JOY = "M4 9H40M22 1V18M9 18H35M11 26H33V37H11ZM15 43V51M29 43V51M9 60H35V78H9Z";
-
-/** Song hỷ, the double happiness of Vietnamese weddings. */
+/** Song hỷ, the double happiness of Vietnamese weddings. Set its height; it is square. */
 export function DoubleJoy({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 88 80"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="4"
-      className={className}
-    >
-      <path d={HALF_JOY} />
-      <path d={HALF_JOY} transform="translate(44 0)" />
-      <path d="M1 52H87" />
-    </svg>
-  );
+  return <span aria-hidden="true" className={`hw-joy block aspect-square bg-current ${className}`} />;
 }

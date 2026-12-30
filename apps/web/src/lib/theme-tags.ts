@@ -13,6 +13,8 @@ export const THEME_STYLE_TAGS = [
   "VINTAGE",
   "TRADITIONAL",
   "DESTINATION",
+  "ROMANTIC",
+  "ILLUSTRATED",
 ] as const;
 
 export const THEME_TAG_LABELS: Record<string, string> = {
@@ -36,4 +38,6 @@ export const THEME_TAG_LABELS: Record<string, string> = {
   VINTAGE: "Hoài cổ",
   TRADITIONAL: "Truyền thống",
   DESTINATION: "Du lịch",
+  ROMANTIC: "Lãng mạn",
+  ILLUSTRATED: "Tranh vẽ",
 };

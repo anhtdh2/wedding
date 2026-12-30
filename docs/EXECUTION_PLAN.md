@@ -164,7 +164,7 @@ flowchart LR
 
 ### MILESTONE 5: Kiểm Thử Zalo/Mobile, Bảo Mật, Tối Ưu Hiệu Năng & Go-Live (`v1.0.0-launch` — Tuần 7–8)
 
-> **Trạng thái:** phần kỹ thuật xong ở Đợt 5A (`v0.6.0`: 10 mẫu, trang chủ, giá mới) và Đợt 5B. Việc còn lại nằm trong [danh sách trước khi mở bán](DEPLOYMENT_GUIDE.md#8-danh-sách-trước-khi-mở-bán).
+> **Trạng thái:** phần kỹ thuật xong ở Đợt 5A (`v0.6.0`: 10 mẫu, trang chủ, giá mới) và Đợt 5B. Đợt 6 làm lại toàn bộ mỹ thuật và nâng kho lên 25 mẫu; ảnh xem trước tạo bằng `scripts/art/previews.mjs`. Việc còn lại nằm trong [danh sách trước khi mở bán](DEPLOYMENT_GUIDE.md#8-danh-sách-trước-khi-mở-bán).
 
 **Mục tiêu:** Đảm bảo hệ thống chịu tải tốt trong ngày cưới thật, hiển thị hoàn hảo trên Zalo/Messenger và sẵn sàng nhận khách hàng trả tiền.
 
@@ -190,7 +190,7 @@ flowchart LR
      - **Redis:** Upstash Redis (region Singapore `ap-southeast-1` cho độ trễ thấp tại Việt Nam).
      - **Media Storage:** Cloudflare R2 + Custom CDN Domain.
    - [ ] Thiết lập Observability: **Sentry** (error tracking), Uptime Monitor (`/api/v1/health`), Google Analytics / PostHog.
-   - [x] Nội dung thương mại: Điều khoản sử dụng (`/terms`), Chính sách bảo mật (`/privacy`), ảnh demo cho 10 mẫu, trang 404 và trang lỗi, `robots.txt`, `sitemap.xml`.
+   - [x] Nội dung thương mại: Điều khoản sử dụng (`/terms`), Chính sách bảo mật (`/privacy`), ảnh demo cho 25 mẫu, trang 404 và trang lỗi, `robots.txt`, `sitemap.xml`.
    - [ ] *(Chủ dự án)* Điền hotline / Zalo OA (`SUPPORT_PHONE`, `SUPPORT_EMAIL`), nhờ người am hiểu pháp luật đọc hai trang pháp lý, viết hướng dẫn tạo thiệp.
    - [ ] *(Chủ dự án)* Chạy **Soft Launch (Beta)** với 5–10 cặp đôi thật, thu thập phản hồi sửa lỗi trước khi mở bán rộng rãi (`v1.0.0`).
 

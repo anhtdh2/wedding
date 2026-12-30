@@ -78,9 +78,9 @@ export const FONT_PAIRINGS: Array<{ fonts: Fonts; note: string }> = [
   { fonts: { display: "Cormorant Garamond", body: "Plus Jakarta Sans" }, note: "Thanh, hiện đại" },
   { fonts: { display: "Playfair Display", body: "Be Vietnam Pro" }, note: "Sang trọng, rõ nét" },
   { fonts: { display: "Playfair Display", body: "Plus Jakarta Sans" }, note: "Trang nhã, gọn" },
-  { fonts: { display: "Prata", body: "Plus Jakarta Sans" }, note: "Tạp chí, tương phản cao" },
-  { fonts: { display: "Prata", body: "Be Vietnam Pro" }, note: "Thời trang, đậm nét" },
-  { fonts: { display: "Dancing Script", body: "Be Vietnam Pro" }, note: "Chữ viết tay mềm" },
+  { fonts: { display: "Noto Serif Display", body: "Plus Jakarta Sans" }, note: "Tạp chí, nét mảnh" },
+  { fonts: { display: "Noto Serif Display", body: "Be Vietnam Pro" }, note: "Thời trang, thanh thoát" },
+  { fonts: { display: "Pinyon Script", body: "Be Vietnam Pro" }, note: "Chữ ký thư pháp" },
 ];
 
 export const OPENING_STYLES: Array<{ value: OpeningStyle; label: string }> = [
@@ -88,6 +88,7 @@ export const OPENING_STYLES: Array<{ value: OpeningStyle; label: string }> = [
   { value: "ENVELOPE", label: "Phong bì" },
   { value: "STAR_MAP", label: "Bầu trời sao" },
   { value: "CURTAIN", label: "Rèm nhung" },
+  { value: "MIRROR", label: "Gương xưa" },
   { value: "NONE", label: "Mở ngay" },
 ];
 

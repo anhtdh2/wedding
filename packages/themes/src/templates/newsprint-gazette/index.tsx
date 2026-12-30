@@ -8,6 +8,7 @@ import { FamilyColumns } from "../../shared/FamilyColumns";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
@@ -47,7 +48,7 @@ function FrontPage() {
   const date = getVietnamDateParts(weddingDateIso);
 
   return (
-    <section className="px-5 pt-5 pb-8">
+    <section className="px-5 pt-16 pb-8">
       <header className="text-center">
         <div className="flex justify-between text-[11px]">
           <span>{date ? `${date.weekday}, ${date.day}/${date.month}/${date.year}` : weddingDateLabel}</span>
@@ -324,11 +325,7 @@ const SECTIONS: ThemeSections = {
 };
 
 const SEAL = {
-  art: (
-    <span className="hw-wax hw-display flex h-full w-full items-center justify-center rounded-full bg-(--hw-accent) text-5xl font-black text-(--hw-bg)">
-      Hỷ
-    </span>
-  ),
+  art: <Seal motif="ampersand" waxClassName="bg-(--hw-accent)" />,
   doorArt: (
     <div className="absolute inset-4 border-4 border-double border-(--hw-text)/60" />
   ),

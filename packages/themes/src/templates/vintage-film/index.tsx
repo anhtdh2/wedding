@@ -4,50 +4,20 @@ import * as React from "react";
 import { getVietnamDateParts } from "../../shared/calendar";
 import { DressCode } from "../../shared/DressCode";
 import { InvitationShell, useInvitation, type ThemeSections } from "../../shared/InvitationShell";
+import { CoverPhoto } from "../../shared/kit";
 import { Reveal } from "../../shared/motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "../../shared/parts";
+import { Seal } from "../../shared/Seal";
 import { useCountdown } from "../../shared/use-countdown";
 import { useGuestbook } from "../../shared/use-guestbook";
 import { WeddingCalendar } from "../../shared/WeddingCalendar";
 import type { WeddingThemeProps } from "../../types";
 
-/** Thước Phim 35mm: a roll of film and a box of Polaroids on kraft paper, captioned by hand. */
+/** Thước Phim 35mm: sun-warm prints fresh from the lab on cream paper, dated by the camera, captioned by hand. */
 
-const HEADING = "hw-hand text-center text-[clamp(2.1rem,9.6cqw,3rem)] leading-[1.2] text-balance";
+const HEADING =
+  "hw-display text-center text-[clamp(2rem,9.2cqw,3rem)] leading-[1.25] italic text-balance";
 const TILTS = ["-rotate-2", "rotate-3", "rotate-1", "-rotate-3"];
-
-/** A length of film: sprocket holes down both edges, frame numbers printed between them. */
-function FilmStrip({
-  children,
-  firstFrame,
-  className = "",
-}: {
-  children: React.ReactNode;
-  firstFrame: number;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`relative bg-(--hw-primary) px-9 text-(--hw-on-primary) shadow-2xl ${className}`}
-    >
-      <span aria-hidden="true" className="hw-sprockets absolute inset-y-0 left-2.5 w-3 rounded-xs" />
-      <span aria-hidden="true" className="hw-sprockets absolute inset-y-0 right-2.5 w-3 rounded-xs" />
-      <div className="space-y-2.5 py-2.5">
-        {React.Children.toArray(children).map((frame, index) => (
-          <div key={index} className="relative">
-            {frame}
-            <span
-              aria-hidden="true"
-              className="absolute bottom-3 left-full ml-[-1px] w-2.5 text-[8px] leading-none opacity-60 [writing-mode:vertical-rl]"
-            >
-              {firstFrame + index}A ▸ HW 400
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function Polaroid({
   children,
@@ -59,61 +29,55 @@ function Polaroid({
   className?: string;
 }) {
   return (
-    <figure className={`bg-white p-2.5 pb-3 text-stone-800 shadow-xl ${className}`}>
+    <figure
+      className={`bg-[#FFFDF8] p-2.5 pb-3 text-stone-800 shadow-[0_16px_30px_-14px_rgb(60_30_10/0.45)] ${className}`}
+    >
       {children}
-      <figcaption className="hw-hand flex min-h-11 items-center justify-center pt-1 text-center text-lg leading-tight">
+      <figcaption className="hw-hand flex min-h-11 items-center justify-center pt-1 text-center text-xl leading-tight">
         {caption}
       </figcaption>
     </figure>
   );
 }
 
-function Tape({ className = "" }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`absolute z-10 h-6 w-20 bg-(--hw-accent)/35 shadow-sm ${className}`}
-    />
-  );
+/** "11 04 '27", as cameras of the nineties printed it. */
+function toStamp(iso: string): string {
+  const date = getVietnamDateParts(iso);
+  return date ? `${date.day} ${date.month} '${date.year.slice(-2)}` : "";
 }
 
 function Hero() {
   const { data, guest } = useInvitation();
-  const { groomName, brideName, coverImageUrl, weddingDateLabel, tagline, astrologyBadge } =
-    data.heroData;
+  const { groomName, brideName, coverImageUrl, weddingDateIso, tagline, astrologyBadge } = data.heroData;
 
   return (
-    <section className="relative min-h-(--hw-screen) overflow-hidden pb-14">
-      <FilmStrip firstFrame={1} className="mx-auto min-h-(--hw-screen) w-[86%] max-w-[420px]">
-        <div className="flex flex-col items-center justify-center rounded-sm bg-black/25 px-3 py-8 text-center">
-          <p className="text-sm opacity-80">Một cuộn phim của</p>
-          <h1 className="hw-hand mt-1 text-[clamp(2.4rem,11.5cqw,3.75rem)] leading-[1.12]">
-            <span className="block">{groomName}</span>
-            <span className="block text-[0.6em] opacity-80">và</span>
-            <span className="block">{brideName}</span>
-          </h1>
+    <section className="relative flex min-h-(--hw-screen) flex-col justify-between overflow-hidden px-5 pt-6 pb-8 text-center">
+      <Reveal
+        isFirstScreen
+        className="relative h-[calc(var(--hw-screen)*0.62)] bg-[#FFFDF8] p-3 shadow-[0_26px_44px_-22px_rgb(60_30_10/0.55)]"
+      >
+        <div className="relative h-full overflow-hidden">
+          {coverImageUrl ? (
+            <CoverPhoto className="hw-breathe h-full w-full object-[50%_30%] contrast-[1.06] saturate-[0.9] sepia-[0.22]" />
+          ) : (
+            <div className="h-full bg-linear-to-br from-[#E8B777] to-[#A5552C]" />
+          )}
+          <div className="hw-light-leak pointer-events-none absolute inset-0" />
+          <p className="hw-date-stamp absolute right-4 bottom-3 text-lg">{toStamp(weddingDateIso)}</p>
         </div>
-        {coverImageUrl ? (
-          <div className="aspect-[4/5] overflow-hidden rounded-sm">
-            <img
-              src={coverImageUrl}
-              alt={`${groomName} và ${brideName}`}
-              fetchPriority="high"
-              className="h-full w-full object-cover contrast-105 saturate-[0.85] sepia-[0.22]"
-            />
-          </div>
-        ) : (
-          <div className="flex aspect-[4/5] items-center justify-center rounded-sm bg-(--hw-accent)">
-            <span className="hw-hand text-6xl text-(--hw-bg)">♥</span>
-          </div>
-        )}
-        <div className="rounded-sm bg-black/25 px-3 py-7 text-center">
-          <p className="hw-hand text-3xl leading-none">{weddingDateLabel}</p>
-          {guest && <p className="mt-4 text-base font-medium">Mời {guest.name}</p>}
-          <p className="mx-auto mt-1 max-w-[28ch] text-sm leading-relaxed opacity-85">{tagline}</p>
-          {astrologyBadge && <p className="mt-2 text-xs opacity-75">{astrologyBadge}</p>}
-        </div>
-      </FilmStrip>
+      </Reveal>
+
+      <Reveal isFirstScreen delay={0.25} className="relative">
+        <h1 className="hw-display text-[clamp(2.3rem,11cqw,3.8rem)] leading-[1.16] italic">
+          <span className="block">{groomName}</span>
+          <span className="-my-1 block text-[0.5em] text-(--hw-accent)">&amp;</span>
+          <span className="block">{brideName}</span>
+        </h1>
+        <p className="mx-auto mt-3 max-w-[32ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
+          {guest ? `Mời ${guest.name}` : tagline}
+        </p>
+        {astrologyBadge && <p className="mt-1 text-xs text-(--hw-muted)">{astrologyBadge}</p>}
+      </Reveal>
     </section>
   );
 }
@@ -145,7 +109,6 @@ function Countdown() {
       </p>
 
       <div className="relative mx-auto mt-12 max-w-sm -rotate-1 bg-(--hw-surface) px-5 pt-8 pb-5 shadow-xl">
-        <Tape className="-top-3 left-1/2 -ml-10 rotate-2" />
         <WeddingCalendar
           marker="ring"
           markerClassName="text-(--hw-accent)"
@@ -168,7 +131,6 @@ function LoveStory() {
             <article className="mx-auto max-w-sm">
               {chapter.imageUrl && (
                 <div className="relative">
-                  <Tape className="-top-3 left-1/2 -ml-10 -rotate-3" />
                   <Polaroid caption={chapter.dateLabel} className={TILTS[index % TILTS.length]}>
                     <img
                       src={chapter.imageUrl}
@@ -194,53 +156,40 @@ function LoveStory() {
   );
 }
 
-/** Each ceremony is a scene, announced on a clapperboard. */
 function EventInfo() {
   const { events, filter } = useCeremonies();
   return (
     <section className="px-6 py-14">
-      <h2 className={HEADING}>Lịch quay</h2>
+      <h2 className={HEADING}>Ngày bấm máy</h2>
       <SideFilter
         filter={filter}
         className="mt-5 flex justify-center gap-2"
-        tabClassName="rounded-sm border-2 px-3"
-        activeClassName="border-(--hw-primary) bg-(--hw-primary) text-(--hw-on-primary)"
-        idleClassName="border-(--hw-text)/30 text-(--hw-muted)"
+        tabClassName="border-b px-2"
+        activeClassName="border-(--hw-accent)"
+        idleClassName="border-transparent text-(--hw-muted)"
       />
       <div className="mt-8 space-y-10">
-        {events.map(({ event, index }, position) => {
+        {events.map(({ event, index }) => {
           const date = getVietnamDateParts(event.dateIso);
           return (
             <Reveal key={index} className="mx-auto max-w-md">
-              <div
-                aria-hidden="true"
-                className="h-9 origin-bottom-left -rotate-3 rounded-t-md bg-(--hw-primary) [background-image:repeating-linear-gradient(115deg,var(--hw-on-primary)_0_26px,transparent_26px_52px)]"
-              />
-              <div className="rounded-b-md bg-(--hw-primary) px-6 pt-6 pb-6 text-(--hw-on-primary) shadow-xl">
-                <div className="grid grid-cols-3 divide-x divide-current/30 border-b border-current/30 pb-4 text-center">
-                  {[
-                    { label: "Cảnh", value: position + 1 },
-                    { label: "Ngày", value: date ? `${date.day}/${date.month}` : "" },
-                    { label: "Giờ", value: date?.time },
-                  ].map((cell) => (
-                    <p key={cell.label}>
-                      <span className="block text-xs opacity-75">{cell.label}</span>
-                      <span className="hw-hand block text-3xl leading-tight">{cell.value}</span>
-                    </p>
-                  ))}
-                </div>
-                <h3 className="hw-hand mt-4 text-3xl leading-tight">{event.title}</h3>
+              <div className="bg-(--hw-surface) px-6 py-8 text-center shadow-[0_16px_30px_-16px_rgb(60_30_10/0.45)]">
+                <p className="hw-display text-6xl leading-none text-(--hw-accent) italic">{date?.day}</p>
+                <p className="mt-2 text-sm text-(--hw-muted)">
+                  {date?.weekday}, tháng {date?.month}
+                </p>
+                <h3 className="hw-display mt-4 text-3xl leading-snug italic">{event.title}</h3>
                 <p className="mt-2 text-sm">{event.timeLabel}</p>
                 {event.lunarDateLabel && (
-                  <p className="text-sm opacity-75">Âm lịch: {event.lunarDateLabel}</p>
+                  <p className="text-sm text-(--hw-muted)">Âm lịch: {event.lunarDateLabel}</p>
                 )}
                 <p className="mt-3 text-sm font-semibold">{event.venueName}</p>
-                <p className="text-sm leading-relaxed opacity-85">{event.address}</p>
+                <p className="text-sm leading-relaxed text-(--hw-muted)">{event.address}</p>
                 <EventActions
                   event={event}
                   index={index}
-                  className="mt-4 flex flex-wrap gap-2"
-                  linkClassName="rounded-sm border border-current/50 px-3"
+                  className="mt-4 flex flex-wrap justify-center gap-x-5"
+                  linkClassName="text-(--hw-accent)"
                 />
               </div>
             </Reveal>
@@ -274,22 +223,18 @@ function Gallery() {
 function Rsvp() {
   const { openRsvp } = useInvitation();
   return (
-    <section className="py-14">
-      <FilmStrip firstFrame={24} className="mx-auto w-[86%] max-w-[420px]">
-        <div className="rounded-sm bg-black/25 px-5 py-12 text-center">
-          <h2 className="hw-hand text-4xl leading-tight text-balance">Cảnh cuối còn thiếu bạn</h2>
-          <p className="mx-auto mt-3 max-w-[28ch] text-sm leading-relaxed opacity-85">
-            Báo tụi mình biết bạn có tới không nhé, để còn chừa chỗ trong khung hình.
-          </p>
-          <button
-            type="button"
-            onClick={openRsvp}
-            className="mt-6 min-h-12 rounded-sm bg-(--hw-accent) px-7 text-sm font-semibold text-(--hw-bg)"
-          >
-            Xác nhận tham dự
-          </button>
-        </div>
-      </FilmStrip>
+    <section className="px-7 py-24 text-center">
+      <h2 className={HEADING}>Khung hình này còn thiếu bạn</h2>
+      <p className="mx-auto mt-3 max-w-[30ch] text-sm leading-relaxed text-(--hw-muted)">
+        Báo tụi mình biết bạn có tới không nhé, để còn chừa chỗ trong ảnh chung.
+      </p>
+      <button
+        type="button"
+        onClick={openRsvp}
+        className="mt-7 min-h-12 rounded-full bg-(--hw-accent) px-9 text-sm font-medium text-(--hw-surface)"
+      >
+        Xác nhận tham dự
+      </button>
     </section>
   );
 }
@@ -322,23 +267,17 @@ function GuestbookSection() {
   );
 }
 
-/** A film canister. */
 function WeddingGift() {
   const { openGift } = useInvitation();
   return (
-    <section className="px-6 pt-6 pb-20 text-center">
-      <button type="button" onClick={openGift} className="relative mx-auto block w-44">
-        <span className="mx-auto block h-4 w-12 rounded-t-sm bg-(--hw-primary)" />
-        <span className="block h-4 rounded-t-md bg-(--hw-primary)" />
-        <span className="block bg-(--hw-accent) px-3 py-9 text-(--hw-bg)">
-          <span className="hw-hand block text-3xl leading-tight">Mừng cưới</span>
-          <span className="block text-sm">Chạm để xem mã QR</span>
-        </span>
-        <span className="block h-4 rounded-b-md bg-(--hw-primary)" />
-        <span className="absolute top-14 left-full h-24 w-14 bg-(--hw-primary)">
-          <span className="absolute inset-x-1.5 top-2 h-2 border-x-6 border-(--hw-bg) opacity-80" />
-          <span className="absolute inset-x-1.5 bottom-2 h-2 border-x-6 border-(--hw-bg) opacity-80" />
-        </span>
+    <section className="px-7 pt-6 pb-24 text-center">
+      <button type="button" onClick={openGift} className="mx-auto block w-64 -rotate-2">
+        <Polaroid caption="Chạm để xem mã QR">
+          <span className="relative flex aspect-square items-center justify-center overflow-hidden bg-linear-to-br from-[#E8B777] to-[#A5552C]">
+            <span className="hw-light-leak absolute inset-0" />
+            <span className="hw-display relative text-4xl text-white italic">Mừng cưới</span>
+          </span>
+        </Polaroid>
       </button>
     </section>
   );
@@ -355,35 +294,18 @@ const SECTIONS: ThemeSections = {
   weddingGift: WeddingGift,
 };
 
-const REEL_HOLES = Array.from({ length: 5 }, (_, i) => {
-  const angle = (i / 5) * Math.PI * 2 - Math.PI / 2;
-  return { cx: 50 + Math.cos(angle) * 26, cy: 50 + Math.sin(angle) * 26 };
-});
-
 const SEAL = {
-  // A film reel
-  art: (
-    <span className="hw-wax block h-full w-full rounded-full bg-(--hw-primary)">
-      <svg viewBox="0 0 100 100" className="h-full w-full text-(--hw-bg)" fill="currentColor">
-        {REEL_HOLES.map((hole, index) => (
-          <circle key={index} cx={hole.cx.toFixed(1)} cy={hole.cy.toFixed(1)} r="10" />
-        ))}
-        <circle cx="50" cy="50" r="5" />
-      </svg>
-    </span>
-  ),
-  doorArt: (
-    <>
-      <span className="absolute inset-y-0 left-0 w-10 bg-(--hw-primary)">
-        <span className="hw-sprockets absolute inset-y-0 left-3 w-4 rounded-xs" />
-      </span>
-      <span className="absolute inset-y-0 right-0 w-10 bg-(--hw-primary)">
-        <span className="hw-sprockets absolute inset-y-0 right-3 w-4 rounded-xs" />
-      </span>
-    </>
-  ),
+  art: <Seal motif="wreath" waxClassName="bg-(--hw-accent)" />,
+  doorArt: <div className="hw-paper absolute inset-0" />,
 };
 
 export function VintageFilmTheme(props: WeddingThemeProps) {
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
+  return (
+    <InvitationShell
+      {...props}
+      sections={SECTIONS}
+      seal={SEAL}
+      backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}
+    />
+  );
 }
