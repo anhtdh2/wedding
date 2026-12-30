@@ -34,18 +34,14 @@ loadRootEnvFile(path.join(repoRoot, ".env"));
 
 const nextConfig: NextConfig = {
   // Opt-in, for the Docker image: `next start` does not work with a standalone build
-  ...(process.env.STANDALONE_BUILD === "true"
-    ? {
-        output: "standalone",
-        outputFileTracingRoot: repoRoot,
-        // Loaded by path at run time, so Next.js does not see that it is needed
-        outputFileTracingIncludes: {
-          "/**": [
-            "../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/*.so.node",
-          ],
-        },
-      }
-    : {}),
+  ...(process.env.STANDALONE_BUILD === "true" ? { output: "standalone" } : {}),
+  outputFileTracingRoot: repoRoot,
+  // Prisma query engines are loaded by path at runtime (both Docker standalone & Vercel Lambdas)
+  outputFileTracingIncludes: {
+    "/**": [
+      "../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/*.so.node",
+    ],
+  },
   transpilePackages: [
     "@happywed/ui",
     "@happywed/themes",
