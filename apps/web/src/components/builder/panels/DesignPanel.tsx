@@ -1,0 +1,153 @@
+"use client";
+
+import { Play } from "lucide-react";
+import type { WeddingContent } from "@happywed/themes";
+import { Badge, Button } from "@happywed/ui";
+import {
+  FONT_PAIRINGS,
+  isSamePalette,
+  NGU_HANH_PALETTES,
+  OPENING_STYLES,
+  type PalettePreset,
+} from "@/lib/design-presets";
+import { getThemeTierLabel } from "@/lib/package-tiers";
+import { ChoiceTile, PanelHeading } from "../fields";
+import type { BuilderTheme, ContentPanelProps } from "../types";
+
+const FONT_VARIABLES: Record<string, string> = {
+  "Cormorant Garamond": "var(--font-cormorant)",
+  "Playfair Display": "var(--font-playfair)",
+  "Bodoni Moda": "var(--font-bodoni)",
+};
+
+const SWATCH_KEYS = ["bg", "primary", "accent", "text"] as const satisfies ReadonlyArray<
+  keyof WeddingContent["colorPalette"]
+>;
+
+interface DesignPanelProps extends ContentPanelProps {
+  themes: BuilderTheme[];
+  theme: BuilderTheme;
+  onThemeChange: (code: string) => void;
+  onPreviewOpening: () => void;
+}
+
+export function DesignPanel({
+  content,
+  onChange,
+  themes,
+  theme,
+  onThemeChange,
+  onPreviewOpening,
+}: DesignPanelProps) {
+  const palettes: PalettePreset[] = [
+    ...(theme.defaults.colorPalette
+      ? [{ id: "THEME", name: "Mặc định của mẫu", palette: theme.defaults.colorPalette }]
+      : []),
+    ...NGU_HANH_PALETTES,
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label
+            htmlFor="builder-theme"
+            className="text-xs font-semibold uppercase tracking-wider text-stone-500"
+          >
+            Mẫu thiệp
+          </label>
+          <Badge variant={theme.tier === "COUTURE" ? "default" : "accent"}>
+            {getThemeTierLabel(theme.tier)}
+          </Badge>
+        </div>
+        <select
+          id="builder-theme"
+          value={theme.code}
+          onChange={(event) => onThemeChange(event.target.value)}
+          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+        >
+          {themes.map((entry) => (
+            <option key={entry.code} value={entry.code}>
+              {entry.name}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-stone-500">
+          Bạn được dùng thử mọi mẫu ở bản nháp. Gói tương ứng chỉ cần khi xuất bản.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <PanelHeading>Bảng màu</PanelHeading>
+        <div className="grid grid-cols-2 gap-2">
+          {palettes.map((preset) => (
+            <ChoiceTile
+              key={preset.id}
+              selected={isSamePalette(content.colorPalette, preset.palette)}
+              onClick={() => onChange((prev) => ({ ...prev, colorPalette: preset.palette }))}
+            >
+              <span className="flex gap-1">
+                {SWATCH_KEYS.map((key) => (
+                  <span
+                    key={key}
+                    style={{ backgroundColor: preset.palette[key] }}
+                    className="h-5 w-5 rounded-full border border-stone-300"
+                  />
+                ))}
+              </span>
+              <span className="mt-1.5 block text-xs text-stone-700">{preset.name}</span>
+            </ChoiceTile>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <PanelHeading>Cặp phông chữ</PanelHeading>
+        <div className="grid gap-2">
+          {FONT_PAIRINGS.map(({ fonts, note }) => (
+            <ChoiceTile
+              key={`${fonts.display}-${fonts.body}`}
+              selected={
+                content.fonts.display === fonts.display && content.fonts.body === fonts.body
+              }
+              onClick={() => onChange((prev) => ({ ...prev, fonts }))}
+            >
+              <span
+                style={{ fontFamily: FONT_VARIABLES[fonts.display] }}
+                className="block text-lg leading-snug"
+              >
+                {fonts.display}
+              </span>
+              <span className="block text-xs text-stone-500">
+                {fonts.body} · {note}
+              </span>
+            </ChoiceTile>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <PanelHeading>Hiệu ứng mở thiệp</PanelHeading>
+          <Button size="sm" variant="ghost" onClick={onPreviewOpening}>
+            <Play className="h-3.5 w-3.5" /> Xem thử
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {OPENING_STYLES.map((style) => (
+            <ChoiceTile
+              key={style.value}
+              selected={content.openingStyle === style.value}
+              onClick={() => {
+                onChange((prev) => ({ ...prev, openingStyle: style.value }));
+                onPreviewOpening();
+              }}
+            >
+              {style.label}
+            </ChoiceTile>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
