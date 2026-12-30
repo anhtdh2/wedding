@@ -1,21 +1,35 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@happywed/database";
 import {
   createDefaultWeddingContent,
   getThemeEntry,
   WeddingContentSchema,
+  type OpeningStyle,
   type WeddingContent,
 } from "@happywed/themes";
+import {
+  getCachedPublicWedding,
+  isWeddingExpired,
+  lookupPublicGuest,
+} from "@/lib/public-wedding";
 
 const DEMO_SLUGS: Record<
   string,
-  { themeCode: string; groomName: string; brideName: string; palette?: Partial<WeddingContent["colorPalette"]> }
+  {
+    themeCode: string;
+    groomName: string;
+    brideName: string;
+    openingStyle: OpeningStyle;
+    fonts: WeddingContent["fonts"];
+    palette: Partial<WeddingContent["colorPalette"]>;
+  }
 > = {
   "demo-zodiac-fire": {
     themeCode: "zodiac-fire-01",
     groomName: "Tuấn Kiệt",
     brideName: "Minh Anh",
+    openingStyle: "WAX_SEAL",
+    fonts: { display: "Cormorant Garamond", body: "Be Vietnam Pro" },
     palette: {
       bg: "#1A120E",
       surface: "#261B15",
@@ -29,6 +43,8 @@ const DEMO_SLUGS: Record<
     themeCode: "zodiac-water-01",
     groomName: "Hoàng Nam",
     brideName: "Khánh Linh",
+    openingStyle: "STAR_MAP",
+    fonts: { display: "Playfair Display", body: "Be Vietnam Pro" },
     palette: {
       bg: "#0F1722",
       surface: "#162233",
@@ -42,6 +58,8 @@ const DEMO_SLUGS: Record<
     themeCode: "editorial-vogue-01",
     groomName: "Minh Quân",
     brideName: "Ngọc Hân",
+    openingStyle: "ENVELOPE",
+    fonts: { display: "Bodoni Moda", body: "Plus Jakarta Sans" },
     palette: {
       bg: "#FAF8F5",
       surface: "#FFFFFF",
@@ -55,6 +73,8 @@ const DEMO_SLUGS: Record<
     themeCode: "neo-traditional-01",
     groomName: "Gia Bảo",
     brideName: "Thảo Vy",
+    openingStyle: "WAX_SEAL",
+    fonts: { display: "Cormorant Garamond", body: "Be Vietnam Pro" },
     palette: {
       bg: "#F8F2E7",
       surface: "#FFFDF8",
@@ -71,15 +91,19 @@ async function loadPublicWedding(slug: string, guestCode?: string) {
     const demo = DEMO_SLUGS[slug]!;
     return {
       isDemo: true,
+      isDraft: false,
+      isExpired: false,
       slug,
       themeCode: demo.themeCode,
       ogTitle: `Thiệp cưới ${demo.groomName} & ${demo.brideName}`,
       ogDescription: "Trân trọng kính mời bạn tới chung vui lễ thành hôn của chúng tôi.",
-      ogImage: null as string | null,
+      ogImage: `/themes/${demo.themeCode}.webp`,
       content: createDefaultWeddingContent({
         groomName: demo.groomName,
         brideName: demo.brideName,
         astrologyBadge: "Sư Tử (Lửa) × Song Ngư (Nước)",
+        openingStyle: demo.openingStyle,
+        fonts: demo.fonts,
         colorPalette: demo.palette,
       }),
       guest: guestCode
@@ -90,49 +114,35 @@ async function loadPublicWedding(slug: string, guestCode?: string) {
           id: "demo-wish-1",
           guestName: "Anh Tuấn & Gia đình",
           message: "Chúc hai bạn trăm năm hạnh phúc, luôn ngập tràn tiếng cười!",
-          createdAt: new Date().toISOString(),
+          createdAt: "2026-12-30T00:00:00.000Z",
         },
       ],
     };
   }
 
-  const wedding = await prisma.wedding
-    .findUnique({
-      where: { slug },
-      include: {
-        theme: { select: { code: true } },
-        wishes: {
-          where: { isApproved: true },
-          orderBy: { createdAt: "desc" },
-          take: 50,
-          select: { id: true, guestName: true, message: true, createdAt: true },
-        },
-      },
-    })
-    .catch(() => null);
-
-  if (!wedding || wedding.status === "ARCHIVED") {
+  // Redis-cached lookup (ready for high concurrency on wedding day)
+  const wedding = await getCachedPublicWedding(slug);
+  if (!wedding) {
     return null;
   }
 
-  let guest: { name: string; code: string } | undefined;
-  if (guestCode) {
-    const dbGuest = await prisma.guest
-      .findUnique({
-        where: { weddingId_code: { weddingId: wedding.id, code: guestCode } },
-        select: { id: true, name: true, code: true, openedAt: true },
-      })
-      .catch(() => null);
-
-    if (dbGuest) {
-      guest = { name: dbGuest.name, code: dbGuest.code };
-      if (!dbGuest.openedAt) {
-        prisma.guest
-          .update({ where: { id: dbGuest.id }, data: { openedAt: new Date() } })
-          .catch(() => undefined);
-      }
-    }
+  if (isWeddingExpired(wedding)) {
+    return {
+      isDemo: false,
+      isDraft: false,
+      isExpired: true,
+      slug: wedding.slug,
+      themeCode: wedding.theme.code,
+      ogTitle: wedding.ogTitle || `Thiệp cưới ${wedding.groomName} & ${wedding.brideName}`,
+      ogDescription: "Thiệp cưới đã hết thời hạn lưu trữ.",
+      ogImage: wedding.ogImage,
+      content: null,
+      guest: undefined,
+      wishes: [],
+    };
   }
+
+  const guest = guestCode ? (await lookupPublicGuest(wedding.id, guestCode)) ?? undefined : undefined;
 
   const parsedContent = WeddingContentSchema.safeParse(wedding.contentJson);
   const content = parsedContent.success
@@ -144,6 +154,8 @@ async function loadPublicWedding(slug: string, guestCode?: string) {
 
   return {
     isDemo: false,
+    isDraft: wedding.status === "DRAFT",
+    isExpired: false,
     slug: wedding.slug,
     themeCode: wedding.theme.code,
     ogTitle: wedding.ogTitle || `Thiệp cưới ${wedding.groomName} & ${wedding.brideName}`,
@@ -151,11 +163,8 @@ async function loadPublicWedding(slug: string, guestCode?: string) {
       wedding.ogDescription || "Trân trọng kính mời bạn tới chung vui ngày trọng đại của chúng tôi.",
     ogImage: wedding.ogImage,
     content,
-    guest,
-    wishes: wedding.wishes.map((w) => ({
-      ...w,
-      createdAt: w.createdAt.toISOString(),
-    })),
+    guest: guest ? { name: guest.name, code: guest.code } : undefined,
+    wishes: wedding.wishes,
   };
 }
 
@@ -178,6 +187,9 @@ export async function generateMetadata(props: {
   return {
     title,
     description: record.ogDescription,
+    ...(record.isDraft || record.isDemo || record.isExpired
+      ? { robots: { index: false, follow: false } }
+      : {}),
     openGraph: {
       title,
       description: record.ogDescription,
@@ -210,6 +222,23 @@ export default async function PublicWeddingPage(props: {
     notFound();
   }
 
+  if (record.isExpired || !record.content) {
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center bg-[#FAF8F5] px-6 text-center">
+        <div className="max-w-md space-y-3 rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+          <p className="text-xs uppercase tracking-[0.25em] text-stone-400">HappyWed</p>
+          <h1 className="text-2xl font-light [font-family:var(--font-display-serif)]">
+            {record.ogTitle}
+          </h1>
+          <p className="text-sm text-stone-600">
+            Thiệp cưới này đã hết thời hạn lưu trữ công khai. Vui lòng liên hệ cặp đôi hoặc gia hạn
+            trên HappyWed để mở lại.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const entry = getThemeEntry(record.themeCode);
   const ThemeComponent = entry.component;
 
@@ -219,6 +248,7 @@ export default async function PublicWeddingPage(props: {
       guest={record.guest}
       slug={record.slug}
       isPreview={record.isDemo}
+      isDraft={record.isDraft}
       wishes={record.wishes}
     />
   );

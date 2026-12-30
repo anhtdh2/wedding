@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { prisma, type UserRole } from "@happywed/database";
 import { z } from "zod";
+import { authConfig } from "./auth.config";
 
 declare module "next-auth" {
   interface Session {
@@ -24,12 +25,7 @@ const credentialsSchema = z.object({
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  session: {
-    strategy: "jwt",
-  },
-  pages: {
-    signIn: "/login",
-  },
+  ...authConfig,
   providers: [
     Google({
       clientId: process.env.AUTH_GOOGLE_ID,
@@ -46,7 +42,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
 
         const user = await prisma.user.findUnique({
-          where: { email: parsed.data.email.toLowerCase() },
+          where: { email: parsed.data.email.toLowerCase().trim() },
         });
         if (!user?.passwordHash) return null;
 
@@ -64,9 +60,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    ...authConfig.callbacks,
     async signIn({ user, account }) {
       if (account?.provider === "google" && user.email) {
-        const normalizedEmail = user.email.toLowerCase();
+        const normalizedEmail = user.email.toLowerCase().trim();
         const existing = await prisma.user.upsert({
           where: { email: normalizedEmail },
           update: {
@@ -84,20 +81,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         user.role = existing.role;
       }
       return true;
-    },
-    async jwt({ token, user }) {
-      if (user) {
-        token.sub = user.id;
-        token.role = user.role ?? "USER";
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      if (session.user && token.sub) {
-        session.user.id = token.sub;
-        session.user.role = (token.role as UserRole | undefined) ?? "USER";
-      }
-      return session;
     },
   },
 });

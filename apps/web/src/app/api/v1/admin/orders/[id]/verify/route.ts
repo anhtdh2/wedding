@@ -5,7 +5,7 @@ import { requireAdminSession } from "@/lib/auth";
 import { invalidateCache } from "@/lib/redis";
 
 const verifyOrderSchema = z.object({
-  action: z.enum(["APPROVED", "REJECTED"]),
+  action: z.enum(["APPROVED", "REJECTED", "REVOKE"]),
   adminNote: z.string().max(300).optional(),
 });
 
@@ -27,11 +27,31 @@ export async function PATCH(
     const body = await request.json();
     const { action, adminNote } = verifyOrderSchema.parse(body);
 
+    // Strict state machine validation
+    if (action === "APPROVED" || action === "REJECTED") {
+      if (order.status !== "PENDING" && order.status !== "WAITING_VERIFY") {
+        return apiError(
+          "CONFLICT",
+          `Đơn hàng đang ở trạng thái ${order.status}, không thể chuyển sang ${action}. Dùng hành động REVOKE để thu hồi đơn đã duyệt.`,
+          409,
+        );
+      }
+    }
+
+    if (action === "REVOKE" && order.status !== "APPROVED") {
+      return apiError(
+        "CONFLICT",
+        "Chỉ có thể thu hồi (REVOKE) đơn hàng đang ở trạng thái APPROVED.",
+        409,
+      );
+    }
+
     const result = await prisma.$transaction(async (tx) => {
+      const nextStatus = action === "REVOKE" ? "REJECTED" : action;
       const updatedOrder = await tx.order.update({
         where: { id },
         data: {
-          status: action,
+          status: nextStatus,
           adminNote: adminNote ?? null,
           approvedBy: admin.user.id,
           approvedAt: action === "APPROVED" ? new Date() : null,
@@ -45,6 +65,28 @@ export async function PATCH(
             status: "PUBLISHED",
             packageTier: order.packageTier,
           },
+        });
+      } else if (action === "REVOKE") {
+        const otherApproved = await tx.order.findFirst({
+          where: {
+            weddingId: order.weddingId,
+            status: "APPROVED",
+            id: { not: order.id },
+          },
+          orderBy: { approvedAt: "desc" },
+        });
+
+        await tx.wedding.update({
+          where: { id: order.weddingId },
+          data: otherApproved
+            ? {
+                status: "PUBLISHED",
+                packageTier: otherApproved.packageTier,
+              }
+            : {
+                status: "DRAFT",
+                packageTier: "FREE",
+              },
         });
       }
 

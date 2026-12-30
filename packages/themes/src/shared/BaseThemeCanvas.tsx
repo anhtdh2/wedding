@@ -27,10 +27,12 @@ export function BaseThemeCanvas({
   guest,
   slug,
   isPreview = false,
+  isDraft = false,
   wishes = [],
   themeBadge,
   heroFrameClassName = "",
 }: BaseThemeCanvasProps) {
+  const isReadOnlyMode = isPreview || isDraft;
   const [rsvpOpen, setRsvpOpen] = React.useState(false);
   const [qrOpen, setQrOpen] = React.useState(false);
   const [activeSide, setActiveSide] = React.useState<"ALL" | "GROOM" | "BRIDE">("ALL");
@@ -52,7 +54,7 @@ export function BaseThemeCanvas({
   async function handleWishSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!wishName.trim() || !wishMessage.trim()) return;
-    if (isPreview || !slug) {
+    if (isReadOnlyMode || !slug) {
       setWishItems((prev) => [
         {
           id: `preview-${Date.now()}`,
@@ -63,7 +65,11 @@ export function BaseThemeCanvas({
         ...prev,
       ]);
       setWishMessage("");
-      setWishNotice("Đã thêm vào bản xem thử.");
+      setWishNotice(
+        isDraft
+          ? "Bản nháp xem thử: Lời chúc sẽ được lưu sau khi thiệp xuất bản."
+          : "Đã thêm vào bản xem thử.",
+      );
       return;
     }
 
@@ -381,7 +387,7 @@ export function BaseThemeCanvas({
   }
 
   return (
-    <ThemeWrapper data={data} guestName={guest?.name} isPreview={isPreview}>
+    <ThemeWrapper data={data} guestName={guest?.name} isPreview={isPreview} isDraft={isDraft}>
       {data.sectionOrder.map((sectionId) => renderSection(sectionId))}
 
       <RSVPModal
@@ -390,7 +396,7 @@ export function BaseThemeCanvas({
         slug={slug}
         defaultGuestName={guest?.name}
         guestCode={guest?.code}
-        isPreview={isPreview}
+        isPreview={isReadOnlyMode}
       />
 
       <VietQRModal open={qrOpen} onClose={() => setQrOpen(false)} accounts={data.vietQrData} />

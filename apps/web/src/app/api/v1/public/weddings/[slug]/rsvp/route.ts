@@ -34,10 +34,20 @@ export async function POST(
 
     const wedding = await prisma.wedding.findUnique({
       where: { slug },
-      select: { id: true, status: true },
+      select: { id: true, status: true, expiresAt: true },
     });
     if (!wedding || wedding.status === "ARCHIVED") {
       return apiError("NOT_FOUND", "Không tìm thấy thiệp cưới.", 404);
+    }
+    if (wedding.status !== "PUBLISHED") {
+      return apiError(
+        "FORBIDDEN",
+        "Thiệp đang ở chế độ bản nháp, chưa mở xác nhận tham dự.",
+        403,
+      );
+    }
+    if (wedding.expiresAt && wedding.expiresAt < new Date()) {
+      return apiError("EXPIRED", "Thiệp cưới này đã hết thời hạn lưu trữ.", 410);
     }
 
     const body = await request.json();
@@ -50,19 +60,26 @@ export async function POST(
     if (input.guestCode) {
       const existingGuest = await prisma.guest.findUnique({
         where: { weddingId_code: { weddingId: wedding.id, code: input.guestCode } },
+        select: { id: true, phone: true, sideAttending: true, openedAt: true },
       });
 
       if (existingGuest) {
+        // Security: preserve host-configured guest name & existing phone; never return PII
         const updated = await prisma.guest.update({
           where: { id: existingGuest.id },
           data: {
-            name: cleanName,
-            phone: cleanPhone ?? existingGuest.phone,
+            phone: existingGuest.phone ?? cleanPhone,
             rsvpStatus: input.rsvpStatus,
             attendingCount: input.attendingCount,
-            sideAttending: input.sideAttending ?? existingGuest.sideAttending,
+            sideAttending: input.sideAttending ?? existingGuest.sideAttending ?? "BOTH",
             note: cleanNote,
             openedAt: existingGuest.openedAt ?? new Date(),
+          },
+          select: {
+            rsvpStatus: true,
+            attendingCount: true,
+            sideAttending: true,
+            updatedAt: true,
           },
         });
         return apiOk(updated);
@@ -81,6 +98,12 @@ export async function POST(
         sideAttending: input.sideAttending ?? "BOTH",
         note: cleanNote,
         openedAt: new Date(),
+      },
+      select: {
+        rsvpStatus: true,
+        attendingCount: true,
+        sideAttending: true,
+        updatedAt: true,
       },
     });
 

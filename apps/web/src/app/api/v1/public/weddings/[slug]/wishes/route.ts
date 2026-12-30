@@ -29,10 +29,20 @@ export async function POST(
 
     const wedding = await prisma.wedding.findUnique({
       where: { slug },
-      select: { id: true, status: true, moderateWishes: true },
+      select: { id: true, status: true, expiresAt: true, moderateWishes: true },
     });
     if (!wedding || wedding.status === "ARCHIVED") {
       return apiError("NOT_FOUND", "Không tìm thấy thiệp cưới.", 404);
+    }
+    if (wedding.status !== "PUBLISHED") {
+      return apiError(
+        "FORBIDDEN",
+        "Thiệp đang ở chế độ bản nháp, chưa mở sổ lưu bút công khai.",
+        403,
+      );
+    }
+    if (wedding.expiresAt && wedding.expiresAt < new Date()) {
+      return apiError("EXPIRED", "Thiệp cưới này đã hết thời hạn lưu trữ.", 410);
     }
 
     const body = await request.json();
@@ -44,6 +54,13 @@ export async function POST(
         guestName: sanitizePlainText(input.guestName, 100),
         message: sanitizePlainText(input.message, 500),
         isApproved: !wedding.moderateWishes,
+      },
+      select: {
+        id: true,
+        guestName: true,
+        message: true,
+        isApproved: true,
+        createdAt: true,
       },
     });
 

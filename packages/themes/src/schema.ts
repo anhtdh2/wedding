@@ -123,17 +123,35 @@ export function createDefaultWeddingContent(params: {
   colorPalette?: Partial<z.infer<typeof ColorPaletteSchema>>;
   fonts?: Partial<z.infer<typeof FontsSchema>>;
   openingStyle?: OpeningStyle;
+  sectionOrder?: SectionId[];
+  enabledSections?: Partial<Record<SectionId, boolean>>;
 }): WeddingContent {
+  const defaultEnabled: Record<SectionId, boolean> = {
+    hero: true,
+    countdown: true,
+    loveStory: true,
+    eventInfo: true,
+    gallery: true,
+    rsvp: true,
+    guestbook: true,
+    weddingGift: true,
+    ...params.enabledSections,
+  };
+
   return WeddingContentSchema.parse({
     ceremonyMode: "COMBINED",
     openingStyle: params.openingStyle ?? "WAX_SEAL",
+    ...(params.sectionOrder && params.sectionOrder.length > 0
+      ? { sectionOrder: params.sectionOrder }
+      : {}),
+    enabledSections: defaultEnabled,
     colorPalette: params.colorPalette ?? {},
     fonts: params.fonts ?? {},
     heroData: {
       groomName: params.groomName,
       brideName: params.brideName,
-      weddingDateLabel: "22 . 11 . 2026",
-      weddingDateIso: "2026-11-22T11:00:00+07:00",
+      weddingDateLabel: "21 . 11 . 2027",
+      weddingDateIso: "2027-11-21T18:00:00+07:00",
       tagline: "Trân trọng kính mời tới chung vui lễ thành hôn",
       astrologyBadge: params.astrologyBadge,
     },
@@ -141,9 +159,9 @@ export function createDefaultWeddingContent(params: {
       {
         side: "BRIDE",
         title: "Lễ Vu Quy — Nhà Gái",
-        dateIso: "2026-11-21T09:00:00+07:00",
-        lunarDateLabel: "12 tháng 10 năm Bính Ngọ",
-        timeLabel: "09:00 — Thứ Sáu, 21/11/2026",
+        dateIso: "2027-11-20T09:00:00+07:00",
+        lunarDateLabel: "23 tháng 10 năm Đinh Mùi",
+        timeLabel: "09:00 — Thứ Bảy, 20/11/2027",
         venueName: "Tư gia Nhà Gái",
         address: "Quận 1, TP. Hồ Chí Minh",
         mapsUrl: "",
@@ -151,9 +169,9 @@ export function createDefaultWeddingContent(params: {
       {
         side: "GROOM",
         title: "Lễ Thành Hôn — Nhà Trai",
-        dateIso: "2026-11-22T18:00:00+07:00",
-        lunarDateLabel: "13 tháng 10 năm Bính Ngọ",
-        timeLabel: "18:00 — Thứ Bảy, 22/11/2026",
+        dateIso: "2027-11-21T18:00:00+07:00",
+        lunarDateLabel: "24 tháng 10 năm Đinh Mùi",
+        timeLabel: "18:00 — Chủ Nhật, 21/11/2027",
         venueName: "Trung tâm Hội nghị Tiệc cưới",
         address: "Quận 3, TP. Hồ Chí Minh",
         mapsUrl: "",
@@ -162,13 +180,13 @@ export function createDefaultWeddingContent(params: {
     loveStory: [
       {
         id: "story-1",
-        dateLabel: "Mùa Thu 2022",
+        dateLabel: "Mùa Thu 2023",
         title: "Lần đầu gặp gỡ",
         story: "Một ánh nhìn tình cờ mở ra hành trình đồng hành thật dịu dàng.",
       },
       {
         id: "story-2",
-        dateLabel: "Mùa Xuân 2026",
+        dateLabel: "Mùa Xuân 2027",
         title: "Lời cầu hôn",
         story: "Chúng tôi quyết định viết tiếp chương mới mang tên gia đình.",
       },

@@ -1,6 +1,11 @@
 import { analyzePerson } from "@happywed/astrology";
 import { prisma } from "@happywed/database";
-import { createDefaultWeddingContent } from "@happywed/themes";
+import {
+  createDefaultWeddingContent,
+  OpeningStyleSchema,
+  SectionIdSchema,
+  type SectionId,
+} from "@happywed/themes";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
@@ -58,6 +63,12 @@ export async function POST(request: Request) {
     const uniqueSlug = `${baseSlug || "wedding"}-${Math.random().toString(36).slice(2, 6)}`;
 
     const themeDefaults = (theme.defaultConfig ?? {}) as Record<string, unknown>;
+    const parsedOpening = OpeningStyleSchema.safeParse(themeDefaults.openingStyle);
+    const parsedOrder = z.array(SectionIdSchema).safeParse(themeDefaults.sectionOrder);
+    const parsedEnabled = z
+      .record(SectionIdSchema, z.boolean())
+      .safeParse(themeDefaults.enabledSections);
+
     const contentJson = createDefaultWeddingContent({
       groomName: input.groomName,
       brideName: input.brideName,
@@ -67,6 +78,9 @@ export async function POST(request: Request) {
           : undefined,
       colorPalette: themeDefaults.colorPalette as Record<string, string> | undefined,
       fonts: themeDefaults.fonts as Record<string, string> | undefined,
+      openingStyle: parsedOpening.success ? parsedOpening.data : undefined,
+      sectionOrder: parsedOrder.success ? (parsedOrder.data as SectionId[]) : undefined,
+      enabledSections: parsedEnabled.success ? parsedEnabled.data : undefined,
     });
 
     const wedding = await prisma.wedding.create({

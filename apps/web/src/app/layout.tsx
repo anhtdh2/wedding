@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Cormorant_Garamond } from "next/font/google";
+import {
+  Be_Vietnam_Pro,
+  Bodoni_Moda,
+  Cormorant_Garamond,
+  Playfair_Display,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -9,10 +15,28 @@ const beVietnamPro = Be_Vietnam_Pro({
   display: "swap",
 });
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["vietnamese", "latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ["vietnamese", "latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-cormorant",
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["vietnamese", "latin"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+
+const bodoniModa = Bodoni_Moda({
+  subsets: ["latin"],
+  variable: "--font-bodoni",
   display: "swap",
 });
 
@@ -38,7 +62,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} ${cormorantGaramond.variable}`}>
+    <html
+      lang="vi"
+      className={`${beVietnamPro.variable} ${plusJakartaSans.variable} ${cormorantGaramond.variable} ${playfairDisplay.variable} ${bodoniModa.variable}`}
+    >
       <body className="min-h-[100dvh] bg-[#FAF8F5] text-stone-900 antialiased">{children}</body>
     </html>
   );

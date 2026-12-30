@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Sparkles, Palette, Smartphone, QrCode, ArrowRight } from "lucide-react";
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
+import { Badge, Button, Card, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
 
 export default function MarketingHomePage() {
   return (

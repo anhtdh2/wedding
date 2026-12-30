@@ -10,10 +10,17 @@ interface ThemeWrapperProps {
   data: WeddingContent;
   guestName?: string;
   isPreview?: boolean;
+  isDraft?: boolean;
   children: React.ReactNode;
 }
 
-export function ThemeWrapper({ data, guestName, isPreview = false, children }: ThemeWrapperProps) {
+export function ThemeWrapper({
+  data,
+  guestName,
+  isPreview = false,
+  isDraft = false,
+  children,
+}: ThemeWrapperProps) {
   const [opened, setOpened] = React.useState(isPreview || data.openingStyle === "NONE");
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
@@ -65,6 +72,27 @@ export function ThemeWrapper({ data, guestName, isPreview = false, children }: T
       data-reduced-motion={reducedMotion ? "true" : "false"}
       className="relative min-h-[100dvh] w-full bg-[var(--hw-bg)] text-[var(--hw-text)] [font-family:var(--hw-font-body)] selection:bg-[var(--hw-accent)]/30"
     >
+      {isDraft && (
+        <>
+          <div className="sticky top-0 z-50 border-b border-amber-400/40 bg-amber-950/95 px-4 py-2 text-center text-[11px] font-medium tracking-wider text-amber-100 backdrop-blur-sm">
+            BẢN NHÁP XEM THỬ — HAPPYWED.VN • Nâng cấp gói để gỡ watermark và mở RSVP chính thức
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-30 flex flex-col items-center justify-around overflow-hidden opacity-[0.09] select-none"
+          >
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <p
+                key={idx}
+                className="-rotate-24 whitespace-nowrap text-3xl font-bold tracking-[0.35em] uppercase"
+              >
+                HAPPYWED DRAFT • BẢN NHÁP XEM THỬ
+              </p>
+            ))}
+          </div>
+        </>
+      )}
+
       {data.musicUrl && <audio ref={audioRef} src={data.musicUrl} loop preload="none" />}
 
       {!opened ? (
