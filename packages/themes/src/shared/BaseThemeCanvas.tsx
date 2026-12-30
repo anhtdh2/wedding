@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Calendar, Gift, Heart, MapPin, Send } from "lucide-react";
-import type { SectionId } from "../schema";
+import type { SectionId, WeddingContent } from "../schema";
 import type { WeddingThemeProps } from "../types";
 import { RSVPModal } from "./RSVPModal";
 import { ThemeWrapper } from "./ThemeWrapper";
@@ -12,6 +12,12 @@ interface BaseThemeCanvasProps extends WeddingThemeProps {
   themeBadge: string;
   heroFrameClassName?: string;
 }
+
+const GALLERY_ASPECT_CLASSES: Record<WeddingContent["gallery"][number]["aspectRatio"], string> = {
+  portrait: "aspect-[3/4]",
+  square: "aspect-square",
+  landscape: "aspect-[4/3]",
+};
 
 function formatCountdown(targetIso: string): { days: number; hours: number; minutes: number; seconds: number } {
   const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
@@ -28,6 +34,7 @@ export function BaseThemeCanvas({
   slug,
   isPreview = false,
   isDraft = false,
+  showOpening = false,
   wishes = [],
   themeBadge,
   heroFrameClassName = "",
@@ -177,7 +184,11 @@ export function BaseThemeCanvas({
                   key={item.label}
                   className="rounded-xl border border-[var(--hw-accent)]/25 bg-[var(--hw-surface)] py-3"
                 >
-                  <p className="text-2xl font-light [font-family:var(--hw-font-display)]">
+                  {/* The server and the browser render at different seconds */}
+                  <p
+                    suppressHydrationWarning
+                    className="text-2xl font-light [font-family:var(--hw-font-display)]"
+                  >
                     {String(item.value).padStart(2, "0")}
                   </p>
                   <p className="text-[11px] uppercase tracking-wider text-[var(--hw-muted)]">
@@ -204,6 +215,14 @@ export function BaseThemeCanvas({
                   <h3 className="text-lg font-medium [font-family:var(--hw-font-display)]">
                     {chapter.title}
                   </h3>
+                  {chapter.imageUrl && (
+                    <img
+                      src={chapter.imageUrl}
+                      alt={chapter.title}
+                      loading="lazy"
+                      className="my-3 aspect-[3/4] w-full max-w-60 rounded-xl object-cover"
+                    />
+                  )}
                   <p className="text-sm leading-relaxed text-[var(--hw-muted)]">{chapter.story}</p>
                 </article>
               ))}
@@ -241,9 +260,9 @@ export function BaseThemeCanvas({
             )}
 
             <div className="space-y-4">
-              {visibleEvents.map((ev) => (
+              {visibleEvents.map((ev, index) => (
                 <div
-                  key={`${ev.side}-${ev.title}`}
+                  key={`${ev.side}-${index}`}
                   className="rounded-2xl border border-[var(--hw-accent)]/25 bg-[var(--hw-surface)] p-5"
                 >
                   <p className="text-xs uppercase tracking-widest text-[var(--hw-accent)]">
@@ -286,15 +305,20 @@ export function BaseThemeCanvas({
             <h2 className="mb-6 text-center text-2xl font-light tracking-wide [font-family:var(--hw-font-display)]">
               Album Kỷ Niệm
             </h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 items-start gap-3">
               {data.gallery.map((img) => (
                 <figure key={img.id} className="overflow-hidden rounded-xl bg-[var(--hw-surface)]">
                   <img
                     src={img.thumbUrl ?? img.url}
                     alt={img.caption ?? "Ảnh cưới"}
                     loading="lazy"
-                    className="aspect-[3/4] w-full object-cover"
+                    className={`w-full object-cover ${GALLERY_ASPECT_CLASSES[img.aspectRatio]}`}
                   />
+                  {img.caption && (
+                    <figcaption className="px-3 py-2 text-center text-xs text-[var(--hw-muted)]">
+                      {img.caption}
+                    </figcaption>
+                  )}
                 </figure>
               ))}
             </div>
@@ -387,7 +411,13 @@ export function BaseThemeCanvas({
   }
 
   return (
-    <ThemeWrapper data={data} guestName={guest?.name} isPreview={isPreview} isDraft={isDraft}>
+    <ThemeWrapper
+      data={data}
+      guestName={guest?.name}
+      isPreview={isPreview}
+      isDraft={isDraft}
+      showOpening={showOpening}
+    >
       {data.sectionOrder.map((sectionId) => renderSection(sectionId))}
 
       <RSVPModal

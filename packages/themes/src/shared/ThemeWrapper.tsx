@@ -11,6 +11,7 @@ interface ThemeWrapperProps {
   guestName?: string;
   isPreview?: boolean;
   isDraft?: boolean;
+  showOpening?: boolean;
   children: React.ReactNode;
 }
 
@@ -19,9 +20,12 @@ export function ThemeWrapper({
   guestName,
   isPreview = false,
   isDraft = false,
+  showOpening = false,
   children,
 }: ThemeWrapperProps) {
-  const [opened, setOpened] = React.useState(isPreview || data.openingStyle === "NONE");
+  const [opened, setOpened] = React.useState(
+    data.openingStyle === "NONE" || (isPreview && !showOpening),
+  );
   const [isPlaying, setIsPlaying] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
@@ -107,9 +111,10 @@ export function ThemeWrapper({
               </p>
             )}
             <h1 className="text-4xl font-light tracking-wide [font-family:var(--hw-font-display)] sm:text-5xl">
-              {data.heroData.groomName}
+              {/* Break between the two names, not inside one */}
+              <span className="inline-block">{data.heroData.groomName}</span>
               <span className="mx-3 text-[var(--hw-accent)]">&amp;</span>
-              {data.heroData.brideName}
+              <span className="inline-block">{data.heroData.brideName}</span>
             </h1>
             <p className="text-sm tracking-[0.2em] text-[var(--hw-muted)]">
               {data.heroData.weddingDateLabel}
