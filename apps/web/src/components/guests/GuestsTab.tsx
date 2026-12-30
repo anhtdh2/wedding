@@ -13,7 +13,9 @@ import {
 } from "lucide-react";
 import { Badge, Button, Card, type BadgeProps } from "@happywed/ui";
 import { TextAreaField } from "@/components/builder/fields";
+import { toErrorNotice, type Notify } from "@/components/shared/notice";
 import { requestApi } from "@/lib/api-client";
+import { copyText } from "@/lib/clipboard";
 import {
   computeGuestStats,
   GUEST_GROUPS,
@@ -32,7 +34,7 @@ import { slugifyVietnamese } from "@/lib/sanitize";
 import { GuestFormModal } from "./GuestFormModal";
 import { GuestStatsPanel } from "./GuestStatsPanel";
 import { ImportModal } from "./ImportModal";
-import { toErrorNotice, type ManagedWedding, type Notify } from "./types";
+import type { ManagedWedding } from "./types";
 import { useInviteTemplate } from "./use-invite-template";
 
 interface GuestsTabProps {
@@ -128,7 +130,7 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
 
   async function copy(text: string, message: string) {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
       notify({ text: message });
     } catch {
       notify({ text: "Trình duyệt không cho sao chép. Vui lòng thử trình duyệt khác.", isError: true });

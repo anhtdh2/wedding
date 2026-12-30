@@ -4,10 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, PenLine } from "lucide-react";
 import { Button, cn } from "@happywed/ui";
+import { NoticeToast, useNotice } from "@/components/shared/notice";
 import type { GuestRecord } from "@/lib/guests";
 import type { WishRecord } from "@/lib/wishes";
 import { GuestsTab } from "./GuestsTab";
-import type { ManagedWedding, Notice } from "./types";
+import type { ManagedWedding } from "./types";
 import { WishesTab } from "./WishesTab";
 
 interface GuestManagerProps {
@@ -19,8 +20,6 @@ interface GuestManagerProps {
 
 type ManagerTab = "guests" | "wishes";
 
-const NOTICE_DURATION_MS = 5000;
-
 export function GuestManager({
   wedding,
   initialGuests,
@@ -30,13 +29,7 @@ export function GuestManager({
   const [tab, setTab] = React.useState<ManagerTab>("guests");
   const [guests, setGuests] = React.useState(initialGuests);
   const [wishes, setWishes] = React.useState(initialWishes);
-  const [notice, setNotice] = React.useState<Notice | null>(null);
-
-  React.useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), NOTICE_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [notice]);
+  const [notice, notify] = useNotice();
 
   const pendingWishCount = wishes.filter((wish) => !wish.isApproved).length;
   const tabs: Array<{ id: ManagerTab; label: string }> = [
@@ -104,33 +97,19 @@ export function GuestManager({
 
       <div role="tabpanel" id="manager-panel" aria-labelledby={`manager-tab-${tab}`} className="pt-6">
         {tab === "guests" ? (
-          <GuestsTab wedding={wedding} guests={guests} setGuests={setGuests} notify={setNotice} />
+          <GuestsTab wedding={wedding} guests={guests} setGuests={setGuests} notify={notify} />
         ) : (
           <WishesTab
             weddingId={wedding.id}
             wishes={wishes}
             setWishes={setWishes}
             initialModerateWishes={initialModerateWishes}
-            notify={setNotice}
+            notify={notify}
           />
         )}
       </div>
 
-      <div
-        role="status"
-        className="pointer-events-none fixed inset-x-4 bottom-5 z-50 flex justify-center empty:hidden"
-      >
-        {notice && (
-          <p
-            className={cn(
-              "max-w-md rounded-2xl px-5 py-3 text-sm text-white shadow-xl",
-              notice.isError ? "bg-red-700" : "bg-stone-900",
-            )}
-          >
-            {notice.text}
-          </p>
-        )}
-      </div>
+      <NoticeToast notice={notice} />
     </div>
   );
 }

@@ -1,21 +1,93 @@
-import { prisma } from "@happywed/database";
+import { prisma, type Prisma } from "@happywed/database";
 import { z } from "zod";
-import { apiError, apiOk, handleApiError } from "@/lib/api-response";
+import { ApiFailure, apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
+import { ORDER_SELECT, toOrderRecord } from "@/lib/order-records";
+import { createOrderCode, OPEN_ORDER_STATUSES } from "@/lib/orders";
+import {
+  canPublishTheme,
+  COUTURE_REQUIRED_MESSAGE,
+  includesPackage,
+  PACKAGE_NAMES,
+  PACKAGE_PRICES_VND,
+  PAID_TIERS,
+  toPackageTier,
+  type PaidTier,
+} from "@/lib/package-tiers";
+import { isUniqueViolation } from "@/lib/prisma-error";
+import { lockWedding } from "@/lib/wedding-lock";
 
-const PACKAGE_PRICING_VND: Record<"SIGNATURE" | "COUTURE", number> = {
-  SIGNATURE: 499000,
-  COUTURE: 1990000,
-};
+const MAX_CODE_ATTEMPTS = 5;
 
 const createOrderSchema = z.object({
   weddingId: z.string().min(1),
-  packageTier: z.enum(["SIGNATURE", "COUTURE"]),
+  packageTier: z.enum(PAID_TIERS),
 });
 
-function generateOrderCode(): string {
-  const randomDigits = Math.floor(100000 + Math.random() * 900000);
-  return `HW${randomDigits}`;
+/** The open order for this package, or a new one. Locking stops a double click making two. */
+async function findOrCreateOrder(
+  tx: Prisma.TransactionClient,
+  weddingId: string,
+  packageTier: PaidTier,
+) {
+  await lockWedding(tx, weddingId);
+  const wedding = await tx.wedding.findUniqueOrThrow({
+    where: { id: weddingId },
+    select: { userId: true, status: true, packageTier: true, theme: { select: { tier: true } } },
+  });
+
+  if (wedding.status === "ARCHIVED") {
+    throw new ApiFailure("CONFLICT", "Thiệp đang bị khóa nên chưa thể thanh toán.", 409);
+  }
+  if (includesPackage(wedding.packageTier, packageTier)) {
+    const owned = PACKAGE_NAMES[toPackageTier(wedding.packageTier)];
+    throw new ApiFailure(
+      "CONFLICT",
+      wedding.status === "PUBLISHED"
+        ? `Thiệp đã xuất bản với gói ${owned}.`
+        : `Thiệp đã có gói ${owned}. Hãy liên hệ HappyWed để xuất bản lại.`,
+      409,
+    );
+  }
+  if (!canPublishTheme(packageTier, wedding.theme.tier)) {
+    throw new ApiFailure("VALIDATION_ERROR", COUTURE_REQUIRED_MESSAGE, 400);
+  }
+
+  const openOrder = await tx.order.findFirst({
+    where: { weddingId, packageTier, status: { in: [...OPEN_ORDER_STATUSES] } },
+    orderBy: { createdAt: "desc" },
+    select: ORDER_SELECT,
+  });
+  if (openOrder) return { order: openOrder, isNew: false };
+
+  const order = await tx.order.create({
+    data: {
+      orderCode: createOrderCode(),
+      // An admin may order on behalf of the couple, who must still see the order
+      userId: wedding.userId,
+      weddingId,
+      packageTier,
+      amount: PACKAGE_PRICES_VND[packageTier],
+    },
+    select: ORDER_SELECT,
+  });
+  return { order, isNew: true };
+}
+
+export async function GET() {
+  try {
+    const session = await requireSession();
+    if (!session) return apiError("UNAUTHORIZED", "Vui lòng đăng nhập.", 401);
+
+    const orders = await prisma.order.findMany({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: "desc" },
+      select: ORDER_SELECT,
+    });
+    return apiOk(orders.map(toOrderRecord));
+  } catch (error) {
+    return handleApiError(error);
+  }
 }
 
 export async function POST(request: Request) {
@@ -23,29 +95,33 @@ export async function POST(request: Request) {
     const session = await requireSession();
     if (!session) return apiError("UNAUTHORIZED", "Vui lòng đăng nhập.", 401);
 
-    const body = await request.json();
-    const input = createOrderSchema.parse(body);
+    const input = createOrderSchema.parse(await request.json());
 
-    const wedding = await prisma.wedding.findUnique({ where: { id: input.weddingId } });
+    const wedding = await prisma.wedding.findUnique({
+      where: { id: input.weddingId },
+      select: { userId: true },
+    });
     if (!wedding) return apiError("NOT_FOUND", "Không tìm thấy thiệp cưới.", 404);
     if (wedding.userId !== session.user.id && session.user.role !== "ADMIN") {
       return apiError("FORBIDDEN", "Bạn không có quyền tạo đơn cho thiệp này.", 403);
     }
 
-    const order = await prisma.order.create({
-      data: {
-        orderCode: generateOrderCode(),
-        userId: session.user.id,
-        weddingId: wedding.id,
-        packageTier: input.packageTier,
-        amount: PACKAGE_PRICING_VND[input.packageTier],
-        status: "PENDING",
-      },
-    });
-
     const paymentConfig = await prisma.paymentConfig.findUnique({ where: { id: "default" } });
+    if (!paymentConfig?.isActive) {
+      return apiError("PAYMENT_UNAVAILABLE", "Cổng thanh toán QR đang tạm đóng.", 503);
+    }
 
-    return apiOk({ order, paymentConfig }, 201);
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const { order, isNew } = await prisma.$transaction((tx) =>
+          findOrCreateOrder(tx, input.weddingId, input.packageTier),
+        );
+        return apiOk({ order: toOrderRecord(order), paymentConfig }, isNew ? 201 : 200);
+      } catch (error) {
+        // The random code is already taken: draw another one
+        if (!isUniqueViolation(error) || attempt === MAX_CODE_ATTEMPTS) throw error;
+      }
+    }
   } catch (error) {
     return handleApiError(error);
   }

@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Button } from "@happywed/ui";
 import { FieldError, SelectField, TextAreaField, TextField } from "@/components/builder/fields";
+import { Modal } from "@/components/shared/Modal";
+import { toErrorNotice } from "@/components/shared/notice";
 import { requestApi } from "@/lib/api-client";
 import {
   GUEST_GROUPS,
@@ -11,8 +13,6 @@ import {
   SIDE_LABELS,
   type GuestRecord,
 } from "@/lib/guests";
-import { Modal } from "./Modal";
-import { toErrorNotice } from "./types";
 
 interface GuestFormModalProps {
   weddingId: string;

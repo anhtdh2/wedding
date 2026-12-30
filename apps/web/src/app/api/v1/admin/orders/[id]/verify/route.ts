@@ -1,13 +1,69 @@
-import { prisma } from "@happywed/database";
+import { after } from "next/server";
+import { prisma, type Prisma } from "@happywed/database";
 import { z } from "zod";
-import { apiError, apiOk, handleApiError } from "@/lib/api-response";
+import { ApiFailure, apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireAdminSession } from "@/lib/auth";
+import { notifyCoupleOrderStatus } from "@/lib/notifications";
+import { ORDER_TRANSITIONS } from "@/lib/orders";
+import { canPublishTheme, getHighestTier } from "@/lib/package-tiers";
 import { invalidateCache } from "@/lib/redis";
+import { sanitizePlainText } from "@/lib/sanitize";
+import { lockWedding } from "@/lib/wedding-lock";
 
-const verifyOrderSchema = z.object({
-  action: z.enum(["APPROVED", "REJECTED", "REVOKE"]),
-  adminNote: z.string().max(300).optional(),
-});
+const verifyOrderSchema = z
+  .object({
+    action: z.enum(["APPROVED", "REJECTED", "REVOKE"]),
+    adminNote: z
+      .string()
+      .max(300)
+      .transform((value) => sanitizePlainText(value, 300))
+      .optional(),
+  })
+  .refine((input) => input.action === "APPROVED" || input.adminNote, {
+    path: ["adminNote"],
+    message: "Vui lòng nhập lý do.",
+  });
+
+/** Sets the invitation's package, and whether it is live, from the orders now approved for it. */
+async function syncWeddingPackage(
+  tx: Prisma.TransactionClient,
+  weddingId: string,
+  newlyApprovedTier: string | null,
+): Promise<void> {
+  await lockWedding(tx, weddingId);
+  const wedding = await tx.wedding.findUniqueOrThrow({
+    where: { id: weddingId },
+    select: { status: true, theme: { select: { tier: true } } },
+  });
+
+  if (newlyApprovedTier !== null) {
+    if (wedding.status === "ARCHIVED") {
+      throw new ApiFailure("CONFLICT", "Thiệp đang bị khóa. Hãy mở khóa thiệp rồi duyệt đơn.", 409);
+    }
+    // The couple may have switched theme after ordering
+    if (!canPublishTheme(newlyApprovedTier, wedding.theme.tier)) {
+      throw new ApiFailure(
+        "CONFLICT",
+        "Thiệp đang dùng mẫu Couture nhưng đơn là gói Signature. Khách cần đổi mẫu hoặc đặt gói Couture.",
+        409,
+      );
+    }
+  }
+
+  const approvedOrders = await tx.order.findMany({
+    where: { weddingId, status: "APPROVED" },
+    select: { packageTier: true },
+  });
+  // The highest one, so approving a late Signature order never downgrades a Couture invitation
+  const packageTier = getHighestTier(approvedOrders.map((order) => order.packageTier));
+
+  let status = wedding.status;
+  if (newlyApprovedTier !== null) status = "PUBLISHED";
+  else if (status === "PUBLISHED" && !canPublishTheme(packageTier, wedding.theme.tier)) {
+    status = "DRAFT";
+  }
+  await tx.wedding.update({ where: { id: weddingId }, data: { status, packageTier } });
+}
 
 export async function PATCH(
   request: Request,
@@ -18,83 +74,74 @@ export async function PATCH(
     if (!admin) return apiError("FORBIDDEN", "Chỉ quản trị viên mới có quyền duyệt đơn.", 403);
 
     const { id } = await context.params;
+    const parsed = verifyOrderSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return apiError(
+        "VALIDATION_ERROR",
+        parsed.error.flatten().fieldErrors.adminNote?.[0] ?? "Dữ liệu đầu vào không hợp lệ.",
+        400,
+      );
+    }
+    const { action, adminNote } = parsed.data;
+
     const order = await prisma.order.findUnique({
       where: { id },
-      include: { wedding: { select: { id: true, slug: true } } },
+      select: { weddingId: true, packageTier: true },
     });
     if (!order) return apiError("NOT_FOUND", "Không tìm thấy đơn hàng.", 404);
 
-    const body = await request.json();
-    const { action, adminNote } = verifyOrderSchema.parse(body);
-
-    // Strict state machine validation
-    if (action === "APPROVED" || action === "REJECTED") {
-      if (order.status !== "PENDING" && order.status !== "WAITING_VERIFY") {
-        return apiError(
+    const { from, to } = ORDER_TRANSITIONS[action];
+    const updated = await prisma.$transaction(async (tx) => {
+      // The status is part of the condition, so of two admins deciding at once only one succeeds
+      const { count } = await tx.order.updateMany({
+        where: { id, status: { in: from } },
+        data: {
+          status: to,
+          adminNote: adminNote || null,
+          approvedBy: admin.user.id,
+          approvedAt: new Date(),
+        },
+      });
+      if (count === 0) {
+        throw new ApiFailure(
           "CONFLICT",
-          `Đơn hàng đang ở trạng thái ${order.status}, không thể chuyển sang ${action}. Dùng hành động REVOKE để thu hồi đơn đã duyệt.`,
+          action === "REVOKE"
+            ? "Chỉ thu hồi được đơn đã duyệt."
+            : "Đơn này đã được xử lý. Hãy tải lại danh sách.",
           409,
         );
       }
-    }
 
-    if (action === "REVOKE" && order.status !== "APPROVED") {
-      return apiError(
-        "CONFLICT",
-        "Chỉ có thể thu hồi (REVOKE) đơn hàng đang ở trạng thái APPROVED.",
-        409,
-      );
-    }
-
-    const result = await prisma.$transaction(async (tx) => {
-      const nextStatus = action === "REVOKE" ? "REJECTED" : action;
-      const updatedOrder = await tx.order.update({
+      if (action !== "REJECTED") {
+        await syncWeddingPackage(
+          tx,
+          order.weddingId,
+          action === "APPROVED" ? order.packageTier : null,
+        );
+      }
+      return tx.order.findUniqueOrThrow({
         where: { id },
-        data: {
-          status: nextStatus,
-          adminNote: adminNote ?? null,
-          approvedBy: admin.user.id,
-          approvedAt: action === "APPROVED" ? new Date() : null,
+        include: {
+          wedding: { select: { slug: true, status: true, groomName: true, brideName: true } },
+          user: { select: { email: true } },
         },
       });
-
-      if (action === "APPROVED") {
-        await tx.wedding.update({
-          where: { id: order.weddingId },
-          data: {
-            status: "PUBLISHED",
-            packageTier: order.packageTier,
-          },
-        });
-      } else if (action === "REVOKE") {
-        const otherApproved = await tx.order.findFirst({
-          where: {
-            weddingId: order.weddingId,
-            status: "APPROVED",
-            id: { not: order.id },
-          },
-          orderBy: { approvedAt: "desc" },
-        });
-
-        await tx.wedding.update({
-          where: { id: order.weddingId },
-          data: otherApproved
-            ? {
-                status: "PUBLISHED",
-                packageTier: otherApproved.packageTier,
-              }
-            : {
-                status: "DRAFT",
-                packageTier: "FREE",
-              },
-        });
-      }
-
-      return updatedOrder;
     });
 
-    await invalidateCache(`wedding:public:${order.wedding.slug}`);
-    return apiOk(result);
+    await invalidateCache(`wedding:public:${updated.wedding.slug}`);
+    after(() =>
+      notifyCoupleOrderStatus({
+        action,
+        email: updated.user.email,
+        orderCode: updated.orderCode,
+        packageTier: updated.packageTier,
+        amount: updated.amount,
+        coupleName: `${updated.wedding.groomName} & ${updated.wedding.brideName}`,
+        slug: updated.wedding.slug,
+        adminNote: updated.adminNote,
+      }),
+    );
+    return apiOk(updated);
   } catch (error) {
     return handleApiError(error);
   }

@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ExternalLink, MessageCircleHeart, PenLine, Users } from "lucide-react";
+import { ExternalLink, MessageCircleHeart, PenLine, Rocket, Users } from "lucide-react";
 import type { WeddingStatus } from "@happywed/database";
 import type { CeremonyMode } from "@happywed/themes";
-import { Badge, Button, Card, type BadgeProps } from "@happywed/ui";
+import { Badge, Button, Card } from "@happywed/ui";
+import { getCheckoutLabel } from "@/lib/package-tiers";
+import { WEDDING_STATUS_BADGES } from "@/lib/wedding-status";
 import { DuplicateWeddingButton } from "./DuplicateWeddingButton";
 
 export interface WeddingCardData {
@@ -20,12 +22,6 @@ export interface WeddingCardData {
   updatedAt: Date;
 }
 
-const STATUS_BADGES: Record<WeddingStatus, { label: string; variant: BadgeProps["variant"] }> = {
-  DRAFT: { label: "Bản nháp", variant: "warning" },
-  PUBLISHED: { label: "Đã xuất bản", variant: "success" },
-  ARCHIVED: { label: "Đã khóa", variant: "outline" },
-};
-
 const CEREMONY_LABELS: Record<CeremonyMode, string> = {
   COMBINED: "Thiệp gộp",
   GROOM_ONLY: "Nhà Trai",
@@ -39,7 +35,8 @@ const DATE_FORMAT = new Intl.DateTimeFormat("vi-VN", {
 
 export function WeddingCard({ wedding }: { wedding: WeddingCardData }) {
   const coupleName = `${wedding.groomName} & ${wedding.brideName}`;
-  const status = STATUS_BADGES[wedding.status];
+  const status = WEDDING_STATUS_BADGES[wedding.status];
+  const checkoutLabel = getCheckoutLabel(wedding);
   const isViewable = wedding.status !== "ARCHIVED";
 
   return (
@@ -89,7 +86,14 @@ export function WeddingCard({ wedding }: { wedding: WeddingCardData }) {
         </div>
 
         <div className="mt-auto flex flex-wrap gap-2 border-t border-stone-100 pt-4">
-          <Button size="sm" asChild>
+          {checkoutLabel && (
+            <Button size="sm" asChild>
+              <Link href={`/dashboard/weddings/${wedding.id}/checkout`}>
+                <Rocket className="h-3.5 w-3.5" /> {checkoutLabel}
+              </Link>
+            </Button>
+          )}
+          <Button size="sm" variant="outline" asChild>
             <Link href={`/builder/${wedding.id}`}>
               <PenLine className="h-3.5 w-3.5" /> Chỉnh sửa
             </Link>

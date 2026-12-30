@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
+import { formatVnd } from "@/lib/format";
+import { PACKAGE_FEATURES, PACKAGE_PRICES_VND } from "@/lib/package-tiers";
 
 const PLANS = [
   {
@@ -12,26 +14,16 @@ const PLANS = [
   {
     tier: "SIGNATURE",
     name: "Gói Signature",
-    price: "499.000đ",
+    price: formatVnd(PACKAGE_PRICES_VND.SIGNATURE),
     desc: "Xuất bản thiệp chính thức, cá nhân hóa tên khách mời qua Zalo & RSVP không giới hạn.",
-    features: [
-      "Gỡ toàn bộ watermark",
-      "Link cá nhân hóa ?g={code} & quản lý khách mời",
-      "Sổ lưu bút, đếm ngược, VietQR Nhà Trai/Nhà Gái",
-      "Thanh toán nhanh qua QR Admin",
-    ],
+    features: PACKAGE_FEATURES.SIGNATURE,
   },
   {
     tier: "COUTURE",
     name: "Gói Couture (Độc Bản)",
-    price: "1.990.000đ",
+    price: formatVnd(PACKAGE_PRICES_VND.COUTURE),
     desc: "Mở khóa bộ sưu tập Couture High-Art, hỗ trợ thiết kế riêng và lưu giữ vĩnh viễn.",
-    features: [
-      "Toàn bộ quyền lợi gói Signature",
-      "Mở khóa mẫu Haute Couture & hiệu ứng nâng cao",
-      "Hỗ trợ biên tập nội dung & ảnh cưới trực tiếp",
-      "Lưu giữ kỷ niệm vĩnh viễn",
-    ],
+    features: PACKAGE_FEATURES.COUTURE,
   },
 ];
 

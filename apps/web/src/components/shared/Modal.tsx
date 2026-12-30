@@ -2,14 +2,17 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
+import { cn } from "@happywed/ui";
 
 /** Open for as long as it is rendered. Escape closes it. */
 export function Modal({
   title,
   onClose,
+  isWide = false,
   children,
 }: {
   title: string;
+  isWide?: boolean;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -32,7 +35,10 @@ export function Modal({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 text-stone-900 shadow-2xl backdrop:bg-black/50"
+      className={cn(
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 text-stone-900 shadow-2xl backdrop:bg-black/50",
+        isWide ? "max-w-5xl" : "max-w-lg",
+      )}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <h2 id={titleId} className="text-xl font-light [font-family:var(--font-display-serif)]">

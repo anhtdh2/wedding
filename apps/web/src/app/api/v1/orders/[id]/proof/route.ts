@@ -1,42 +1,84 @@
+import { after } from "next/server";
 import { prisma } from "@happywed/database";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
-import { requireSession } from "@/lib/auth";
+import { readPrivateMedia } from "@/lib/media-storage";
+import { notifyAdminOrderSubmitted } from "@/lib/notifications";
+import { authorizeOrder } from "@/lib/order-access";
+import { ORDER_SELECT, toOrderRecord } from "@/lib/order-records";
+import { isOpenOrder, OPEN_ORDER_STATUSES } from "@/lib/orders";
 
 const proofSchema = z.object({
-  proofImageUrl: z.string().url("URL ảnh biên lai không hợp lệ").optional(),
+  /** `originalUrl` of an uploaded QR_PROOF: a storage key, not a link. */
+  proofImageUrl: z.string().min(1).max(300),
 });
 
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+function closedOrder() {
+  return apiError("CONFLICT", "Đơn hàng này đã được xử lý, không nhận thêm biên lai.", 409);
+}
+
+export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   try {
-    const session = await requireSession();
-    if (!session) return apiError("UNAUTHORIZED", "Vui lòng đăng nhập.", 401);
+    const { order, denied } = await authorizeOrder((await context.params).id);
+    if (denied) return denied;
 
-    const { id } = await context.params;
-    const order = await prisma.order.findUnique({ where: { id } });
-    if (!order) return apiError("NOT_FOUND", "Không tìm thấy đơn hàng.", 404);
-    if (order.userId !== session.user.id && session.user.role !== "ADMIN") {
-      return apiError("FORBIDDEN", "Bạn không có quyền cập nhật đơn hàng này.", 403);
-    }
-    if (order.status === "APPROVED") {
-      return apiError("CONFLICT", "Đơn hàng này đã được duyệt trước đó.", 409);
-    }
+    const image = order.proofImageUrl ? await readPrivateMedia(order.proofImageUrl) : null;
+    if (!image) return apiError("NOT_FOUND", "Đơn hàng chưa có ảnh biên lai.", 404);
 
-    const body = await request.json();
-    const { proofImageUrl } = proofSchema.parse(body);
-
-    const updated = await prisma.order.update({
-      where: { id },
-      data: {
-        ...(proofImageUrl ? { proofImageUrl } : {}),
-        status: "WAITING_VERIFY",
+    return new Response(image, {
+      headers: {
+        "Content-Type": "image/webp",
+        "Content-Disposition": "inline",
+        "Cache-Control": "private, no-store",
       },
     });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
 
-    return apiOk(updated);
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  try {
+    const { order, session, denied } = await authorizeOrder((await context.params).id);
+    if (denied) return denied;
+    if (!isOpenOrder(order.status)) return closedOrder();
+
+    const { proofImageUrl } = proofSchema.parse(await request.json());
+    const receipt = await prisma.mediaAsset.findFirst({
+      where: { type: "QR_PROOF", userId: session.user.id, originalUrl: proofImageUrl },
+      select: { id: true },
+    });
+    if (!receipt) {
+      return apiError("VALIDATION_ERROR", "Ảnh biên lai không hợp lệ. Vui lòng tải ảnh lên lại.", 400);
+    }
+
+    // An admin may decide on the order between the check above and this write
+    const { count } = await prisma.order.updateMany({
+      where: { id: order.id, status: { in: [...OPEN_ORDER_STATUSES] } },
+      data: { proofImageUrl, status: "WAITING_VERIFY" },
+    });
+    if (count === 0) return closedOrder();
+
+    const updated = await prisma.order.findUniqueOrThrow({
+      where: { id: order.id },
+      select: { ...ORDER_SELECT, user: { select: { email: true } } },
+    });
+    const { user, ...details } = updated;
+    const record = toOrderRecord(details);
+
+    // Replacing the receipt of an order already waiting does not alert the admin again
+    if (order.status === "PENDING") {
+      after(() =>
+        notifyAdminOrderSubmitted({
+          orderCode: record.orderCode,
+          packageTier: record.packageTier,
+          amount: record.amount,
+          coupleName: record.wedding.coupleName,
+          email: user.email,
+        }),
+      );
+    }
+    return apiOk(record);
   } catch (error) {
     return handleApiError(error);
   }

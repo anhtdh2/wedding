@@ -4,10 +4,10 @@ import * as React from "react";
 import { Download } from "lucide-react";
 import { Button } from "@happywed/ui";
 import { FieldError } from "@/components/builder/fields";
+import { Modal } from "@/components/shared/Modal";
+import { toErrorNotice } from "@/components/shared/notice";
 import { requestApi } from "@/lib/api-client";
 import { parseGuestCsv, SAMPLE_GUEST_CSV } from "@/lib/guest-csv";
-import { Modal } from "./Modal";
-import { toErrorNotice } from "./types";
 
 interface ImportModalProps {
   weddingId: string;
