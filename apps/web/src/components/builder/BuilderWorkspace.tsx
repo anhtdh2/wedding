@@ -9,8 +9,14 @@ import { getDemoSlug } from "@happywed/themes/families";
 import { Badge, Button, cn } from "@happywed/ui";
 import { useAutoSave, type AutoSaveState } from "@/hooks/use-auto-save";
 import { requestApi } from "@/lib/api-client";
+import { coupleDraft, formatCouple } from "@/lib/couple-draft";
+import { getChoicesFor } from "@/lib/design-choices";
+import { designDraft, saveDesignDraft } from "@/lib/design-draft";
+import { isSameFonts, isSamePalette } from "@/lib/design-presets";
 import { MUSIC_LIBRARY } from "@/lib/music-library";
 import { getCheckoutLabel, getImageQuota, isThemeLocked } from "@/lib/package-tiers";
+import { defaultOgTitle } from "@/lib/og";
+import { getCreateWeddingHref } from "@/lib/theme-copy";
 import { WEDDING_STATUS_BADGES } from "@/lib/wedding-status";
 import { PanelSection } from "./fields";
 import { LivePreview } from "./LivePreview";
@@ -142,6 +148,38 @@ export function BuilderWorkspace({
     window.addEventListener("beforeunload", warnBeforeLeaving);
     return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
   }, [hasUnsavedWork]);
+
+  const isDemo = wedding === null;
+  React.useEffect(() => {
+    if (!isDemo) return;
+    // Only the browser knows the names and the mix made in the catalog, so they cannot come with the page
+    const couple = coupleDraft.read();
+    const names = formatCouple(couple) ? couple : null;
+    const design = getChoicesFor(designDraft.read(), initialThemeCode);
+    if (!names && !design) return;
+    setDraft((prev) => ({
+      ...prev,
+      content: { ...prev.content, ...design, heroData: { ...prev.content.heroData, ...names } },
+      settings: names
+        ? { ...prev.settings, ogTitle: defaultOgTitle(names.groomName, names.brideName) }
+        : prev.settings,
+    }));
+  }, [isDemo, initialThemeCode]);
+
+  /** From trying out to the real thing: the names and the look come along. */
+  function keepDemoWork() {
+    const { groomName, brideName } = content.heroData;
+    const { heroData: sample } = initialContent;
+    if (groomName !== sample.groomName || brideName !== sample.brideName) {
+      coupleDraft.write({ groomName, brideName });
+    }
+    const { colorPalette, fonts, openingStyle } = theme.defaults;
+    saveDesignDraft(themeCode, {
+      ...(colorPalette && !isSamePalette(content.colorPalette, colorPalette) && { colorPalette: content.colorPalette }),
+      ...(fonts && !isSameFonts(content.fonts, fonts) && { fonts: content.fonts }),
+      ...(content.openingStyle !== openingStyle && { openingStyle: content.openingStyle }),
+    });
+  }
 
   async function patchWedding(patch: object) {
     const updated = await requestApi<{ slug: string }>(`/api/v1/weddings/${weddingId}`, {
@@ -285,7 +323,9 @@ export function BuilderWorkspace({
               </Button>
             ) : (
               <Button size="sm" asChild>
-                <Link href="/dashboard/new">Tạo thiệp của bạn</Link>
+                <Link href={getCreateWeddingHref(themeCode)} onClick={keepDemoWork}>
+                  Tạo thiệp của bạn
+                </Link>
               </Button>
             )}
           </div>
@@ -405,7 +445,10 @@ export function BuilderWorkspace({
                   themes={themes}
                   theme={theme}
                   isThemeLocked={(tier) => wedding !== null && isThemeLocked(wedding, tier)}
+                  upgradeHref={wedding && checkoutLabel ? `/dashboard/weddings/${wedding.id}/checkout` : null}
+                  onUpgradeClick={handleLeave}
                   onThemeChange={changeTheme}
+                  onShowPreview={() => setMobilePane("preview")}
                   onPreviewOpening={() => setOpeningRun((run) => run + 1)}
                 />
               )}

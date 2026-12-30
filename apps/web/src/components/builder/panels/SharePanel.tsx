@@ -1,5 +1,6 @@
 "use client";
 
+import { SITE_HOST } from "@/lib/brand";
 import { defaultOgTitle, DEFAULT_OG_DESCRIPTION, MAX_OG_DESCRIPTION_LENGTH, MAX_OG_TITLE_LENGTH } from "@/lib/og";
 import { ASPECTS } from "../CropDialog";
 import { TextAreaField, TextField } from "../fields";
@@ -46,7 +47,7 @@ export function SharePanel({
             <p className="line-clamp-2 text-xs break-words text-stone-600">
               {settings.ogDescription.trim() || DEFAULT_OG_DESCRIPTION}
             </p>
-            <p className="truncate text-xs text-stone-400">happywed.vn/{slug}</p>
+            <p className="truncate text-xs text-stone-400">{SITE_HOST}/{slug}</p>
           </div>
         </div>
       </div>

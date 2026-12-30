@@ -4,6 +4,7 @@ import { createDefaultWeddingContent } from "@happywed/themes";
 import { z } from "zod";
 import { apiError, apiOk, handleApiError } from "@/lib/api-response";
 import { requireSession } from "@/lib/auth";
+import { getChoicesFor, parseDesignDraft } from "@/lib/design-choices";
 import { defaultOgTitle, DEFAULT_OG_DESCRIPTION } from "@/lib/og";
 import { isUniqueViolation } from "@/lib/prisma-error";
 import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
@@ -26,6 +27,8 @@ const createWeddingSchema = z.object({
   groomDob: birthDateSchema("Ngày sinh Chú rể không hợp lệ").optional(),
   brideDob: birthDateSchema("Ngày sinh Cô dâu không hợp lệ").optional(),
   slug: z.string().min(3).max(64).optional(),
+  /** Colors, fonts and opening chosen in the quick preview. */
+  design: z.record(z.unknown()).optional(),
 });
 
 function slugConflict() {
@@ -96,6 +99,7 @@ export async function POST(request: Request) {
           ? `${groomAstro.zodiac.nameVi} (${groomAstro.eastern.nguHanhVi}) × ${brideAstro.zodiac.nameVi} (${brideAstro.eastern.nguHanhVi})`
           : undefined,
       ...themeDefaults,
+      ...getChoicesFor(parseDesignDraft({ ...input.design, themeCode: theme.code }), theme.code),
     });
 
     const wedding = await prisma.wedding.create({

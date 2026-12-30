@@ -1,41 +1,25 @@
 "use client";
 
-import { Play } from "lucide-react";
-import type { WeddingContent } from "@happywed/themes";
-import { getThemeFamily, THEME_FAMILIES } from "@happywed/themes/families";
-import { Badge, Button } from "@happywed/ui";
+import * as React from "react";
+import { LayoutGrid, Play } from "lucide-react";
+import { getFontStyle, type WeddingContent } from "@happywed/themes";
+import { THEME_FAMILIES } from "@happywed/themes/families";
+import { Button } from "@happywed/ui";
 import {
   AMBIENT_EFFECTS,
+  CLASSIC_PALETTES,
   FONT_PAIRINGS,
+  isSameFonts,
   isSamePalette,
   NGU_HANH_PALETTES,
   OPENING_STYLES,
   type PalettePreset,
 } from "@/lib/design-presets";
 import { getThemeTierLabel } from "@/lib/package-tiers";
+import { getShortThemeName, getThemePhoneImage } from "@/lib/theme-copy";
 import { ChoiceTile, PanelHeading } from "../fields";
+import { ThemePicker } from "../ThemePicker";
 import type { BuilderTheme, ContentPanelProps } from "../types";
-
-const FONT_VARIABLES: Record<string, string> = {
-  "Cormorant Garamond": "var(--font-cormorant)",
-  "Playfair Display": "var(--font-playfair)",
-  "Noto Serif Display": "var(--font-noto-display)",
-  "Pinyon Script": "var(--font-pinyon)",
-  "Great Vibes": "var(--font-great-vibes)",
-  "Alex Brush": "var(--font-alex-brush)",
-  WindSong: "var(--font-windsong)",
-  "Ms Madi": "var(--font-ms-madi)",
-  Fraunces: "var(--font-fraunces)",
-  Quicksand: "var(--font-quicksand)",
-};
-
-/** More than a hundred themes: under the name of their layout they can still be found in a list. */
-function groupByFamily(themes: BuilderTheme[]): Array<[label: string, themes: BuilderTheme[]]> {
-  return Object.entries(THEME_FAMILIES).flatMap(([family, { label }]) => {
-    const entries = themes.filter((theme) => getThemeFamily(theme.code) === family);
-    return entries.length > 0 ? [[label, entries] as [string, BuilderTheme[]]] : [];
-  });
-}
 
 const SWATCH_KEYS = ["bg", "primary", "accent", "text"] as const satisfies ReadonlyArray<
   keyof WeddingContent["colorPalette"]
@@ -46,7 +30,11 @@ interface DesignPanelProps extends ContentPanelProps {
   theme: BuilderTheme;
   /** Whether a theme of this tier needs a higher package first. */
   isThemeLocked: (tier: string) => boolean;
+  /** Where to buy the package a locked theme needs; null when there is nothing to buy. */
+  upgradeHref: string | null;
+  onUpgradeClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
   onThemeChange: (code: string) => void;
+  onShowPreview: () => void;
   onPreviewOpening: () => void;
 }
 
@@ -56,18 +44,27 @@ export function DesignPanel({
   themes,
   theme,
   isThemeLocked,
+  upgradeHref,
+  onUpgradeClick,
   onThemeChange,
+  onShowPreview,
   onPreviewOpening,
 }: DesignPanelProps) {
-  const palettes: PalettePreset[] = [
+  const [isPicking, setIsPicking] = React.useState(false);
+
+  const offered: PalettePreset[] = [
     ...(theme.defaults.colorPalette
       ? [{ id: "THEME", name: "Mặc định của mẫu", palette: theme.defaults.colorPalette }]
       : []),
+    ...CLASSIC_PALETTES,
     ...NGU_HANH_PALETTES,
   ];
+  // Colors saved before a theme was retouched match none of the tiles; they keep their own
+  const palettes = offered.some(({ palette }) => isSamePalette(palette, content.colorPalette))
+    ? offered
+    : [{ id: "CURRENT", name: "Màu đang dùng", palette: content.colorPalette }, ...offered];
 
-  const isCurrent = ({ fonts }: { fonts: WeddingContent["fonts"] }) =>
-    content.fonts.display === fonts.display && content.fonts.body === fonts.body;
+  const isCurrent = ({ fonts }: { fonts: WeddingContent["fonts"] }) => isSameFonts(content.fonts, fonts);
   // An older invitation may wear a pair that is no longer offered; it keeps its own tile
   const fontPairings = FONT_PAIRINGS.some(isCurrent)
     ? FONT_PAIRINGS
@@ -83,43 +80,42 @@ export function DesignPanel({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label
-            htmlFor="builder-theme"
-            className="text-xs font-semibold uppercase tracking-wider text-stone-500"
-          >
-            Mẫu thiệp
-          </label>
-          <Badge variant={theme.tier === "COUTURE" ? "default" : "accent"}>
-            {getThemeTierLabel(theme.tier)}
-          </Badge>
+        <PanelHeading>Mẫu thiệp</PanelHeading>
+        <div className="flex gap-3.5 rounded-2xl border border-stone-200 p-3">
+          <img
+            src={getThemePhoneImage(theme.code)}
+            alt=""
+            className="aspect-[3/4] w-22 shrink-0 rounded-xl object-cover object-top ring-1 ring-stone-900/10"
+          />
+          <div className="flex min-w-0 flex-col items-start">
+            <p className="text-xl leading-tight [font-family:var(--font-display-serif)]">
+              {getShortThemeName(theme.name)}
+            </p>
+            <p className="mt-1 text-xs text-stone-600">
+              {THEME_FAMILIES[theme.family].label} · {getThemeTierLabel(theme.tier)}
+            </p>
+            <Button size="sm" className="mt-auto h-10 px-4" onClick={() => setIsPicking(true)}>
+              <LayoutGrid className="h-3.5 w-3.5" /> Đổi mẫu ({themes.length} mẫu)
+            </Button>
+          </div>
         </div>
-        <select
-          id="builder-theme"
-          value={theme.code}
-          onChange={(event) => onThemeChange(event.target.value)}
-          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-        >
-          {groupByFamily(themes).map(([label, entries]) => (
-            <optgroup key={label} label={label}>
-              {entries.map((entry) => (
-                <option
-                  key={entry.code}
-                  value={entry.code}
-                  disabled={entry.code !== theme.code && isThemeLocked(entry.tier)}
-                >
-                  {entry.name}
-                  {isThemeLocked(entry.tier) && " (cần gói Couture)"}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
         <p className="text-xs text-stone-500">
           {themes.some((entry) => isThemeLocked(entry.tier))
             ? "Thiệp đã xuất bản với gói Signature. Nâng cấp lên Couture để dùng mẫu Couture."
             : "Bạn được dùng thử mọi mẫu ở bản nháp. Gói tương ứng chỉ cần khi xuất bản."}
         </p>
+        {isPicking && (
+          <ThemePicker
+            themes={themes}
+            currentCode={theme.code}
+            isThemeLocked={isThemeLocked}
+            upgradeHref={upgradeHref}
+            onUpgradeClick={onUpgradeClick}
+            onPick={onThemeChange}
+            onShowPreview={onShowPreview}
+            onClose={() => setIsPicking(false)}
+          />
+        )}
       </div>
 
       <div className="space-y-2">
@@ -152,19 +148,20 @@ export function DesignPanel({
           {fontPairings.map(({ fonts, name, note }) => (
             <ChoiceTile
               key={`${fonts.display}-${fonts.body}`}
-              selected={
-                content.fonts.display === fonts.display && content.fonts.body === fonts.body
-              }
+              selected={isSameFonts(content.fonts, fonts)}
               onClick={() => onChange((prev) => ({ ...prev, fonts }))}
             >
               <span
-                style={{ fontFamily: FONT_VARIABLES[fonts.display] }}
-                className="block overflow-hidden px-1 py-1 text-xl leading-normal text-ellipsis whitespace-nowrap"
+                style={getFontStyle(fonts.display)}
+                className="block overflow-hidden px-1 py-1 text-2xl leading-normal text-ellipsis whitespace-nowrap"
               >
                 {content.heroData.groomName} &amp; {content.heroData.brideName}
               </span>
               <span className="mt-0.5 block text-sm font-medium text-stone-800">{name}</span>
-              <span className="block text-xs text-stone-500">{note}</span>
+              {/* Pairs that share a display font differ in this line */}
+              <span style={getFontStyle(fonts.body)} className="block text-xs text-stone-500">
+                {note}
+              </span>
             </ChoiceTile>
           ))}
         </div>

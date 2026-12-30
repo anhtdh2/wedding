@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { CeremonyMode } from "@happywed/themes";
 import { Button } from "@happywed/ui";
+import { BRAND_NAME, SITE_HOST } from "@/lib/brand";
 import { slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, MIN_SLUG_LENGTH } from "@/lib/slug";
 import { ChoiceTile, FieldError, PanelHeading, TextField } from "../fields";
@@ -29,7 +30,7 @@ function SlugForm({ slug, onSave }: { slug: string; onSave: (slug: string) => Pr
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!isUsableSlug(nextSlug)) {
-      setError(`Đường dẫn cần từ ${MIN_SLUG_LENGTH} ký tự và không trùng tên trang của HappyWed.`);
+      setError(`Đường dẫn cần từ ${MIN_SLUG_LENGTH} ký tự và không trùng tên trang của ${BRAND_NAME}.`);
       return;
     }
     setState("saving");
@@ -48,7 +49,7 @@ function SlugForm({ slug, onSave }: { slug: string; onSave: (slug: string) => Pr
     <form onSubmit={handleSubmit} className="space-y-2">
       <PanelHeading>Đường dẫn thiệp</PanelHeading>
       <TextField
-        label="Phần sau happywed.vn/"
+        label={`Phần sau ${SITE_HOST}/`}
         value={draft}
         maxLength={64}
         autoCapitalize="none"
@@ -57,7 +58,7 @@ function SlugForm({ slug, onSave }: { slug: string; onSave: (slug: string) => Pr
         hint={
           isUnchanged
             ? "Đổi đường dẫn thì link cũ sẽ không mở được nữa."
-            : `Sẽ đổi thành happywed.vn/${nextSlug}`
+            : `Sẽ đổi thành ${SITE_HOST}/${nextSlug}`
         }
         onChange={(event) => {
           setDraft(event.target.value);
