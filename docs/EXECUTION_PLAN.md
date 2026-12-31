@@ -100,7 +100,7 @@ flowchart LR
    - [x] **Thông tin 2 Lễ (`eventInfo`):** Form cho Lễ Vu Quy & Lễ Thành Hôn (ngày dương, tự gợi ý ngày âm từ `@happywed/astrology`, giờ, địa điểm, link Google Maps).
    - [x] **Love Story:** Thêm/sửa/xóa/sắp xếp các mốc kỷ niệm kèm ảnh.
    - [x] **Gallery & Image Cropper:** Tích hợp công cụ cắt ảnh (`react-easy-crop`) đúng tỷ lệ khung hình của Theme (3:4, 4:5, 1:1) trước khi upload.
-   - [x] **Âm nhạc:** Chọn nhạc từ thư viện MP3 hệ thống (seed 5–8 bản nhạc không bản quyền) hoặc upload MP3 cá nhân (≤ 10MB).
+   - [x] **Âm nhạc:** Chọn nhạc từ thư viện MP3 hệ thống (seed 5–8 bản nhạc không bản quyền) upload MP3 cá nhân (≤ 10MB), hoặc chọn bài hát đám cưới phát từ video YouTube (`packages/themes/src/songs.ts`; mỗi mẫu có sẵn một bài).
    - [x] **VietQR Mừng cưới:** Cấu hình tài khoản Nhà Trai & Nhà Gái (tự động tạo hoặc upload ảnh mã VietQR).
 3. **Cloudflare R2 + Sharp Image Pipeline**
    - [ ] *(Chủ dự án, khi go-live)* Tạo bucket Cloudflare R2 công khai và bucket riêng tư cho biên lai + Custom Domain CDN (`cdn.happywed.vn` hoặc R2 public dev URL).
