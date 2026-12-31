@@ -10,7 +10,7 @@ const EASE = [0.65, 0, 0.2, 1] as const;
 
 /** Solid, so the gold hems of the curtains do not run through the words. */
 const PLAQUE =
-  "hw-silk block max-w-full rounded-[2rem] bg-(--hw-primary) px-8 py-[min(1.25rem,calc(var(--hw-screen)*0.025))] shadow-2xl ring-1 ring-(--hw-accent)/50";
+  "hw-silk block max-w-full rounded-[2rem] bg-(--hw-primary) px-8 py-[min(1.25rem,calc(var(--hw-view)*0.025))] shadow-2xl ring-1 ring-(--hw-accent)/50";
 
 /** Each half of the double happiness leaves with its own curtain. */
 const HALVES = [
@@ -57,7 +57,7 @@ export function CurtainOpening({ data, guestName, isOpening, motionLevel, onOpen
       <button
         type="button"
         onClick={onOpen}
-        className="group absolute inset-0 flex w-full cursor-pointer flex-col items-center justify-center gap-[min(2rem,calc(var(--hw-screen)*0.035))] px-9 text-center text-(--hw-on-primary)"
+        className="group absolute inset-0 flex w-full cursor-pointer flex-col items-center justify-center gap-[min(2rem,calc(var(--hw-view)*0.035))] px-9 text-center text-(--hw-on-primary)"
       >
         <m.span
           variants={{ closed: { opacity: 1, y: 0 }, opening: { opacity: 0, y: -14 } }}
@@ -67,7 +67,7 @@ export function CurtainOpening({ data, guestName, isOpening, motionLevel, onOpen
           <GuestGreeting guestName={guestName} labelClassName="opacity-90" />
         </m.span>
 
-        <span className="relative block aspect-square h-[min(10rem,calc(var(--hw-screen)*0.19))] transition-transform duration-200 group-active:scale-95">
+        <span className="relative block aspect-square h-[min(10rem,calc(var(--hw-view)*0.19))] transition-transform duration-200 group-active:scale-95">
           {HALVES.map((half) => (
             <m.span
               key={half.key}

@@ -505,6 +505,35 @@ async function renderGoldLeaf() {
     .toFile(path.join(OUT, "gold-leaf.webp"));
 }
 
+/** A shape whose rim bleeds into the paper like wet ink: `reach` gives its distance to the rim, 0 at the rim. */
+async function renderInk(name, seed, { width, height, reach, bleed }) {
+  const noise = createNoise(seed);
+  const pixels = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const rough =
+        (noise(x / (width / 8), y / (width / 8)) - 0.5) * 1.1 + (noise(x / (width / 24), y / (width / 24)) - 0.5) * 0.55 + (noise(x / (width / 70), y / (width / 70)) - 0.5) * 0.22;
+      const depth = reach(x / width, y / height) / bleed + rough;
+      const wet = Math.min(1, Math.max(0, depth * 2.2));
+      pixels[(y * width + x) * 4 + 3] = Math.round(255 * wet * (0.93 + 0.07 * noise(x / 9, y / 9)));
+    }
+  }
+  await sharp(pixels, { raw: { width, height, channels: 4 } })
+    .webp({ quality: 60, alphaQuality: 80, effort: 6 })
+    .toFile(path.join(OUT, `${name}.webp`));
+}
+
+const renderInkEdge = () =>
+  renderInk("ink-edge", 77, {
+    width: 480,
+    height: 600,
+    reach: (x, y) => Math.min(x, 1 - x, y, 1 - y) - 0.055,
+    bleed: 0.09,
+  });
+
+const renderInkDrop = () =>
+  renderInk("ink-drop", 91, { width: 1000, height: 1000, reach: (x, y) => 0.36 - Math.hypot(x - 0.5, y - 0.5), bleed: 0.16 });
+
 const { mkdir } = await import("node:fs/promises");
 await mkdir(OUT, { recursive: true });
 await Promise.all([
@@ -516,4 +545,6 @@ await Promise.all([
   renderPearls(),
   renderLeafShadow(),
   renderGoldLeaf(),
+  renderInkEdge(),
+  renderInkDrop(),
 ]);

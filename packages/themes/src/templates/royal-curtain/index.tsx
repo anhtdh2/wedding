@@ -22,7 +22,7 @@ import type { CurtainVariant } from "../../variant";
 /** Song Hỷ Cát Tường: the red and gold card parents expect. Brocade, a gold double joy, painted peonies. */
 
 const HEADING = "hw-display hw-metal text-center text-[clamp(2.1rem,9.8cqw,3.1rem)] leading-[1.35] text-balance";
-const GOLD_BUTTON = "hw-gold hw-shine rounded-full px-9 text-sm font-semibold text-stone-900 shadow-lg";
+const GOLD_BUTTON = "hw-gold hw-shine rounded-full px-9 text-sm font-semibold text-neutral-900 shadow-lg";
 const CARD =
   "hw-paper relative rounded-2xl bg-(--hw-surface) shadow-[0_18px_36px_-18px_rgb(0_0_0/0.6)] ring-1 ring-(--hw-accent)/35";
 
@@ -80,7 +80,7 @@ function Hero() {
         <p className="mx-auto max-w-[34ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
           {guest ? `Kính mời ${guest.name}` : tagline}
         </p>
-        <h1 className="hw-display hw-metal mt-2 text-[clamp(2.6rem,12.6cqw,4.2rem)] leading-[1.25]">
+        <h1 className="hw-display hw-metal mt-2 text-[calc(clamp(2.6rem,12.6cqw,4.2rem)*var(--hw-fit))] leading-[1.25]">
           <span className="block">{groomName}</span>
           <span className="-my-2 block text-[0.5em]">&amp;</span>
           <span className="block">{brideName}</span>
@@ -333,7 +333,7 @@ const SEAL = {
 };
 
 function RoyalCurtainTheme(props: WeddingThemeProps) {
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} backdrop={<Backdrop />} />;
+  return <InvitationShell {...props} reveal="tilt" sections={SECTIONS} seal={SEAL} backdrop={<Backdrop />} />;
 }
 
 export default createFamily(ROYAL_CURTAIN_PRESETS, () => RoyalCurtainTheme);

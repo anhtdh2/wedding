@@ -1,3 +1,5 @@
+import { WeddingBackdrop } from "@/components/festive/WeddingBackdrop";
+
 interface ReturnedLetterProps {
   /** In the round postmark, e.g. "404". */
   postmark: string;
@@ -22,28 +24,29 @@ export function ReturnedLetter({
 }: ReturnedLetterProps) {
   return (
     <main className="grid min-h-[100dvh] content-center justify-items-center gap-10 overflow-hidden px-6 py-12 sm:gap-14">
+      <WeddingBackdrop />
       <div
         aria-hidden="true"
         className="w-full max-w-md -rotate-3 rounded-sm p-2.5 shadow-[0_24px_60px_-20px_rgb(68_46_30/0.45)]"
         style={{ background: AIRMAIL_BORDER }}
       >
         <div className="relative aspect-[8/5] overflow-hidden bg-[#fffdf8] p-5 sm:p-6">
-          <p className="text-2xl text-stone-800 [font-family:var(--font-pinyon)] sm:text-3xl">
+          <p className="text-2xl text-ink [font-family:var(--font-pinyon)] sm:text-3xl">
             Trân trọng kính mời
           </p>
           <div className="mt-4 w-1/2 space-y-4 sm:mt-6">
-            <div className="border-b border-stone-300" />
-            <div className="border-b border-stone-300" />
-            <div className="w-2/3 border-b border-stone-300" />
+            <div className="border-b border-line-strong" />
+            <div className="border-b border-line-strong" />
+            <div className="w-2/3 border-b border-line-strong" />
           </div>
 
-          <div className="absolute top-4 right-4 w-[24%] rotate-2 border-[5px] border-dotted border-[#fffdf8] bg-white outline outline-stone-300 sm:top-5 sm:right-5">
+          <div className="absolute top-4 right-4 w-[24%] rotate-2 border-[5px] border-dotted border-[#fffdf8] bg-white outline outline-line-strong sm:top-5 sm:right-5">
             <img src="/demo/studio-bouquet.webp" alt="" className="aspect-[4/5] w-full object-cover" />
           </div>
 
           <svg
             viewBox="0 0 200 100"
-            className="absolute top-[14%] right-[17%] w-[46%] -rotate-6 text-stone-700 opacity-75"
+            className="absolute top-[14%] right-[17%] w-[46%] -rotate-6 text-ink-2 opacity-75"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
@@ -73,10 +76,10 @@ export function ReturnedLetter({
       </div>
 
       <div className="max-w-md text-center">
-        <h1 className="text-4xl font-light text-balance [font-family:var(--font-display-serif)] sm:text-5xl">
+        <h1 className="headline text-4xl leading-[1.1] tracking-[-0.035em] sm:text-5xl">
           {title}
         </h1>
-        <p className="mt-4 leading-relaxed text-stone-700">{description}</p>
+        <p className="mt-4 text-lg leading-relaxed text-ink-3">{description}</p>
         <div className="mt-7 flex flex-wrap justify-center gap-3">{children}</div>
       </div>
     </main>

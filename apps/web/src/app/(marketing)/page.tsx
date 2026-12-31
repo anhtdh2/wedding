@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { ThemeCode } from "@happywed/themes/registry";
 import { Button } from "@happywed/ui";
 import { CoupleMatcher } from "@/components/astrology/CoupleMatcher";
-import { FeaturedThemes } from "@/components/marketing/FeaturedThemes";
+import { FeatureBento } from "@/components/marketing/FeatureBento";
 import { HeroTryout, type HeroStyle } from "@/components/marketing/HeroTryout";
-import { ZaloStory } from "@/components/marketing/ZaloStory";
+import { ThemeStage } from "@/components/marketing/ThemeStage";
 import { BRAND_NAME } from "@/lib/brand";
 import { loadCatalogThemes } from "@/lib/catalog";
 import { createDemoContent } from "@/lib/demo-weddings";
@@ -17,28 +17,25 @@ import { getShortThemeName } from "@/lib/theme-copy";
 // Themes can be switched off in /admin/themes at any time
 export const dynamic = "force-dynamic";
 
-/** Five looks as far apart as possible, each in front of a photo of the same mood. */
-const HERO_THEMES: Array<{ code: ThemeCode; photo: string }> = [
-  { code: "letter-blush-01", photo: "/demo/ocean-cliff-wide.webp" },
-  { code: "quiet-luxury-01", photo: "/demo/burgundy-candle.webp" },
-  { code: "neo-traditional-01", photo: "/demo/ao-dai-heritage.webp" },
-  { code: "antique-mirror-01", photo: "/demo/ivory-orchid-garden.webp" },
-  { code: "seoul-lookbook-01", photo: "/demo/phuquoc-beach.webp" },
+/** Looks as far apart as possible: the first one works in the middle of the screen, the others wait beside it. */
+const HERO_THEMES: ThemeCode[] = [
+  "letter-blush-01",
+  "quiet-luxury-01",
+  "neo-traditional-01",
+  "antique-mirror-01",
+  "seoul-lookbook-01",
 ];
 
-const FEATURED_THEMES: ThemeCode[] = [
-  "letter-burgundy-01",
-  "royal-curtain-01",
-  "veil-forest-01",
-  "storybook-lotus-01",
-  "golden-joy-01",
-  "vintage-film-01",
-  "letter-ivory-01",
+/** Five places on the stage, chosen for their looks and for how differently they move. */
+const STAGE_THEMES: ThemeCode[] = [
   "storybook-sakura-01",
+  "popup-garden-01",
+  "lantern-hoian-01",
+  "letter-blush-01",
+  "orbit-ocean-01",
 ];
 
-const HEADING =
-  "text-4xl leading-tight font-light text-balance [font-family:var(--font-display-serif)] sm:text-5xl";
+const HEADING = "headline text-[clamp(2rem,4.4vw,3.25rem)] leading-[1.1] tracking-[-0.035em]";
 
 const STEPS = [
   {
@@ -47,7 +44,7 @@ const STEPS = [
   },
   {
     title: "Dán danh sách khách",
-    text: "Mỗi khách có một link ghi đúng tên. Bấm sao chép rồi gửi qua Zalo hay Messenger đều được.",
+    text: "Mỗi khách có một link ghi đúng tên. Bấm sao chép rồi gửi ở đâu cũng được.",
   },
   {
     title: "Ngồi chờ khách trả lời",
@@ -57,9 +54,8 @@ const STEPS = [
 
 const FAQS = [
   {
-    question: "Gửi qua Zalo ảnh có bị vỡ không?",
-    answer:
-      "Không. Zalo chỉ nén ảnh gửi thẳng vào khung chat. Ảnh trong thiệp mở từ link nên vẫn nét, và đã được thu gọn sẵn để khách dùng 4G mở nhanh.",
+    question: "Ảnh trong thiệp có bị vỡ, mở có chậm không?",
+    answer: "Không. Ảnh nằm trong thiệp nên vẫn nét, và đã được thu gọn sẵn để khách dùng 4G mở nhanh.",
   },
   {
     question: "Nhà Trai và Nhà Gái mời riêng thì làm sao?",
@@ -81,100 +77,107 @@ const FAQS = [
   },
   {
     question: "Khách lớn tuổi có mở được không?",
-    answer: "Được. Khách chỉ cần chạm vào link trong Zalo, không phải cài thêm ứng dụng hay đăng nhập.",
+    answer: "Được. Khách chỉ cần chạm vào link, không phải cài thêm ứng dụng hay đăng nhập.",
   },
 ];
 
 export default async function HomePage() {
   const themes = await loadCatalogThemes();
-  const heroStyles: HeroStyle[] = HERO_THEMES.flatMap(({ code, photo }) => {
+  const heroStyles: HeroStyle[] = HERO_THEMES.flatMap((code) => {
     const theme = themes.find((item) => item.code === code);
     if (!theme) return [];
     const { groomName, brideName } = createDemoContent(code).heroData;
-    return [{ code, photo, name: getShortThemeName(theme.name), groomName, brideName }];
+    return [{ code, name: getShortThemeName(theme.name), groomName, brideName }];
   });
-  const featured = FEATURED_THEMES.flatMap((code) => themes.find((item) => item.code === code) ?? []);
+  const stage = STAGE_THEMES.flatMap((code) => themes.find((item) => item.code === code) ?? []);
 
   return (
     <>
       {heroStyles.length > 0 && <HeroTryout styles={heroStyles} />}
 
-      <section className="mx-auto max-w-6xl px-4 pt-16 pb-14 sm:px-6 sm:pt-24">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <h2 className={HEADING}>Mỗi đám cưới một kiểu</h2>
-          <Link
-            href="/themes"
-            className="inline-flex items-center gap-1.5 py-2 text-sm font-medium underline underline-offset-4"
-          >
-            Xem cả {themes.length} mẫu <ArrowRight className="h-4 w-4" />
-          </Link>
+      <ThemeStage
+        themes={stage.length > 0 ? stage : themes.slice(0, STAGE_THEMES.length)}
+        title="Mỗi đám cưới là một câu chuyện riêng thật đẹp"
+      />
+
+      <section className="mx-auto max-w-[80rem] px-5 pt-20 sm:px-8 sm:pt-28">
+        <h2 className={`${HEADING} rise mb-9 text-center sm:mb-12`}>Để hai bạn thảnh thơi tới ngày cưới</h2>
+        <FeatureBento />
+      </section>
+
+      <section className="mx-auto max-w-[80rem] px-3 pt-20 sm:px-8 sm:pt-28">
+        <div className="sheet rounded-[2.25rem] px-5 py-10 sm:rounded-[3rem] sm:px-12 sm:py-14">
+          <CoupleMatcher limit={4} title={<h2 className={HEADING}>Hai ngày sinh, một câu chuyện</h2>}>
+            Mỗi người có một cách thương riêng. Cho {BRAND_NAME} biết ngày sinh, bạn sẽ đọc được chuyện của từng người,
+            chuyện của hai người, và mấy mẫu thiệp hợp nhất.
+          </CoupleMatcher>
         </div>
-        <FeaturedThemes themes={featured.length > 0 ? featured : themes} />
       </section>
 
-      <section className="border-y border-stone-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <ZaloStory />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-        <CoupleMatcher
-          limit={4}
-          title={<h2 className={HEADING}>Chọn thiệp hợp mệnh hai bạn</h2>}
-        >
-          Cho {BRAND_NAME} biết ngày sinh của hai người. Mình xem cung hoàng đạo và Ngũ Hành, rồi chọn ra
-          mấy mẫu hợp nhất.
-        </CoupleMatcher>
-      </section>
-
-      <section className="border-y border-stone-200 bg-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
+      <section className="mx-auto max-w-[80rem] px-5 pt-20 sm:px-8 sm:pt-28">
+        <h2 className={`${HEADING} rise text-center`}>Làm xong trong một buổi tối</h2>
+        <div className="grow mt-10 overflow-hidden rounded-[2rem] sm:mt-14">
           <img
             src="/demo/pine-forest.webp"
             alt="Cô dâu chú rể trong rừng thông lúc nắng chiều"
             loading="lazy"
-            className="aspect-[4/5] w-full object-cover lg:aspect-auto lg:h-full"
+            className="aspect-[4/5] w-full object-cover object-[50%_88%] sm:aspect-[2/1]"
           />
-          <div className="lg:py-8">
-            <h2 className={HEADING}>Làm xong trong một buổi tối</h2>
-            <ol className="mt-10 space-y-9">
-              {STEPS.map((step, index) => (
-                <li key={step.title} className="grid grid-cols-[3.5rem_1fr]">
-                  <span className="text-5xl leading-none font-light text-[#A9743F] [font-family:var(--font-display-serif)]">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="text-lg font-medium">{step.title}</h3>
-                    <p className="mt-1.5 leading-relaxed text-stone-600">{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+        </div>
+        <ol className="relative mx-auto -mt-8 grid max-w-6xl gap-4 px-3 md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="sheet rounded-3xl p-6">
+              <h3 className="headline text-xl">
+                <span className="text-brand tabular-nums">{index + 1}</span> {step.title}
+              </h3>
+              <p className="mt-2 leading-relaxed text-ink-3">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="px-5 pt-20 sm:px-6 sm:pt-28">
+        <div className="mx-auto max-w-3xl">
+          <h2 className={`${HEADING} text-center`}>Hỏi nhanh, đáp gọn</h2>
+          <div className="sheet mt-9 divide-y divide-line rounded-[2rem] px-5 sm:px-8">
+            {FAQS.map((faq) => (
+              <details key={faq.question} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-medium tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <Plus className="h-5 w-5 shrink-0 text-ink-3 transition-transform duration-300 group-open:rotate-45" />
+                </summary>
+                <p className="max-w-2xl pb-6 leading-relaxed text-ink-2">{faq.answer}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_1.6fr]">
-        <div>
-          <h2 className={HEADING}>Hỏi nhanh, đáp gọn</h2>
-          <p className="mt-4 max-w-sm leading-relaxed text-stone-600">
-            Làm thử miễn phí. Ưng rồi mới trả {formatVnd(PACKAGE_PRICES_VND.SIGNATURE)} để gửi khách.
-          </p>
-          <Button className="mt-6" size="lg" variant="outline" asChild>
+      <section className="relative isolate overflow-hidden px-5 pt-24 pb-28 text-center sm:pt-32 sm:pb-36">
+        <img
+          src="/art/peony-crimson.webp"
+          alt=""
+          loading="lazy"
+          className="breathe pointer-events-none absolute -bottom-8 -left-10 -z-10 w-[clamp(11rem,28vw,26rem)] origin-bottom-left"
+        />
+        <img
+          src="/art/peony-blush.webp"
+          alt=""
+          loading="lazy"
+          className="breathe pointer-events-none absolute -right-10 -bottom-8 -z-10 w-[clamp(11rem,28vw,26rem)] -scale-x-100 [animation-delay:-3s] max-sm:hidden"
+        />
+        <h2 className={`${HEADING} rise mx-auto max-w-3xl`}>Làm thử miễn phí, ưng rồi mới trả</h2>
+        <p className="mx-auto mt-4 max-w-lg text-lg leading-relaxed text-ink-2">
+          Gửi khách chỉ {formatVnd(PACKAGE_PRICES_VND.SIGNATURE)} một thiệp. Không giới hạn số khách, không giới hạn lượt
+          xem.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button size="lg" variant="brand" asChild>
+            <Link href="/themes">Chọn mẫu thiệp</Link>
+          </Button>
+          <Button size="lg" variant="secondary" asChild>
             <Link href="/pricing">Xem bảng giá</Link>
           </Button>
-        </div>
-        <div className="divide-y divide-stone-200 border-y border-stone-200">
-          {FAQS.map((faq) => (
-            <details key={faq.question} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-medium [&::-webkit-details-marker]:hidden">
-                {faq.question}
-                <ChevronDown className="h-5 w-5 shrink-0 text-stone-500 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="pb-6 leading-relaxed text-stone-600">{faq.answer}</p>
-            </details>
-          ))}
         </div>
       </section>
     </>

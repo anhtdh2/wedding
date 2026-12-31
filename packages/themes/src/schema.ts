@@ -13,7 +13,7 @@ export const SectionIdSchema = z.enum([
 
 export type SectionId = z.infer<typeof SectionIdSchema>;
 
-export const OpeningStyleSchema = z.enum(["ENVELOPE", "WAX_SEAL", "STAR_MAP", "CURTAIN", "MIRROR", "NONE"]);
+export const OpeningStyleSchema = z.enum(["ENVELOPE", "WAX_SEAL", "STAR_MAP", "CURTAIN", "MIRROR", "SIGNATURE", "NONE"]);
 export type OpeningStyle = z.infer<typeof OpeningStyleSchema>;
 
 /** Decoration that keeps moving over the page. */

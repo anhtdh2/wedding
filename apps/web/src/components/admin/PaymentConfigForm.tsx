@@ -3,7 +3,8 @@
 import * as React from "react";
 import { ImagePlus } from "lucide-react";
 import { Button, Card } from "@happywed/ui";
-import { FieldError, TextField } from "@/components/builder/fields";
+import { Form } from "@/components/shared/Form";
+import { FieldError, SwitchField, TextField } from "@/components/builder/fields";
 import { NoticeToast, toErrorNotice, useNotice } from "@/components/shared/notice";
 import { requestApi } from "@/lib/api-client";
 import { formatTransferNote, ORDER_CODE_PLACEHOLDER } from "@/lib/orders";
@@ -71,16 +72,16 @@ export function PaymentConfigForm({ initial }: { initial: PaymentConfigValues })
 
   return (
     <Card className="p-5 sm:p-6">
-      <form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-[16rem_1fr]">
+      <Form onSubmit={handleSubmit} className="grid gap-6 md:grid-cols-[16rem_1fr]">
         <div className="space-y-3">
           {values.qrImageUrl ? (
             <img
               src={values.qrImageUrl}
               alt="Mã QR nhận tiền"
-              className="w-full rounded-xl border border-stone-200"
+              className="w-full rounded-xl border border-line"
             />
           ) : (
-            <p className="flex aspect-square items-center justify-center rounded-xl bg-stone-100 p-4 text-center text-sm text-stone-600">
+            <p className="flex aspect-square items-center justify-center rounded-xl bg-mist p-4 text-center text-sm text-ink-2">
               Chưa có ảnh QR.
             </p>
           )}
@@ -142,21 +143,17 @@ export function PaymentConfigForm({ initial }: { initial: PaymentConfigValues })
             onChange={(event) => update({ transferNote: event.target.value })}
             hint={`Ví dụ khách sẽ thấy: ${formatTransferNote(values.transferNote, SAMPLE_ORDER_CODE)}`}
           />
-          <label className="flex items-center gap-3 text-sm">
-            <input
-              type="checkbox"
-              checked={values.isActive}
-              onChange={(event) => update({ isActive: event.target.checked })}
-              className="h-5 w-5 accent-stone-900"
-            />
-            Cho phép khách thanh toán
-          </label>
+          <SwitchField
+            label="Cho phép khách thanh toán"
+            checked={values.isActive}
+            onChange={(isActive) => update({ isActive })}
+          />
           <FieldError>{error}</FieldError>
           <Button type="submit" disabled={busy !== null || !values.qrImageUrl}>
             {busy === "saving" ? "Đang lưu..." : "Lưu cấu hình"}
           </Button>
         </div>
-      </form>
+      </Form>
       <NoticeToast notice={notice} />
     </Card>
   );

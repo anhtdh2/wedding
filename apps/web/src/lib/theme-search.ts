@@ -37,6 +37,14 @@ const FAMILY_KEYWORDS: Record<ThemeFamily, string> = {
   "editorial-vogue": "thời trang",
   "quiet-luxury": "sang trọng tiệc tối",
   "neo-traditional": "áo dài",
+  cinema: "phim điện ảnh rạp chiếu bóng netflix",
+  "lock-screen": "điện thoại iphone cuộc gọi tin nhắn chat gen z",
+  "pop-up": "3d dựng giấy cắt gấp nổi popup",
+  "kinetic-type": "typography poster chữ to động mạnh",
+  "ink-wash": "tranh mực tàu thủy mặc thư pháp núi sông",
+  "photo-orbit": "3d xoay vòng không gian carousel",
+  "vinyl-record": "âm nhạc đĩa hát máy hát retro nhạc",
+  "river-lantern": "hội an đèn lồng hoa đăng sông đêm",
   "zodiac-fire": "chiêm tinh cung hoàng đạo",
   "zodiac-water": "chiêm tinh cung hoàng đạo",
 };
@@ -56,6 +64,11 @@ function toWords(text: string): string[] {
 
 function stripAccents(word: string): string {
   return word.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+}
+
+/** For matching what people type without marks: "Kỹ Thương" -> "ky thuong". */
+export function foldVietnamese(text: string): string {
+  return stripAccents(text.toLowerCase());
 }
 
 function getThemeWords(theme: SearchableTheme): string[] {

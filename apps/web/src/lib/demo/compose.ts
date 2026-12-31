@@ -1,7 +1,7 @@
 import { THEME_REGISTRY, type ThemeCode } from "@happywed/themes/registry";
 import { CAST } from "./cast";
 import { COVER_COUNT, PHOTO_SETS, type PhotoName } from "./photos";
-import { getDressCode, MUSIC, PARENTS, SETTINGS, TAGLINES, type Voice } from "./pools";
+import { getDressCode, PARENTS, SETTINGS, TAGLINES, type Voice } from "./pools";
 import type { DemoWedding } from "./types";
 
 const FIRST_SATURDAY = Date.UTC(2027, 2, 6);
@@ -68,6 +68,5 @@ export function composeWedding(code: ThemeCode): DemoWedding {
     gallery: [cover, ...others].map((photo, position) => [photo, captions[(position + turn) % captions.length]]),
     families: voice === "formal" ? { groomParents, brideParents } : undefined,
     dressCode: getDressCode(voice, colorTag),
-    musicUrl: MUSIC[voice],
   };
 }

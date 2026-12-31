@@ -75,7 +75,7 @@ function Hero() {
 
       <Reveal delay={0.2} className="relative mt-9">
         {guest && <p className="mb-4 text-base text-(--hw-accent)">Kính mời {guest.name}</p>}
-        <h1 className="hw-display text-[clamp(2.5rem,12cqw,4rem)] leading-[1.12] font-light">
+        <h1 className="hw-display text-[calc(clamp(2.5rem,12cqw,4rem)*var(--hw-fit))] leading-[1.12] font-light">
           <span className="inline-block">{groomName}</span>
           <span className="mx-2 inline-block text-(--hw-accent)">&amp;</span>
           <span className="inline-block">{brideName}</span>
@@ -316,7 +316,7 @@ const SEAL = {
 };
 
 function ZodiacFireTheme(props: WeddingThemeProps) {
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
+  return <InvitationShell {...props} reveal="zoom" sections={SECTIONS} seal={SEAL} />;
 }
 
 export default createFamily(ZODIAC_FIRE_PRESETS, () => ZodiacFireTheme);

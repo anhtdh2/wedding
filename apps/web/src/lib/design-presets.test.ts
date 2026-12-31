@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildThemeCssVars, createDefaultWeddingContent, pickInkOn } from "@happywed/themes";
+import { buildThemeCssVars, createDefaultWeddingContent, getNameFit, pickInkOn } from "@happywed/themes";
 import { THEMES } from "@happywed/themes/registry";
 import { CLASSIC_PALETTES, FONT_PAIRINGS, NGU_HANH_PALETTES } from "./design-presets";
 import { contrast } from "./fixtures/contrast";
@@ -15,10 +15,10 @@ function getFontVariable(display: string, body: string, part: "--hw-font-display
   return vars[part]?.match(/^var\((--font-[a-z-]+)\)/)?.[1];
 }
 
-test("there are 12 font pairs, each with its own mood", () => {
-  assert.equal(FONT_PAIRINGS.length, 12);
-  assert.equal(new Set(FONT_PAIRINGS.map(({ name }) => name)).size, 12);
-  assert.equal(new Set(FONT_PAIRINGS.map(({ fonts }) => `${fonts.display}+${fonts.body}`)).size, 12);
+test("there are 15 font pairs, each with its own mood", () => {
+  assert.equal(FONT_PAIRINGS.length, 15);
+  assert.equal(new Set(FONT_PAIRINGS.map(({ name }) => name)).size, 15);
+  assert.equal(new Set(FONT_PAIRINGS.map(({ fonts }) => `${fonts.display}+${fonts.body}`)).size, 15);
   for (const { name, note } of FONT_PAIRINGS) assert.ok(name && note, name);
 });
 
@@ -57,4 +57,12 @@ test("every palette is readable: AA for all text, AAA for the running text", () 
     const button = contrast(pickInkOn(palette.primary), palette.primary);
     assert.ok(button >= 4.5, `${id}: button ${button}`);
   }
+});
+
+test("a long name shrinks the lettering of the cover, a short one keeps it", () => {
+  assert.equal(getNameFit("Minh Quân", "Thảo Vy"), 1);
+  const long = getNameFit("Nguyễn Hoàng Thiên Phúc", "Vy");
+  assert.ok(long < 0.7 && long >= 0.55);
+  assert.equal(getNameFit("Vy", "Nguyễn Hoàng Thiên Phúc"), long);
+  assert.equal(getNameFit("a".repeat(100), "Vy"), 0.55);
 });

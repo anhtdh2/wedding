@@ -24,6 +24,14 @@ export const THEME_FAMILIES = {
   "neo-traditional": { label: "Tân cổ điển", prefix: "neo-" },
   "zodiac-fire": { label: "Mặt trời", prefix: "zodiac-fire-" },
   "zodiac-water": { label: "Bầu trời sao", prefix: "zodiac-water-" },
+  cinema: { label: "Màn ảnh rộng", prefix: "cinema-" },
+  "lock-screen": { label: "Màn hình khóa", prefix: "lock-" },
+  "pop-up": { label: "Thiệp nổi 3D", prefix: "popup-" },
+  "kinetic-type": { label: "Chữ chuyển động", prefix: "kinetic-" },
+  "ink-wash": { label: "Thủy mặc", prefix: "ink-" },
+  "photo-orbit": { label: "Vòng ảnh 3D", prefix: "orbit-" },
+  "vinyl-record": { label: "Đĩa than", prefix: "vinyl-" },
+  "river-lantern": { label: "Đèn hoa đăng", prefix: "lantern-" },
 } as const satisfies Record<string, { label: string; prefix: string }>;
 
 export type ThemeFamily = keyof typeof THEME_FAMILIES;

@@ -23,8 +23,11 @@ const DESIGN: Omit<KitDesign, "copy" | "art"> = {
   panel:
     "hw-lacquer rounded-xl bg-(--hw-surface) px-6 py-11 shadow-[0_22px_40px_-24px_rgb(0_0_0/0.75)] ring-1 ring-(--hw-accent)/60 outline outline-offset-[-9px] outline-(--hw-accent)/40",
   photo: "rounded-lg ring-2 ring-(--hw-accent)/70",
-  button: "hw-gold hw-shine rounded-full text-stone-900! shadow-lg",
+  button: "hw-gold hw-shine rounded-full text-neutral-900! shadow-lg",
+  reveal: "wipe",
+  countdown: "flip",
   story: "centered",
+  events: "doors",
   gallery: "mosaic",
   rsvpClassName: "",
 };
@@ -89,7 +92,7 @@ function createLacquerTheme(variant: LacquerVariant) {
       </p>
     );
     const title = (
-      <h1 className="hw-display hw-metal text-[clamp(2.7rem,13cqw,4.2rem)] leading-[1.2]">
+      <h1 className="hw-display hw-metal text-[calc(clamp(2.7rem,13cqw,4.2rem)*var(--hw-fit))] leading-[1.2]">
         <span className="block">{groomName}</span>
         <span className="-my-2 block text-[0.48em]">&amp;</span>
         <span className="block">{brideName}</span>

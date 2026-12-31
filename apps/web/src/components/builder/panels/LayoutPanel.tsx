@@ -1,6 +1,7 @@
 "use client";
 
 import type { SectionId } from "@happywed/themes";
+import { SwitchField } from "../fields";
 import { SortableList } from "../SortableList";
 import type { ContentPanelProps } from "../types";
 
@@ -18,8 +19,8 @@ const SECTION_LABELS: Record<SectionId, string> = {
 export function LayoutPanel({ content, onChange }: ContentPanelProps) {
   return (
     <div className="space-y-3">
-      <p className="text-xs text-stone-500">
-        Kéo để đổi thứ tự, hoặc dùng nút mũi tên. Bỏ chọn để ẩn mục khỏi thiệp.
+      <p className="text-xs text-ink-3">
+        Kéo để đổi thứ tự, hoặc dùng nút mũi tên. Tắt công tắc để ẩn mục khỏi thiệp.
       </p>
       <SortableList
         items={content.sectionOrder.map((id) => ({ id }))}
@@ -29,23 +30,19 @@ export function LayoutPanel({ content, onChange }: ContentPanelProps) {
         }
         className="space-y-2"
         renderItem={({ id }, controls) => (
-          <div className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white py-1 pr-3 pl-1">
+          <div className="flex items-center gap-2 rounded-xl border border-line bg-white py-1 pr-3 pl-1">
             {controls}
-            <label className="flex flex-1 cursor-pointer items-center justify-between gap-2 py-1 text-sm">
-              {SECTION_LABELS[id]}
-              <input
-                type="checkbox"
-                checked={Boolean(content.enabledSections[id])}
-                onChange={(event) => {
-                  const isShown = event.target.checked;
-                  onChange((prev) => ({
-                    ...prev,
-                    enabledSections: { ...prev.enabledSections, [id]: isShown },
-                  }));
-                }}
-                className="h-4 w-4 accent-stone-900"
-              />
-            </label>
+            <SwitchField
+              label={SECTION_LABELS[id]}
+              checked={Boolean(content.enabledSections[id])}
+              onChange={(isShown) =>
+                onChange((prev) => ({
+                  ...prev,
+                  enabledSections: { ...prev.enabledSections, [id]: isShown },
+                }))
+              }
+              className="flex-1 py-1.5"
+            />
           </div>
         )}
       />

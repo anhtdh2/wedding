@@ -1,3 +1,4 @@
+import { Check, Columns2 } from "lucide-react";
 import { cn } from "@happywed/ui";
 import type { CatalogTheme } from "@/lib/catalog";
 import { getThemeTierLabel } from "@/lib/package-tiers";
@@ -29,58 +30,49 @@ export function ThemeCard({
           type="button"
           onClick={onPreview}
           aria-label={`Xem nhanh mẫu ${name}`}
-          className="group block w-full rounded-[2.4rem] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
+          className="group block w-full sheet rounded-[2rem] px-[13%] pt-[11%] text-left transition-shadow duration-300 hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          <PhoneFrame
-            className={cn(
-              "p-1 transition-transform duration-500 group-hover:-translate-y-1.5",
-              compare?.isOn && "ring-2 ring-[#A3192B]",
-            )}
-            screenClassName="aspect-[9/16]"
-          >
-            <img
-              src={getThemePhoneImage(theme.code)}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover object-top transition-[object-position] duration-1000 group-hover:object-bottom"
-            />
-          </PhoneFrame>
+          <span className="block overflow-hidden rounded-t-[1.6rem]">
+            <PhoneFrame
+              className={cn(
+                "translate-y-2 rounded-t-[1.6rem] rounded-b-none p-1 pb-0 shadow-none transition-transform duration-500 ease-out-soft group-hover:translate-y-0",
+                compare?.isOn && "bg-brand",
+              )}
+              screenClassName="aspect-[9/16] rounded-t-[1.35rem] rounded-b-none"
+            >
+              <img
+                src={getThemePhoneImage(theme.code)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover object-top transition-[object-position] duration-1000 group-hover:object-bottom"
+              />
+            </PhoneFrame>
+          </span>
         </button>
-        <FavouriteButton code={theme.code} name={name} className="absolute top-2.5 right-2.5" />
-      </div>
-      <h3 className="mt-4 text-xl leading-tight [font-family:var(--font-display-serif)] sm:text-2xl">
-        {name}
-      </h3>
-      <p className="mt-1 text-sm leading-relaxed text-stone-600">
-        {note ?? theme.blurb}
-      </p>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-2 text-sm text-stone-500">
-        <span>{getThemeTierLabel(theme.tier)}</span>
+        <FavouriteButton code={theme.code} name={name} className="absolute top-2 right-2" />
         {compare && (
-          <label
+          <button
+            type="button"
+            aria-pressed={compare.isOn}
+            aria-label={`So sánh mẫu ${name}`}
+            title="So sánh"
+            disabled={compare.isFull && !compare.isOn}
+            onClick={compare.onToggle}
             className={cn(
-              "flex min-h-11 items-center gap-2",
-              compare.isFull && !compare.isOn ? "text-stone-400" : "cursor-pointer text-stone-700",
+              "absolute top-3 left-3 flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-30",
+              compare.isOn ? "bg-brand text-white" : "glass text-ink-2 hover:text-ink",
             )}
           >
-            <input
-              type="checkbox"
-              checked={compare.isOn}
-              disabled={compare.isFull && !compare.isOn}
-              onChange={compare.onToggle}
-              aria-label={`So sánh mẫu ${name}`}
-              className="h-4 w-4 accent-[#A3192B]"
-            />
-            So sánh
-          </label>
+            {compare.isOn ? <Check className="h-4.5 w-4.5" /> : <Columns2 className="h-4.5 w-4.5" />}
+          </button>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 text-sm font-medium">
-        <button type="button" onClick={onPreview} className="py-2.5 underline underline-offset-4">
-          Xem nhanh
-        </button>
-        {children}
+      <h3 className="headline mt-4 text-[1.0625rem] leading-snug tracking-[-0.015em]">{name}</h3>
+      <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-ink-3">{note ?? theme.blurb}</p>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-2 text-sm">
+        <span className="text-ink-3">{getThemeTierLabel(theme.tier)}</span>
+        <span className="font-medium text-brand">{children}</span>
       </div>
     </article>
   );

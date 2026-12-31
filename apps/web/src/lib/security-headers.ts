@@ -30,10 +30,14 @@ export function buildContentSecurityPolicy({
       "blob:",
       "data:",
       "https://img.vietqr.io",
+      // Pictures of the songs in the builder
+      "https://i.ytimg.com",
       "https://*.public.blob.vercel-storage.com",
       ...media,
     ],
     "media-src": ["'self'", "blob:", "https://*.public.blob.vercel-storage.com", ...media],
+    // Wedding songs play from their official videos
+    "frame-src": ["'self'", "https://www.youtube-nocookie.com"],
     "connect-src": ["'self'", ...(isDevelopment ? ["ws:"] : [])],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

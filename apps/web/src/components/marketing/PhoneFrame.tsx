@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@happywed/ui";
 
-/** A phone with a hairline glass edge around its children. Set the width with `className`. */
+/** A phone with a thin dark edge around its children. Set the width with `className`. */
 export function PhoneFrame({
   className,
   screenClassName = "aspect-[390/844]",
@@ -14,11 +14,11 @@ export function PhoneFrame({
   return (
     <div
       className={cn(
-        "rounded-[2.3rem] bg-white/55 p-1.5 shadow-[0_34px_60px_-26px_rgb(70_45_25/0.5)] ring-1 ring-stone-900/10 backdrop-blur-md",
+        "rounded-[2.4rem] bg-[#1b1b1d] p-[5px] shadow-[inset_0_0_0_1.5px_#55555a,0_36px_60px_-32px_rgb(0_0_0/0.45)]",
         className,
       )}
     >
-      <div className={cn("relative overflow-hidden rounded-[1.95rem] bg-stone-200", screenClassName)}>
+      <div className={cn("relative overflow-hidden rounded-[2.1rem] bg-fill", screenClassName)}>
         {children}
       </div>
     </div>

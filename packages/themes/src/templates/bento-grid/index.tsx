@@ -23,7 +23,10 @@ const DESIGN: Omit<KitDesign, "copy"> = {
   panel: "rounded-[1.75rem] bg-(--hw-surface) px-6 py-8 shadow-[0_10px_24px_-18px_rgb(0_0_0/0.5)]",
   photo: "rounded-[1.4rem]",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
+  reveal: "swing",
+  countdown: "flip",
   story: "timeline",
+  events: "tickets",
   gallery: "tiles",
   rsvpClassName: "mx-4 rounded-[2rem] bg-(--hw-primary) text-(--hw-on-primary) [&_button]:bg-(--hw-surface) [&_button]:text-(--hw-text)",
 };
@@ -94,7 +97,7 @@ function NamesTile({ className = "", isWide = false }: { className?: string; isW
   return (
     <div className={`flex items-center justify-center px-4 text-center ${PAPER_TILE} ${className}`}>
       <h1
-        className={`hw-display leading-[1.2] text-(--hw-primary) ${isWide ? "text-[clamp(2.2rem,11cqw,3.4rem)]" : "text-[clamp(1.7rem,8.4cqw,2.7rem)]"}`}
+        className={`hw-display leading-[1.2] text-(--hw-primary) ${isWide ? "text-[calc(clamp(2.2rem,11cqw,3.4rem)*var(--hw-fit))]" : "text-[calc(clamp(1.7rem,8.4cqw,2.7rem)*var(--hw-fit))]"}`}
       >
         <span className={isWide ? "inline-block" : "block"}>{groomName}</span>
         <span className={`text-[0.7em] text-(--hw-accent) ${isWide ? "mx-2 inline-block" : "-my-1 block"}`}>&amp;</span>
@@ -133,7 +136,7 @@ function createBentoTheme(variant: BentoVariant) {
     const { tagline, astrologyBadge } = data.heroData;
     return (
       <section className="flex min-h-(--hw-screen) flex-col gap-3 px-3.5 pt-[max(1rem,env(safe-area-inset-top))] pb-6">
-        <p className="mx-auto flex min-h-13 max-w-[30ch] items-center text-center text-sm leading-snug font-medium text-balance text-(--hw-muted)">
+        <p className="mx-auto flex min-h-13 max-w-[min(30ch,calc(100cqw-8rem))] items-center text-center text-sm leading-snug font-medium text-balance text-(--hw-muted)">
           {guest ? `${guest.name} ơi, mời bạn!` : tagline}
         </p>
         {layout === "stack" && (

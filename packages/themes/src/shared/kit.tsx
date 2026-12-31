@@ -6,10 +6,23 @@ import { getVietnamDateParts } from "./calendar";
 import { DressCode } from "./DressCode";
 import { FamilyColumns } from "./FamilyColumns";
 import { useInvitation, type ThemeSections } from "./InvitationShell";
-import { Reveal } from "./motion";
+import { Reveal, type RevealEffect } from "./motion";
 import { EventActions, GuestbookForm, PhotoButton, SideFilter, useCeremonies } from "./parts";
+import {
+  CountdownFaces,
+  EventDoors,
+  EventPoster,
+  EventTicket,
+  GalleryColumns,
+  GalleryCoverflow,
+  GalleryDeck,
+  GalleryReel,
+  StoryPath,
+  StoryScenes,
+  StoryStack,
+  type CountdownFace,
+} from "./scenes";
 import type { InvitationCopy } from "./tones";
-import { useCountdown } from "./use-countdown";
 import { useGuestbook } from "./use-guestbook";
 import { WeddingCalendar } from "./WeddingCalendar";
 
@@ -27,8 +40,12 @@ export interface KitDesign {
   /** Classes that shape a photo: corners, borders. */
   photo: string;
   button: string;
-  story: "offset" | "overlap" | "centered" | "timeline" | "spread";
-  gallery: "mosaic" | "prints" | "strip" | "tiles" | "pages";
+  /** How the parts arrive while scrolling. */
+  reveal?: RevealEffect;
+  countdown?: CountdownFace;
+  story: "offset" | "overlap" | "centered" | "timeline" | "spread" | "path" | "stack" | "scenes";
+  events?: "cards" | "doors" | "tickets" | "poster";
+  gallery: "mosaic" | "prints" | "strip" | "tiles" | "pages" | "coverflow" | "columns" | "reel" | "deck";
   /** Shows the cover photo above the invitation text, for themes whose first screen has none. */
   letterPhoto?: string;
   /** Drawn behind the content of a section, which is `relative overflow-hidden`. */
@@ -84,7 +101,6 @@ export function CoverPhoto({ className = "" }: { className?: string }) {
 function Letter({ design }: { design: KitDesign }) {
   const { data } = useInvitation();
   const { groomName, brideName } = data.heroData;
-  const units = useCountdown(data.heroData.weddingDateIso);
   return (
     <section className="relative overflow-hidden px-7 py-24">
       {design.art?.letter}
@@ -103,17 +119,7 @@ function Letter({ design }: { design: KitDesign }) {
         </Reveal>
         <Reveal className="mx-auto mt-16 max-w-sm">
           <WeddingCalendar titleClassName="hw-display text-center text-2xl" />
-          <div className="mt-8 grid grid-cols-4 divide-x divide-(--hw-text)/15 text-center">
-            {units.map((unit) => (
-              <p key={unit.label}>
-                {/* The server and the browser render at different seconds */}
-                <span suppressHydrationWarning className="hw-display block text-3xl leading-tight">
-                  {String(unit.value).padStart(2, "0")}
-                </span>
-                <span className="text-xs text-(--hw-muted)">{unit.label}</span>
-              </p>
-            ))}
-          </div>
+          <CountdownFaces face={design.countdown ?? "row"} className="mt-8" />
         </Reveal>
       </div>
     </section>
@@ -123,6 +129,16 @@ function Letter({ design }: { design: KitDesign }) {
 function Story({ design }: { design: KitDesign }) {
   const { data } = useInvitation();
   if (data.loveStory.length === 0) return null;
+  if (design.story === "path" || design.story === "stack" || design.story === "scenes") {
+    const Scene = { path: StoryPath, stack: StoryStack, scenes: StoryScenes }[design.story];
+    return (
+      // Clipped, not hidden: a box that hides its overflow would end the scroll effects inside it
+      <section className="relative overflow-x-clip py-20">
+        <h2 className={`mb-12 px-7 text-center ${design.heading}`}>{design.copy.story}</h2>
+        <Scene panel={design.panel} photo={design.photo} />
+      </section>
+    );
+  }
   return (
     <section className="relative overflow-hidden py-20">
       <h2 className={`px-7 text-center ${design.heading}`}>{design.copy.story}</h2>
@@ -201,8 +217,9 @@ function Story({ design }: { design: KitDesign }) {
 
 function Events({ design }: { design: KitDesign }) {
   const { events, filter } = useCeremonies();
+  const look = design.events ?? "cards";
   return (
-    <section className="relative overflow-hidden px-5 py-20">
+    <section className="relative overflow-clip px-5 py-20">
       {design.art?.events}
       <div className="relative">
         <h2 className={`px-2 text-center ${design.heading}`}>{design.copy.events}</h2>
@@ -216,6 +233,19 @@ function Events({ design }: { design: KitDesign }) {
         <div className="mt-8 space-y-6">
           {events.map(({ event, index }) => {
             const date = getVietnamDateParts(event.dateIso);
+            // The doors move by themselves: arriving folded or faded would hide them
+            if (look === "doors") return <EventDoors key={index} event={event} index={index} panel={design.panel} />;
+            if (look !== "cards") {
+              return (
+                <Reveal key={index}>
+                  {look === "tickets" ? (
+                    <EventTicket event={event} index={index} />
+                  ) : (
+                    <EventPoster event={event} index={index} />
+                  )}
+                </Reveal>
+              );
+            }
             return (
               <Reveal key={index} className={`text-center ${design.panel}`}>
                 <h3 className="hw-display text-3xl leading-snug text-balance">{event.title}</h3>
@@ -253,9 +283,22 @@ function Events({ design }: { design: KitDesign }) {
 function Gallery({ design }: { design: KitDesign }) {
   const { gallery } = useInvitation().data;
   if (gallery.length === 0) return null;
+  if (design.gallery === "reel") {
+    return (
+      <section className="relative">
+        <GalleryReel
+          photo={design.photo}
+          title={<h2 className={`px-7 text-center ${design.heading}`}>{design.copy.gallery}</h2>}
+        />
+      </section>
+    );
+  }
   return (
-    <section className="relative overflow-hidden py-20">
+    <section className="relative overflow-clip py-20">
       <h2 className={`px-7 text-center ${design.heading}`}>{design.copy.gallery}</h2>
+      {design.gallery === "coverflow" && <GalleryCoverflow photo={design.photo} />}
+      {design.gallery === "columns" && <GalleryColumns photo={design.photo} />}
+      {design.gallery === "deck" && <GalleryDeck photo={design.photo} />}
       {design.gallery === "mosaic" && (
         <div className="mt-10 grid grid-cols-2 gap-2 px-3">
           {gallery.map((image, index) => {
@@ -278,7 +321,7 @@ function Gallery({ design }: { design: KitDesign }) {
           {gallery.map((image, index) => (
             <Reveal key={image.id}>
               <figure
-                className={`bg-white p-2 pb-1 text-stone-700 shadow-[0_10px_24px_-8px_rgb(0_0_0/0.35)] ${PRINT_TURNS[index % PRINT_TURNS.length]}`}
+                className={`bg-white p-2 pb-1 text-neutral-700 shadow-[0_10px_24px_-8px_rgb(0_0_0/0.35)] ${PRINT_TURNS[index % PRINT_TURNS.length]}`}
               >
                 <PhotoButton image={image} index={index} className="w-full" />
                 <figcaption className="hw-hand flex min-h-9 items-center justify-center px-1 text-center text-xl leading-tight">

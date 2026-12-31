@@ -16,8 +16,11 @@ const DESIGN: Omit<KitDesign, "copy"> = {
   panel: "hw-crystal rounded-[1.6rem] px-6 py-10",
   photo: "rounded-[1.4rem]",
   button: "rounded-full border border-(--hw-accent) bg-(--hw-primary) text-(--hw-on-primary)",
-  story: "overlap",
-  gallery: "mosaic",
+  reveal: "blur",
+  countdown: "rings",
+  story: "scenes",
+  events: "cards",
+  gallery: "reel",
   rsvpClassName: "",
 };
 
@@ -34,9 +37,9 @@ function createCrystalTheme(variant: CrystalVariant) {
       </p>
     );
     const title = (
-      <h1 className="hw-display hw-metal text-[clamp(2.6rem,12.4cqw,4.1rem)] leading-[1.18] font-light">
+      <h1 className="hw-display hw-metal text-[calc(clamp(2.6rem,12.4cqw,4.1rem)*var(--hw-fit))] leading-[1.18] font-light">
         <span className="block">{groomName}</span>
-        <span className="-my-1 block text-[0.5em]">&amp;</span>
+        <span className="-my-[0.18em] block text-[0.5em]">&amp;</span>
         <span className="block">{brideName}</span>
       </h1>
     );
@@ -112,7 +115,7 @@ function createCrystalTheme(variant: CrystalVariant) {
       className="pointer-events-none absolute inset-0"
     >
       {/* Stays with the screen, so every pane has light behind it */}
-      <div className="sticky top-0 h-(--hw-screen) overflow-hidden">
+      <div className="sticky top-0 h-(--hw-view) overflow-hidden">
         <div className="hw-lights absolute -inset-[12%]" />
       </div>
     </div>

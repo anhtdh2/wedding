@@ -4,7 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@happywed/ui";
+import { Button } from "@happywed/ui";
+import { AuthField } from "@/components/auth/AuthField";
+import { Form } from "@/components/shared/Form";
+import { AuthShell } from "@/components/auth/AuthShell";
 import { withCallbackUrl } from "@/lib/auth-links";
 import { BRAND_NAME } from "@/lib/brand";
 import { sanitizeCallbackUrl } from "@/lib/validation";
@@ -45,22 +48,10 @@ function LoginFormInner() {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <CardTitle className="text-2xl font-light [font-family:var(--font-display-serif)]">
-          Đăng nhập {BRAND_NAME}
-        </CardTitle>
-        <CardDescription>
-          Vào xem ai đã nhận lời, hoặc sửa tiếp thiệp đang làm dở.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <form onSubmit={handleSubmit} className="space-y-3 text-sm">
-          <div>
-            <label htmlFor="login-email" className="mb-1 block font-medium text-stone-700">
-              Email
-            </label>
-            <input
+    <div className="space-y-5">
+        <Form onSubmit={handleSubmit} className="space-y-4 text-sm">
+          <AuthField
+            label="Email"
               id="login-email"
               type="email"
               required
@@ -68,15 +59,10 @@ function LoginFormInner() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ban@example.com"
-              className="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-base outline-none focus:border-stone-900"
-            />
-          </div>
+          />
 
-          <div>
-            <label htmlFor="login-password" className="mb-1 block font-medium text-stone-700">
-              Mật khẩu
-            </label>
-            <input
+          <AuthField
+            label="Mật khẩu"
               id="login-password"
               type="password"
               required
@@ -84,25 +70,24 @@ function LoginFormInner() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-base outline-none focus:border-stone-900"
-            />
-          </div>
+          />
 
           {error && (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+            <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
           )}
 
-          <Button type="submit" disabled={loading} className="w-full">
+          <Button type="submit" size="lg" disabled={loading} className="w-full">
             {loading ? "Đang đăng nhập..." : "Đăng nhập"}
           </Button>
-        </form>
+        </Form>
 
-        <div className="relative py-1 text-center text-xs text-stone-400">
-          <span className="bg-white px-2">hoặc</span>
+        <div className="flex items-center gap-4 text-sm text-ink-3 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+          hoặc
         </div>
 
         <Button
           type="button"
+          size="lg"
           variant="outline"
           className="w-full"
           onClick={() => signIn("google", { callbackUrl })}
@@ -110,25 +95,27 @@ function LoginFormInner() {
           Tiếp tục với Google
         </Button>
 
-        <div className="flex justify-between pt-2 text-xs text-stone-500">
-          <Link href={withCallbackUrl("/register", searchParams.get("callbackUrl"))} className="underline hover:text-stone-900">
+        <div className="flex justify-between pt-1 text-sm text-ink-3">
+          <Link href={withCallbackUrl("/register", searchParams.get("callbackUrl"))} className="py-1 text-brand hover:underline">
             Chưa có tài khoản? Đăng ký
           </Link>
-          <Link href="/" className="underline hover:text-stone-900">
+          <Link href="/" className="py-1 text-brand hover:underline">
             Về trang chủ
           </Link>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center px-4 py-8">
-      <React.Suspense fallback={<div className="text-sm text-stone-500">Đang tải...</div>}>
+    <AuthShell
+      title={`Đăng nhập ${BRAND_NAME}`}
+      description="Vào xem ai đã nhận lời, hoặc sửa tiếp thiệp đang làm dở."
+    >
+      <React.Suspense fallback={<div className="text-sm text-ink-3">Đang tải...</div>}>
         <LoginFormInner />
       </React.Suspense>
-    </div>
+    </AuthShell>
   );
 }

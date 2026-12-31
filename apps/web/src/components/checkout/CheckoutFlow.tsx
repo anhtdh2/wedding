@@ -74,7 +74,7 @@ export function CheckoutFlow({ wedding, quotes: initialQuotes, payment, initialO
     step = <OrderResult order={order} onRetry={() => setOrder(null)} />;
   } else if (getCheckoutLabel(wedding) === null) {
     step = (
-      <Card className="p-8 text-center text-stone-600">
+      <Card className="p-8 text-center text-ink-2">
         {wedding.status === "ARCHIVED"
           ? `Thiệp đang bị khóa nên chưa thể thanh toán. Vui lòng liên hệ ${BRAND_NAME}.`
           : `Thiệp đã có gói ${PACKAGE_NAMES[toPackageTier(wedding.packageTier)]}, gói cao nhất. Bạn không cần thanh toán thêm.`}
@@ -82,7 +82,7 @@ export function CheckoutFlow({ wedding, quotes: initialQuotes, payment, initialO
     );
   } else if (!payment) {
     step = (
-      <Card className="p-8 text-center text-stone-600">
+      <Card className="p-8 text-center text-ink-2">
         Cổng thanh toán đang tạm đóng. Vui lòng quay lại sau, bản nháp của bạn vẫn được giữ nguyên.
       </Card>
     );
@@ -104,16 +104,16 @@ export function CheckoutFlow({ wedding, quotes: initialQuotes, payment, initialO
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-4xl px-5 py-8 sm:px-6 sm:py-12">
       <Button variant="ghost" size="sm" className="-ml-3" asChild>
         <Link href="/dashboard">
           <ArrowLeft className="h-4 w-4" /> Thiệp của tôi
         </Link>
       </Button>
-      <h1 className="mt-2 text-3xl font-light break-words sm:text-4xl [font-family:var(--font-display-serif)]">
+      <h1 className="headline mt-2 text-4xl leading-[1.1] tracking-[-0.035em] break-words sm:text-5xl">
         Xuất bản thiệp {wedding.coupleName}
       </h1>
-      <p className="mt-1 mb-6 text-sm text-stone-600">Mẫu đang dùng: {wedding.themeName}</p>
+      <p className="mt-2 mb-9 text-ink-3">Mẫu đang dùng: {wedding.themeName}</p>
       {step}
     </div>
   );

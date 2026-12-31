@@ -99,11 +99,11 @@ function Hero() {
         <div className="hw-glow absolute inset-0" />
       )}
       {/* Smoke rising from the foot of the poster: no box, no edge */}
-      <div className="absolute inset-x-0 bottom-0 h-[66%] bg-linear-to-t from-(--hw-bg) from-30% via-(--hw-bg)/75 via-58% to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-[max(66%,28rem)] bg-linear-to-t from-(--hw-bg) from-30% via-(--hw-bg)/80 via-62% to-transparent" />
 
       <Reveal isFirstScreen delay={0.9} className="relative px-7 pb-8 text-center">
         {guest && <p className="mb-4 text-sm">Kính mời {guest.name}</p>}
-        <h1 className="hw-display hw-metal text-[clamp(2.7rem,13cqw,4.5rem)] leading-[1.12] font-extralight">
+        <h1 className="hw-display hw-metal text-[calc(clamp(2.7rem,13cqw,4.5rem)*var(--hw-fit))] leading-[1.12] font-extralight">
           <span className="block">{groomName}</span>
           <span className="block text-[0.45em] italic">&amp;</span>
           <span className="block">{brideName}</span>
@@ -339,7 +339,7 @@ const SEAL = {
 };
 
 function QuietLuxuryTheme(props: WeddingThemeProps) {
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} />;
+  return <InvitationShell {...props} reveal="blur" sections={SECTIONS} seal={SEAL} />;
 }
 
 export default createFamily(QUIET_LUXURY_PRESETS, () => QuietLuxuryTheme);

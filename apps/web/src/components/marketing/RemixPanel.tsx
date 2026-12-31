@@ -34,8 +34,8 @@ function Choice({ isOn, className, ...props }: React.ComponentProps<"button"> & 
       type="button"
       aria-pressed={isOn}
       className={cn(
-        "shrink-0 rounded-xl border bg-white px-3 py-2 text-left text-sm text-stone-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900",
-        isOn ? "border-stone-900 ring-1 ring-stone-900" : "border-stone-200 hover:border-stone-500",
+        "shrink-0 rounded-2xl border bg-white px-3 py-2 transition-colors text-left text-sm text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+        isOn ? "border-brand ring-1 ring-brand" : "border-line hover:border-ink-3",
         className,
       )}
       {...props}
@@ -49,7 +49,7 @@ function PaletteStripe({ palette }: { palette: WeddingContent["colorPalette"] })
     <span
       aria-hidden="true"
       style={{ backgroundColor: palette.bg }}
-      className="flex h-9 items-center justify-center gap-1.5 rounded-lg ring-1 ring-stone-900/10"
+      className="flex h-9 items-center justify-center gap-1.5 rounded-lg ring-1 ring-ink/10"
     >
       {[palette.primary, palette.accent, palette.text].map((color, index) => (
         <span key={index} style={{ backgroundColor: color }} className="h-3.5 w-3.5 rounded-full" />
@@ -103,7 +103,7 @@ export default function RemixPanel({
     : FONT_PAIRINGS;
 
   const sectionClass = (id: Tab) => cn("md:block", tab === id ? "block" : "hidden");
-  const headingClass = "mb-2 hidden text-sm font-medium text-stone-900 md:block";
+  const headingClass = "mb-2 hidden text-sm font-medium text-ink md:block";
 
   return (
     <div className="space-y-2 md:space-y-6">
@@ -116,7 +116,7 @@ export default function RemixPanel({
             onClick={() => setTab(tab === id ? null : id)}
             className={cn(
               "h-10 rounded-full px-3 text-sm whitespace-nowrap",
-              tab === id ? "bg-stone-900 text-white" : "text-stone-700",
+              tab === id ? "bg-ink text-white" : "text-ink-2",
             )}
           >
             {label}
@@ -126,7 +126,7 @@ export default function RemixPanel({
           type="button"
           onClick={onReplay}
           disabled={openingStyle === "NONE"}
-          className="ml-auto flex h-10 items-center gap-1.5 px-2 text-sm whitespace-nowrap text-stone-700 disabled:text-stone-400"
+          className="ml-auto flex h-10 items-center gap-1.5 px-2 text-sm whitespace-nowrap text-ink-2 disabled:text-ink-4"
         >
           <Play className="h-3.5 w-3.5" /> Mở lại
         </button>
@@ -165,7 +165,7 @@ export default function RemixPanel({
               >
                 {groomName.trim() || SAMPLE_COUPLE.groomName} &amp; {brideName.trim() || SAMPLE_COUPLE.brideName}
               </span>
-              <span style={getFontStyle(pair.fonts.body)} className="block text-xs text-stone-600">
+              <span style={getFontStyle(pair.fonts.body)} className="block text-xs text-ink-2">
                 {pair.name}
               </span>
             </Choice>
@@ -194,7 +194,7 @@ export default function RemixPanel({
           type="button"
           onClick={onReplay}
           disabled={openingStyle === "NONE"}
-          className="mt-3 hidden items-center gap-2 py-1.5 text-sm font-medium underline-offset-4 hover:underline disabled:text-stone-400 disabled:no-underline md:flex"
+          className="mt-3 hidden items-center gap-2 py-1.5 text-sm font-medium underline-offset-4 hover:underline disabled:text-ink-4 disabled:no-underline md:flex"
         >
           <Play className="h-4 w-4" /> Xem lại lúc mở thiệp
         </button>
@@ -205,7 +205,7 @@ export default function RemixPanel({
           type="button"
           onClick={() => onChange({})}
           className={cn(
-            "px-4 py-1.5 text-sm text-stone-600 underline underline-offset-4 hover:text-stone-900 md:block md:px-0",
+            "px-4 py-1.5 text-sm text-ink-2 underline underline-offset-4 hover:text-ink md:block md:px-0",
             tab === null && "hidden",
           )}
         >

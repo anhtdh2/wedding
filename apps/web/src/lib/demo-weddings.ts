@@ -4,6 +4,7 @@ import { CLASSIC_WEDDINGS } from "./demo/classic";
 import { composeWedding } from "./demo/compose";
 import { PHOTOS, type PhotoName } from "./demo/photos";
 import type { DemoWedding } from "./demo/types";
+import { getThemeSongUrl } from "./theme-songs";
 import { fromVietnamDateTimeInput } from "./wedding-date";
 import { describeEventDate } from "./wedding-events";
 
@@ -48,7 +49,7 @@ export function createDemoContent(themeCode: ThemeCode): WeddingContent {
 
   return {
     ...base,
-    musicUrl: demo.musicUrl,
+    musicUrl: getThemeSongUrl(themeCode),
     heroData: {
       ...base.heroData,
       tagline: demo.tagline ?? base.heroData.tagline,

@@ -91,6 +91,10 @@ const SECTIONS: LegalSection[] = [
           <li>Resend: gửi email báo kết quả đơn hàng tới bạn.</li>
           <li>Telegram: báo cho quản trị viên khi có đơn mới, gồm tên cặp đôi, email, gói và mã đơn.</li>
           <li>Google: chỉ khi bạn chọn đăng nhập bằng Google.</li>
+          <li>
+            YouTube: phát bài hát của thiệp từ video gốc. Khi khách mở thiệp có bài hát này, trình duyệt của
+            khách kết nối tới YouTube.
+          </li>
         </ul>
       </>
     ),

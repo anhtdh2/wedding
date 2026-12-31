@@ -41,8 +41,8 @@ export function NoticeToast({ notice }: { notice: Notice | null }) {
       {notice && (
         <p
           className={cn(
-            "max-w-md rounded-2xl px-5 py-3 text-sm text-white shadow-xl",
-            notice.isError ? "bg-red-700" : "bg-stone-900",
+            "max-w-md rounded-2xl px-5 py-3.5 text-[0.9375rem] font-medium text-white shadow-2xl transition-[opacity,translate] duration-300 ease-out-soft starting:translate-y-4 starting:opacity-0",
+            notice.isError ? "bg-red-700" : "bg-ink",
           )}
         >
           {notice.text}

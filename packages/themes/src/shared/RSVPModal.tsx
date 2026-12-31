@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { X } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 import type { CeremonyMode } from "../schema";
 import { useInvitation } from "./invitation-context";
 import { RSVPThanks, type AttendingSide, type RsvpStatus } from "./RSVPThanks";
@@ -13,6 +13,62 @@ const DEFAULT_SIDES: Record<CeremonyMode, AttendingSide> = {
   GROOM_ONLY: "GROOM",
   BRIDE_ONLY: "BRIDE",
 };
+
+const MAX_GUESTS = 10;
+
+const FIELD_CLASSES =
+  "w-full rounded-xl border border-(--hw-text)/25 bg-(--hw-surface) px-3 py-2.5 text-base outline-none transition-shadow placeholder:text-(--hw-muted)/70 focus:border-(--hw-accent) focus:ring-4 focus:ring-(--hw-accent)/20";
+
+const STATUS_CHOICES: Array<{ value: RsvpStatus; label: string }> = [
+  { value: "ATTENDING", label: "Sẽ tham dự" },
+  { value: "MAYBE", label: "Chưa chắc" },
+  { value: "NOT_ATTENDING", label: "Rất tiếc" },
+];
+
+const SIDE_CHOICES: Array<{ value: AttendingSide; label: string }> = [
+  { value: "BOTH", label: "Cả hai tiệc" },
+  { value: "GROOM", label: "Nhà trai" },
+  { value: "BRIDE", label: "Nhà gái" },
+];
+
+/** A few answers side by side, in the colors of the invitation. */
+function Choices<Value extends string>({
+  label,
+  choices,
+  value,
+  onChange,
+}: {
+  label: string;
+  choices: Array<{ value: Value; label: string }>;
+  value: Value;
+  onChange: (value: Value) => void;
+}) {
+  return (
+    <div role="group" aria-label={label}>
+      <p className="mb-1 text-(--hw-muted)">{label}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {choices.map((choice) => (
+          <button
+            key={choice.value}
+            type="button"
+            aria-pressed={choice.value === value}
+            onClick={() => onChange(choice.value)}
+            className={`min-h-11 rounded-xl border px-2 py-2 text-[0.8125rem] leading-tight font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--hw-accent) ${
+              choice.value === value
+                ? "border-(--hw-accent) bg-(--hw-primary) text-(--hw-on-primary)"
+                : "border-(--hw-text)/25 hover:border-(--hw-accent)"
+            }`}
+          >
+            {choice.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const STEP_CLASSES =
+  "flex w-11 shrink-0 items-center justify-center text-(--hw-text) transition-opacity focus-visible:outline-2 focus-visible:outline-(--hw-accent) disabled:opacity-30";
 
 export function RSVPModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data, guest, slug, isPreview, isDraft } = useInvitation();
@@ -34,6 +90,7 @@ export function RSVPModal({ open, onClose }: { open: boolean; onClose: () => voi
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (!name.trim()) return setFeedback("Bạn cho cô dâu chú rể biết tên nhé.");
     setFeedback(null);
     if (isTrial) return setIsAnswered(true);
 
@@ -47,7 +104,7 @@ export function RSVPModal({ open, onClose }: { open: boolean; onClose: () => voi
           name,
           phone: phone || undefined,
           rsvpStatus,
-          attendingCount: Number(attendingCount),
+          attendingCount,
           sideAttending,
           note: note || undefined,
         }),
@@ -98,90 +155,79 @@ export function RSVPModal({ open, onClose }: { open: boolean; onClose: () => voi
             onEdit={() => setIsAnswered(false)}
           />
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3 text-sm">
+          <form noValidate onSubmit={handleSubmit} className="space-y-4 text-sm">
             <div>
-              <label className="mb-1 block text-(--hw-muted)">Họ và tên</label>
+              <label htmlFor="hw-rsvp-name" className="mb-1 block text-(--hw-muted)">Họ và tên</label>
               <input
-                required
+                id="hw-rsvp-name"
+                autoComplete="name"
+                maxLength={100}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nguyễn Văn A"
-                className="w-full rounded-xl border border-(--hw-text)/25 bg-(--hw-surface) px-3 py-2 text-base outline-none focus:border-(--hw-primary)"
+                className={FIELD_CLASSES}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 items-end gap-3">
               <div>
-                <label className="mb-1 block text-(--hw-muted)">Số điện thoại</label>
+                <label htmlFor="hw-rsvp-phone" className="mb-1 block text-(--hw-muted)">Số điện thoại</label>
                 <input
+                  id="hw-rsvp-phone"
+                  type="tel"
+                  autoComplete="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="09xx xxx xxx"
-                  className="w-full rounded-xl border border-(--hw-text)/25 bg-(--hw-surface) px-3 py-2 text-base outline-none focus:border-(--hw-primary)"
+                  className={FIELD_CLASSES}
                 />
               </div>
               <div>
-                <label className="mb-1 block text-(--hw-muted)">Số người (gồm bạn)</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={attendingCount}
-                  onChange={(e) => setAttendingCount(Number(e.target.value))}
-                  className="w-full rounded-xl border border-(--hw-text)/25 bg-(--hw-surface) px-3 py-2 text-base outline-none focus:border-(--hw-primary)"
-                />
+                <p className="mb-1 text-(--hw-muted)">Số người (gồm bạn)</p>
+                <div role="group" aria-label="Số người, gồm bạn" className="flex rounded-xl border border-(--hw-text)/25">
+                  <button
+                    type="button"
+                    aria-label="Bớt một người"
+                    disabled={attendingCount <= 1}
+                    onClick={() => setAttendingCount((count) => count - 1)}
+                    className={STEP_CLASSES}
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <output aria-live="polite" className="flex-1 py-2.5 text-center text-base tabular-nums">
+                    {attendingCount}
+                  </output>
+                  <button
+                    type="button"
+                    aria-label="Thêm một người"
+                    disabled={attendingCount >= MAX_GUESTS}
+                    onClick={() => setAttendingCount((count) => count + 1)}
+                    className={STEP_CLASSES}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div>
-              <label className="mb-1 block text-(--hw-muted)">Trạng thái</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { value: "ATTENDING", label: "Sẽ tham dự" },
-                  { value: "MAYBE", label: "Chưa chắc" },
-                  { value: "NOT_ATTENDING", label: "Rất tiếc" },
-                ].map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setRsvpStatus(opt.value as typeof rsvpStatus)}
-                    className={`rounded-xl border px-2 py-2 text-xs font-medium transition-colors ${
-                      rsvpStatus === opt.value
-                        ? "border-(--hw-accent) bg-(--hw-primary) text-(--hw-on-primary)"
-                        : "border-(--hw-text)/25"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <Choices label="Bạn đến được không" choices={STATUS_CHOICES} value={rsvpStatus} onChange={setRsvpStatus} />
 
             {ceremonyMode === "COMBINED" && (
-              <div>
-                <label className="mb-1 block text-(--hw-muted)">Tham dự tiệc</label>
-                <select
-                  value={sideAttending}
-                  onChange={(e) => setSideAttending(e.target.value as typeof sideAttending)}
-                  className="w-full rounded-xl border border-(--hw-text)/25 bg-(--hw-surface) px-3 py-2 text-base outline-none focus:border-(--hw-primary)"
-                >
-                  <option value="BOTH">Cả hai bên gia đình</option>
-                  <option value="GROOM">Tiệc Nhà Trai</option>
-                  <option value="BRIDE">Tiệc Nhà Gái</option>
-                </select>
-              </div>
+              <Choices label="Bạn dự tiệc nào" choices={SIDE_CHOICES} value={sideAttending} onChange={setSideAttending} />
             )}
 
             <div>
-              <label className="mb-1 block text-(--hw-muted)">
+              <label htmlFor="hw-rsvp-note" className="mb-1 block text-(--hw-muted)">
                 Ghi chú (ăn chay, dị ứng...)
               </label>
               <textarea
+                id="hw-rsvp-note"
+                autoComplete="off"
                 rows={2}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Ví dụ: 1 suất ăn chay..."
-                className="w-full rounded-xl border border-(--hw-text)/25 bg-(--hw-surface) px-3 py-2 text-base outline-none focus:border-(--hw-primary)"
+                className={FIELD_CLASSES}
               />
             </div>
 

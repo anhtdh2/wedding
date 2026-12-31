@@ -28,7 +28,7 @@ export function MirrorOpening({ data, guestName, isOpening, motionLevel, onOpen 
         <m.span
           variants={{ closed: { scale: 1 }, opening: { scale: 3.4 } }}
           transition={{ duration: 1.5, ease: [0.6, 0, 0.3, 1] }}
-          className="block w-[min(300px,74%,calc(var(--hw-screen)*0.42))]"
+          className="block w-[min(300px,74%,calc(var(--hw-view)*0.42))]"
         >
           <MirrorFrame>
             {coverImageUrl ? (

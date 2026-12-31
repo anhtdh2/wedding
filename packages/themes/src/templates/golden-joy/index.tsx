@@ -30,8 +30,11 @@ const DESIGN: Omit<KitDesign, "copy"> = {
   panel: "rounded-t-full bg-(--hw-surface) px-8 pt-24 pb-10 shadow-[0_18px_40px_-26px_rgb(80_50_0/0.6)] ring-1 ring-(--hw-accent)/50",
   photo: "rounded-t-full",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
-  story: "centered",
-  gallery: "strip",
+  reveal: "unfold",
+  countdown: "flip",
+  story: "stack",
+  events: "doors",
+  gallery: "coverflow",
   rsvpClassName: "hw-silk bg-(--hw-primary) text-(--hw-on-primary) [&_button]:bg-(--hw-surface) [&_button]:text-(--hw-primary)",
   art: {
     letter: (
@@ -71,7 +74,7 @@ function Hero() {
         <img src="/art/peony-blush.webp" alt="" className="pointer-events-none absolute -right-[18%] -bottom-[4%] w-[46%] max-w-none -scale-x-100 drop-shadow-lg" />
       </Reveal>
       <Reveal isFirstScreen className="relative mt-5 px-6">
-        <h1 className="hw-display text-[clamp(2.3rem,11cqw,3.7rem)] leading-[1.14] text-(--hw-primary)">
+        <h1 className="hw-display text-[calc(clamp(2.3rem,11cqw,3.7rem)*var(--hw-fit))] leading-[1.14] text-(--hw-primary)">
           <span className="inline-block">{groomName}</span>
           <span className="mx-3 inline-block text-[0.6em] text-(--hw-accent)">&amp;</span>
           <span className="inline-block">{brideName}</span>

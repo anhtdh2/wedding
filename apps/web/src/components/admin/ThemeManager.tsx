@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button, Card, cn } from "@happywed/ui";
-import { SelectField } from "@/components/builder/fields";
+import { SelectField, SwitchField } from "@/components/builder/fields";
 import { NoticeToast, toErrorNotice, useNotice, type Notify } from "@/components/shared/notice";
 import type { AdminTheme } from "@/lib/admin-data";
 import { requestApi } from "@/lib/api-client";
@@ -76,7 +76,7 @@ function ThemeEditor({ theme, notify }: { theme: AdminTheme; notify: Notify }) {
         src={theme.previewImage}
         alt=""
         className={cn(
-          "aspect-[1200/630] w-full rounded-xl bg-stone-100 object-cover",
+          "aspect-[1200/630] w-full rounded-xl bg-mist object-cover",
           !draft.isActive && "opacity-40 grayscale",
         )}
       />
@@ -84,38 +84,29 @@ function ThemeEditor({ theme, notify }: { theme: AdminTheme; notify: Notify }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-medium">{theme.name}</h2>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-ink-3">
               {theme.code}, {theme.weddingCount} thiệp đang dùng
             </p>
           </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={draft.isActive}
-              onChange={(event) =>
-                setDraft((prev) => ({ ...prev, isActive: event.target.checked }))
-              }
-              className="h-5 w-5 accent-stone-900"
-            />
-            Hiện trong kho mẫu
-          </label>
+          <SwitchField
+            label="Hiện trong kho mẫu"
+            checked={draft.isActive}
+            onChange={(isActive) => setDraft((prev) => ({ ...prev, isActive }))}
+          />
         </div>
 
         <div className="max-w-60">
           <SelectField
             label="Hạng mẫu"
             value={draft.tier}
-            onChange={(event) => setDraft((prev) => ({ ...prev, tier: event.target.value }))}
-          >
-            {THEME_TIERS.map((tier) => (
-              <option key={tier}>{tier}</option>
-            ))}
-          </SelectField>
+            onChange={(tier) => setDraft((prev) => ({ ...prev, tier }))}
+            options={THEME_TIERS.map((tier) => ({ value: tier, label: tier }))}
+          />
         </div>
 
         {TAG_GROUPS.map(({ field, label, tags }) => (
           <fieldset key={field}>
-            <legend className="mb-1.5 text-xs text-stone-600">{label}</legend>
+            <legend className="mb-1.5 text-xs text-ink-2">{label}</legend>
             <div className="flex flex-wrap gap-1.5">
               {tags.map((tag) => {
                 const isOn = draft[field].includes(tag);
@@ -126,10 +117,10 @@ function ThemeEditor({ theme, notify }: { theme: AdminTheme; notify: Notify }) {
                     aria-pressed={isOn}
                     onClick={() => toggleTag(field, tag)}
                     className={cn(
-                      "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                      "min-h-9 rounded-full border px-3 py-1 text-xs lg:min-h-0 font-medium transition-colors",
                       isOn
-                        ? "border-stone-900 bg-stone-900 text-white"
-                        : "border-stone-300 text-stone-600 hover:border-stone-500",
+                        ? "border-brand bg-brand text-white"
+                        : "border-line-strong text-ink-2 hover:border-ink-3",
                     )}
                   >
                     {THEME_TAG_LABELS[tag] ?? tag}

@@ -56,18 +56,18 @@ export default async function CoupleDashboardPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 sm:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-light sm:text-4xl [font-family:var(--font-display-serif)]">
+          <h1 className="headline text-4xl leading-[1.1] tracking-[-0.035em] sm:text-5xl">
             Thiệp cưới của bạn
           </h1>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-3 text-lg text-ink-3">
             Sửa thiệp, thêm khách, hoặc nhân bản một thiệp riêng cho Nhà Trai, Nhà Gái.
           </p>
         </div>
         {weddings.length > 0 && (
-          <Button asChild>
+          <Button asChild variant="brand">
             <Link href="/dashboard/new">
               <Plus className="h-4 w-4" /> Tạo thiệp mới
             </Link>
@@ -75,11 +75,11 @@ export default async function CoupleDashboardPage() {
         )}
       </div>
 
-      <dl className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <dl className="mb-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {stats.map((stat) => (
           <Card key={stat.label} className="flex flex-col-reverse p-4 sm:p-5">
-            <dt className="text-xs text-stone-500 sm:text-sm">{stat.label}</dt>
-            <dd className="text-3xl font-light tabular-nums">
+            <dt className="text-xs text-ink-3 sm:text-sm">{stat.label}</dt>
+            <dd className="text-4xl font-semibold tracking-[-0.045em] tabular-nums">
               {stat.value}
             </dd>
           </Card>
@@ -87,15 +87,15 @@ export default async function CoupleDashboardPage() {
       </dl>
 
       {weddings.length === 0 ? (
-        <Card className="px-6 py-14 text-center">
-          <h2 className="text-2xl font-light [font-family:var(--font-display-serif)]">
+        <Card className="px-6 py-20 text-center">
+          <h2 className="headline text-3xl">
             Hai bạn chưa có thiệp nào
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">
+          <p className="mx-auto mt-3 max-w-md leading-relaxed text-ink-3">
             Điền tên và ngày sinh, {BRAND_NAME} gợi ý mẫu hợp cung mệnh. Làm nháp miễn phí, ưng rồi
             mới trả tiền.
           </p>
-          <Button className="mt-6" asChild>
+          <Button className="mt-7" size="lg" variant="brand" asChild>
             <Link href="/dashboard/new">
               <Plus className="h-4 w-4" /> Tạo thiệp mới
             </Link>

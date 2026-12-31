@@ -64,18 +64,18 @@ export function PackagePicker({ wedding, quotes, onChoose }: PackagePickerProps)
           <label
             key={tier}
             className={cn(
-              "flex flex-col gap-4 rounded-2xl border bg-white p-6 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-stone-900",
-              selected === tier ? "border-stone-900 ring-1 ring-stone-900" : "border-stone-200",
+              "flex flex-col gap-4 rounded-2xl border bg-white p-6 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
+              selected === tier ? "border-brand ring-1 ring-brand" : "border-line",
               isAvailable(tier) ? "cursor-pointer" : "opacity-55",
             )}
           >
             <span className="flex items-start justify-between gap-3">
               <span>
                 <span className="block font-medium">{PACKAGE_NAMES[tier]}</span>
-                <span className="block text-sm text-stone-500 tabular-nums line-through">
+                <span className="block text-sm text-ink-3 tabular-nums line-through">
                   {formatVnd(PACKAGE_ORIGINAL_PRICES_VND[tier])}
                 </span>
-                <span className="block text-3xl font-light tabular-nums">
+                <span className="block text-3xl font-semibold tracking-[-0.03em] tabular-nums">
                   {formatVnd(quotes[tier].price)}
                 </span>
               </span>
@@ -86,13 +86,13 @@ export function PackagePicker({ wedding, quotes, onChoose }: PackagePickerProps)
                 checked={selected === tier}
                 disabled={!isAvailable(tier)}
                 onChange={() => setSelected(tier)}
-                className="mt-1 h-5 w-5 accent-stone-900"
+                className="radio mt-1"
               />
             </span>
-            <span className="space-y-2 text-sm text-stone-600">
+            <span className="space-y-2 text-sm text-ink-2">
               {PACKAGE_FEATURES[tier].map((feature) => (
                 <span key={feature} className="flex gap-2">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-stone-400" /> {feature}
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-ink-4" /> {feature}
                 </span>
               ))}
             </span>

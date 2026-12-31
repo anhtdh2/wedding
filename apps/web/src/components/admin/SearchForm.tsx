@@ -23,7 +23,7 @@ export function SearchForm({
         aria-label={placeholder}
         placeholder={placeholder}
         defaultValue={defaultValue}
-        className="h-10 min-w-0 flex-1 rounded-full border border-stone-300 bg-white px-4 text-sm outline-none focus:border-stone-900 sm:max-w-md"
+        className="h-10 min-w-0 flex-1 rounded-full border border-line-strong bg-white px-4 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/12 sm:max-w-md"
       />
       <Button type="submit" variant="outline">
         <Search className="h-4 w-4" /> Tìm

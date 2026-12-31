@@ -43,7 +43,7 @@ function Cover() {
 
   return (
     <section className="flex h-(--hw-screen) min-h-[600px] flex-col pb-6">
-      <h1 className="hw-display px-5 pt-14 text-[clamp(3rem,16cqw,8rem)] leading-[1.02] font-extralight tracking-[-0.02em]">
+      <h1 className="hw-display px-5 pt-14 text-[calc(clamp(3rem,16cqw,8rem)*var(--hw-fit))] leading-[1.02] font-extralight tracking-[-0.02em]">
         <span className="block">{groomName}</span>
         <span className="block text-right italic">{brideName}</span>
       </h1>
@@ -307,7 +307,7 @@ const SEAL = {
 
 function EditorialVogueTheme(props: WeddingThemeProps) {
   return (
-    <InvitationShell {...props} sections={SECTIONS} seal={SEAL} columnClassName="max-w-[680px]" />
+    <InvitationShell {...props} reveal="wipe" sections={SECTIONS} seal={SEAL} columnClassName="max-w-[680px]" />
   );
 }
 

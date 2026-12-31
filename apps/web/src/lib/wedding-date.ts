@@ -1,6 +1,6 @@
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 
-/** ISO datetime -> `YYYY-MM-DDTHH:mm` in Vietnam time, for `<input type="datetime-local">`. */
+/** ISO datetime -> `YYYY-MM-DDTHH:mm` in Vietnam time, the value of a date picker with a time. */
 export function toVietnamDateTimeInput(iso: string): string {
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return "";

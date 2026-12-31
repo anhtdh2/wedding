@@ -17,7 +17,10 @@ const DESIGN: Omit<KitDesign, "copy"> = {
   panel: "border-t border-(--hw-text)/40 bg-(--hw-surface) px-6 py-10",
   photo: "",
   button: "bg-(--hw-primary) text-(--hw-on-primary)",
+  reveal: "slide",
+  countdown: "big",
   story: "spread",
+  events: "poster",
   gallery: "pages",
   rsvpClassName:
     "bg-(--hw-primary) text-(--hw-on-primary) [&_button]:bg-(--hw-on-primary) [&_button]:text-(--hw-primary)",
@@ -61,12 +64,17 @@ function createSplitTheme(variant: SplitVariant) {
     const line = guest ? `Gửi ${guest.name}` : tagline;
 
     if (variant.layout === "side") {
+      // Length of the longer line in ems, so that it always fits between the date and the greeting
+      const spine = Math.max(groomName.length, brideName.length + 2) * 0.5;
       return (
         <section className="relative grid min-h-(--hw-screen) grid-cols-[1fr_1.6fr] overflow-hidden">
           <Reveal isFirstScreen className="relative z-10 flex flex-col justify-between py-8 pl-5">
             <StackedDate className="w-14 text-4xl" />
             {/* Read from the bottom up, like the spine of a book */}
-            <h1 className="hw-display -my-4 rotate-180 self-center text-[clamp(2.9rem,calc(var(--hw-screen)*0.061),4.2rem)] leading-[1.12] font-light whitespace-nowrap [writing-mode:vertical-rl]">
+            <h1
+              style={{ fontSize: `min(clamp(2.9rem, calc(var(--hw-screen) * 0.061), 4.2rem), calc((var(--hw-screen) - 19.5rem) / ${spine}))` }}
+              className="hw-display -my-4 rotate-180 self-center leading-[1.12] font-light whitespace-nowrap [writing-mode:vertical-rl]"
+            >
               <span className="block">{groomName}</span>
               <span className="block">
                 <span className="text-(--hw-accent) italic">&amp;</span> {brideName}
@@ -87,7 +95,7 @@ function createSplitTheme(variant: SplitVariant) {
         <section className="relative flex min-h-(--hw-screen) flex-col overflow-hidden">
           <Photo className="h-[calc(var(--hw-screen)*0.64)] shrink-0" />
           <Reveal isFirstScreen className="grid flex-1 grid-cols-[1fr_auto] items-end gap-x-5 px-6 pt-6 pb-8">
-            <h1 className="hw-display self-start text-[clamp(2.3rem,10.8cqw,3.9rem)] leading-[1.12] font-light">
+            <h1 className="hw-display self-start text-[calc(clamp(2.3rem,10.8cqw,3.9rem)*var(--hw-fit))] leading-[1.12] font-light">
               <span className="block">{groomName}</span>
               <span className="block">
                 <span className="mr-[0.2em] text-[0.72em] text-(--hw-accent) italic">&amp;</span>
@@ -115,7 +123,7 @@ function createSplitTheme(variant: SplitVariant) {
           <Photo className="h-[calc(var(--hw-screen)*0.58)] w-full" />
         </Reveal>
         <Reveal isFirstScreen delay={0.22} className="relative mt-6 w-[62%] pl-6">
-          <h1 className="hw-display text-[clamp(2.1rem,9.8cqw,3.6rem)] leading-[1.12] font-light">
+          <h1 className="hw-display text-[calc(clamp(2.1rem,9.8cqw,3.6rem)*var(--hw-fit))] leading-[1.12] font-light">
             <span className="block">{groomName}</span>
             <span className="block">
               <span className="mr-[0.2em] text-[0.8em] text-(--hw-accent) italic">&amp;</span>

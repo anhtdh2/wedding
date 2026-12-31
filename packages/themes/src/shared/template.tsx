@@ -7,6 +7,7 @@ import type { ThemeVariantConfig } from "../variant";
 import { InvitationShell } from "./InvitationShell";
 import { createKitSections, type KitDesign } from "./kit";
 import type { EnvelopeDesign } from "./openings/EnvelopeOpening";
+import type { OpeningProps } from "./openings/types";
 import { Seal } from "./Seal";
 import { TONES, type InvitationCopy, type ToneName } from "./tones";
 
@@ -23,6 +24,7 @@ export function createKitTheme({
   door = PAPER,
   waxClassName,
   envelope,
+  signature,
 }: {
   variant: ThemeVariantConfig;
   /** How the family speaks unless a variant says otherwise: a shared tone, or words of its own. */
@@ -35,6 +37,7 @@ export function createKitTheme({
   door?: React.ReactNode;
   waxClassName?: string;
   envelope?: EnvelopeDesign;
+  signature?: React.ComponentType<OpeningProps>;
 }): React.ComponentType<WeddingThemeProps> {
   const words = variant.tone ?? tone;
   const allSections = {
@@ -46,6 +49,16 @@ export function createKitTheme({
     doorArt: door,
   };
   return function KitTheme(props: WeddingThemeProps) {
-    return <InvitationShell {...props} sections={allSections} seal={seal} envelope={envelope} backdrop={backdrop} />;
+    return (
+      <InvitationShell
+        {...props}
+        sections={allSections}
+        seal={seal}
+        envelope={envelope}
+        signature={signature}
+        reveal={design.reveal}
+        backdrop={backdrop}
+      />
+    );
   };
 }

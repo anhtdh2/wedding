@@ -63,13 +63,13 @@ export function DuplicateWeddingButton({ weddingId, coupleName }: DuplicateWeddi
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-stone-200 bg-white p-6 text-stone-900 shadow-2xl backdrop:bg-black/50"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[1.75rem] bg-white p-6 text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8"
       >
-        <form onSubmit={handleDuplicate}>
-          <h2 id={titleId} className="text-xl font-light [font-family:var(--font-display-serif)]">
+        <form noValidate onSubmit={handleDuplicate}>
+          <h2 id={titleId} className="headline text-2xl">
             Nhân bản thiệp {coupleName}
           </h2>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-1 text-sm text-ink-2">
             Bản sao là một bản nháp mới với đường dẫn riêng, thiệp gốc giữ nguyên.
           </p>
 
@@ -78,7 +78,7 @@ export function DuplicateWeddingButton({ weddingId, coupleName }: DuplicateWeddi
             {MODES.map((item) => (
               <label
                 key={item.value}
-                className="flex cursor-pointer items-center gap-3 rounded-xl border border-stone-200 px-4 py-3 text-sm has-checked:border-stone-900 has-checked:bg-stone-50"
+                className="flex cursor-pointer items-center gap-3 rounded-2xl border border-line px-4 py-3.5 text-sm has-checked:border-brand has-checked:bg-brand-soft/50"
               >
                 <input
                   type="radio"
@@ -86,11 +86,11 @@ export function DuplicateWeddingButton({ weddingId, coupleName }: DuplicateWeddi
                   value={item.value}
                   checked={mode === item.value}
                   onChange={() => setMode(item.value)}
-                  className="h-4 w-4 accent-stone-900"
+                  className="radio"
                 />
                 <span>
                   <span className="block font-medium">{item.label}</span>
-                  <span className="block text-xs text-stone-500">{item.hint}</span>
+                  <span className="block text-xs text-ink-3">{item.hint}</span>
                 </span>
               </label>
             ))}

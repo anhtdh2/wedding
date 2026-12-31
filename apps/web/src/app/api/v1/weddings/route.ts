@@ -10,6 +10,7 @@ import { isUniqueViolation } from "@/lib/prisma-error";
 import { sanitizePlainText, slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
 import { parseThemeDefaults } from "@/lib/theme-defaults";
+import { getThemeSongUrl } from "@/lib/theme-songs";
 import { birthDateSchema } from "@/lib/validation";
 
 function personNameSchema(message: string) {
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
     }
 
     const themeDefaults = parseThemeDefaults(theme.defaultConfig);
-    const contentJson = createDefaultWeddingContent({
+    const defaults = createDefaultWeddingContent({
       groomName: input.groomName,
       brideName: input.brideName,
       astrologyBadge:
@@ -101,6 +102,7 @@ export async function POST(request: Request) {
       ...themeDefaults,
       ...getChoicesFor(parseDesignDraft({ ...input.design, themeCode: theme.code }), theme.code),
     });
+    const contentJson = { ...defaults, musicUrl: getThemeSongUrl(theme.code) };
 
     const wedding = await prisma.wedding.create({
       data: {

@@ -2,10 +2,13 @@ import type { Metadata, Viewport } from "next";
 import {
   Alex_Brush,
   Allison,
+  Anton,
   Be_Vietnam_Pro,
+  Bricolage_Grotesque,
   Cormorant_Garamond,
   Fraunces,
   Great_Vibes,
+  Inter,
   Lora,
   Ms_Madi,
   Noto_Serif_Display,
@@ -18,11 +21,20 @@ import {
 import "./globals.css";
 import { BRAND_NAME } from "@/lib/brand";
 
+const inter = Inter({
+  subsets: ["vietnamese", "latin"],
+  axes: ["opsz"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+// From here on only invitations use the font: not preloaded, so other pages do not pay for it
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],
   weight: ["300", "400", "500", "600", "700"],
   variable: "--font-be-vietnam",
   display: "swap",
+  preload: false,
 });
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -31,9 +43,9 @@ const cormorantGaramond = Cormorant_Garamond({
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
+  preload: false,
 });
 
-// From here on only some themes use the font: not preloaded, so other pages do not pay for it
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["vietnamese", "latin"],
   variable: "--font-jakarta",
@@ -127,7 +139,23 @@ const msMadi = Ms_Madi({
   preload: false,
 });
 
+const anton = Anton({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-anton",
+  display: "swap",
+  preload: false,
+});
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ["vietnamese", "latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+  preload: false,
+});
+
 const FONT_VARIABLES = [
+  inter,
   beVietnamPro,
   plusJakartaSans,
   cormorantGaramond,
@@ -142,17 +170,19 @@ const FONT_VARIABLES = [
   alexBrush,
   windSong,
   msMadi,
+  anton,
+  bricolageGrotesque,
 ]
   .map((font) => font.variable)
   .join(" ");
 
 export const metadata: Metadata = {
   title: {
-    default: `${BRAND_NAME}: Thiệp cưới online, gửi Zalo kèm tên từng khách`,
+    default: `${BRAND_NAME}: Thiệp cưới online ghi đúng tên từng khách`,
     template: `%s | ${BRAND_NAME}`,
   },
   description:
-    "Chọn mẫu, điền tên, gửi qua Zalo kèm đúng tên từng khách. Khách bấm báo đi hay không, gửi lời chúc và mừng cưới qua mã QR.",
+    "Xem trước mẫu thiệp gắn với câu chuyện của 2 bạn. Mỗi khách một link ghi đúng tên. Khách bấm báo đi hay không, gửi lời chúc và mừng cưới qua mã QR.",
   applicationName: BRAND_NAME,
   openGraph: { siteName: BRAND_NAME, locale: "vi_VN", type: "website" },
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
@@ -171,7 +201,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className={FONT_VARIABLES}>
-      <body className="min-h-[100dvh] bg-[#FAF8F5] text-stone-900 antialiased">{children}</body>
+      <body className="min-h-[100dvh] text-ink antialiased">{children}</body>
     </html>
   );
 }

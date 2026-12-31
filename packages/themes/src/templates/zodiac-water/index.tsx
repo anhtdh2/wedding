@@ -65,7 +65,7 @@ function Hero() {
 
       <Reveal isFirstScreen className="relative">
         {guest && <p className="mb-5 text-base text-(--hw-accent) [text-shadow:0_0_10px_var(--hw-bg)]">Kính mời {guest.name}</p>}
-        <h1 className="hw-display text-[clamp(2.5rem,12.4cqw,4.25rem)] leading-[1.14]">
+        <h1 className="hw-display text-[calc(clamp(2.5rem,12.4cqw,4.25rem)*var(--hw-fit))] leading-[1.14]">
           <span className="block">{groomName}</span>
           <span className="block pl-[8%]">
             <span className="text-(--hw-primary)">&amp; </span>
@@ -296,7 +296,7 @@ const SEAL = {
 function ZodiacWaterTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell
-      {...props}
+      {...props} reveal="rise"
       sections={SECTIONS}
       seal={SEAL}
       backdrop={<StarField className="fixed inset-0 h-full w-full opacity-70" />}

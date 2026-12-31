@@ -150,7 +150,7 @@ function Hero() {
               <p className="mt-1.5 text-sm">Nhà Gái</p>
             </div>
           </div>
-          <h1 className="hw-display mt-4 text-[clamp(1.8rem,8.6cqw,2.9rem)] leading-[1.2]">
+          <h1 className="hw-display mt-4 text-[calc(clamp(1.8rem,8.6cqw,2.9rem)*var(--hw-fit))] leading-[1.2]">
             <span className="inline-block">{groomName}</span>
             <span className="mx-2 inline-block text-(--hw-accent)">&amp;</span>
             <span className="inline-block">{brideName}</span>
@@ -491,7 +491,7 @@ const SKIES: Record<PassportVariant["sky"], React.ReactNode> = {
 
 function CoastalPassportTheme(props: WeddingThemeProps) {
   const { sky } = useVariant<PassportVariant>();
-  return <InvitationShell {...props} sections={SECTIONS} seal={SEAL} backdrop={SKIES[sky]} />;
+  return <InvitationShell {...props} reveal="swing" sections={SECTIONS} seal={SEAL} backdrop={SKIES[sky]} />;
 }
 
 export default createFamily(COASTAL_PASSPORT_PRESETS, () => CoastalPassportTheme);

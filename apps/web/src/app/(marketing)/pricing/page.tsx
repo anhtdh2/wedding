@@ -50,75 +50,68 @@ const PLANS = [
 
 export default function PricingPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-4xl font-light text-balance [font-family:var(--font-display-serif)] sm:text-5xl">
-        Làm thử miễn phí, ưng rồi mới trả
-      </h1>
-      <p className="mt-3 max-w-xl leading-relaxed text-stone-600">
-        Trả một lần cho mỗi thiệp, không thu thêm theo số khách.
-      </p>
+    <div className="mx-auto max-w-6xl px-5 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-24">
+      <div className="text-center">
+        <h1 className="headline mx-auto max-w-4xl text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.08] tracking-[-0.04em]">
+          Làm thử miễn phí, ưng rồi mới trả
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-ink-3">
+          Trả một lần cho mỗi thiệp, không thu thêm theo số khách.
+        </p>
+      </div>
 
-      <div className="mt-10 grid gap-5 lg:grid-cols-3">
+      <div className="mt-12 grid items-stretch gap-4 sm:mt-16 lg:grid-cols-3 lg:gap-5">
         {PLANS.map((plan) => (
           <section
             key={plan.name}
             className={cn(
-              "flex flex-col rounded-3xl border p-6 sm:p-8",
-              plan.isMain ? "border-stone-900 bg-stone-900 text-stone-50" : "border-stone-200 bg-white",
+              "flex flex-col rounded-[2rem] p-7 sm:p-9",
+              plan.isMain ? "bg-white shadow-lift ring-2 ring-brand max-lg:order-first" : "sheet",
             )}
           >
-            <h2 className="text-2xl [font-family:var(--font-display-serif)]">{plan.name}</h2>
-            <p className="mt-4 flex flex-wrap items-baseline gap-x-3">
-              <span className="text-4xl font-semibold tabular-nums">{formatVnd(plan.price)}</span>
+            <h2 className="headline text-xl">{plan.name}</h2>
+            <p className="mt-6 flex flex-wrap items-baseline gap-x-2.5">
+              <span className="text-[2.75rem] leading-none font-semibold tracking-[-0.045em] tabular-nums">
+                {formatVnd(plan.price)}
+              </span>
               {plan.originalPrice && (
-                <s className={plan.isMain ? "text-stone-300" : "text-stone-500"}>
+                <s className="text-ink-3">
                   <span className="sr-only">Giá gốc </span>
                   {formatVnd(plan.originalPrice)}
                 </s>
               )}
             </p>
-            <p className={cn("mt-2 text-sm", plan.isMain ? "text-stone-300" : "text-stone-600")}>
-              {plan.description}
-            </p>
-            <ul className="mt-6 mb-8 space-y-3 text-sm leading-relaxed">
+            <p className="mt-3 leading-relaxed text-ink-3">{plan.description}</p>
+            <Button size="lg" variant={plan.isMain ? "brand" : "outline"} className="mt-7 w-full" asChild>
+              <Link href={plan.action.href}>{plan.action.label}</Link>
+            </Button>
+            <ul className="mt-8 space-y-3.5 border-t border-line-strong/60 pt-7 text-[0.9375rem] leading-relaxed">
               {plan.features.map((feature) => (
-                <li key={feature} className="flex gap-2.5">
+                <li key={feature} className="flex gap-3">
                   <Check
                     aria-hidden="true"
-                    className={cn(
-                      "mt-0.5 h-4 w-4 shrink-0",
-                      plan.isMain ? "text-amber-200" : "text-emerald-700",
-                    )}
+                    strokeWidth={2.5}
+                    className={cn("mt-1 h-4 w-4 shrink-0", plan.isMain ? "text-brand" : "text-ink-3")}
                   />
                   {feature}
                 </li>
               ))}
             </ul>
-            <Button
-              size="lg"
-              variant={plan.isMain ? "secondary" : "outline"}
-              className="mt-auto w-full"
-              asChild
-            >
-              <Link href={plan.action.href}>{plan.action.label}</Link>
-            </Button>
           </section>
         ))}
       </div>
 
-      <dl className="mt-12 grid gap-8 border-t border-stone-200 pt-8 sm:grid-cols-2">
+      <dl className="sheet mt-5 grid gap-8 rounded-[2rem] p-7 sm:grid-cols-2 sm:gap-16 sm:p-9">
         <div>
-          <dt className="font-medium">
-            Thiệp thứ hai chỉ {formatVnd(SECOND_INVITATION_PRICE_VND)}
-          </dt>
-          <dd className="mt-1.5 max-w-md text-sm leading-relaxed text-stone-600">
+          <dt className="headline text-2xl">Thiệp thứ hai chỉ {formatVnd(SECOND_INVITATION_PRICE_VND)}</dt>
+          <dd className="mt-2.5 max-w-md leading-relaxed text-ink-3">
             Nhà Trai, Nhà Gái mời riêng? Khi một thiệp đã xuất bản, thiệp sau của cùng tài khoản được
             giảm 50% gói Signature.
           </dd>
         </div>
         <div>
-          <dt className="font-medium">Nâng cấp chỉ trả phần chênh</dt>
-          <dd className="mt-1.5 max-w-md text-sm leading-relaxed text-stone-600">
+          <dt className="headline text-2xl">Nâng cấp chỉ trả phần chênh</dt>
+          <dd className="mt-2.5 max-w-md leading-relaxed text-ink-3">
             Đã trả {formatVnd(PACKAGE_PRICES_VND.SIGNATURE)} cho Signature, lên Couture bạn chỉ trả
             thêm {formatVnd(PACKAGE_PRICES_VND.COUTURE - PACKAGE_PRICES_VND.SIGNATURE)}.
           </dd>

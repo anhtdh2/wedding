@@ -18,11 +18,11 @@ export function OrderReviewList({ orders }: { orders: AdminOrder[] }) {
   return (
     <>
       {orders.length === 0 ? (
-        <Card className="mt-4 px-6 py-12 text-center text-sm text-stone-600">
+        <Card className="mt-4 px-6 py-12 text-center text-sm text-ink-2">
           Không có đơn nào phù hợp.
         </Card>
       ) : (
-        <ul className="mt-4 divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
+        <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white">
           {orders.map((order) => (
             <li
               key={order.id}
@@ -33,16 +33,16 @@ export function OrderReviewList({ orders }: { orders: AdminOrder[] }) {
                   <span className="font-medium tabular-nums">{order.orderCode}</span>
                   <OrderStatusBadge status={order.status} />
                 </p>
-                <p className="text-sm text-stone-600">
+                <p className="text-sm text-ink-2">
                   {PACKAGE_NAMES[toPackageTier(order.packageTier)]}, {formatVnd(order.amount)}
                 </p>
-                <p className="text-xs text-stone-500">Tạo {formatDateTime(order.createdAt)}</p>
+                <p className="text-xs text-ink-3">Tạo {formatDateTime(order.createdAt)}</p>
               </div>
               <div className="min-w-0 text-sm">
                 <p className="font-medium break-words">{order.wedding.coupleName}</p>
-                <p className="break-all text-stone-600">{order.customer.email}</p>
+                <p className="break-all text-ink-2">{order.customer.email}</p>
               </div>
-              <div className="min-w-0 text-sm text-stone-600">
+              <div className="min-w-0 text-sm text-ink-2">
                 {order.decision ? (
                   <>
                     <p className="break-words">

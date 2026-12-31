@@ -86,7 +86,7 @@ export function VietQRModal({ open, onClose, accounts }: VietQRModalProps) {
                     <button
                       type="button"
                       onClick={() => handleCopy(acc.accountNumber, key)}
-                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-(--hw-primary) px-3 py-2 text-xs font-medium text-(--hw-on-primary)"
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full min-h-11 bg-(--hw-primary) px-3 py-2 text-xs font-medium text-(--hw-on-primary)"
                     >
                       {copiedId === key ? (
                         <>

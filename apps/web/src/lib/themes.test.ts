@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { findSong } from "@happywed/themes/songs";
 import { pickInkOn, WeddingContentSchema, type WeddingThemeProps } from "@happywed/themes";
 import {
   getDemoSlug,
@@ -86,10 +87,10 @@ test("every theme has a demo whose content is valid and whose photos exist", () 
     const { heroData, gallery, loveStory, musicUrl } = demo.content;
     const files = [
       heroData.coverImageUrl,
-      musicUrl,
       ...gallery.map((image) => image.url),
       ...loveStory.flatMap((chapter) => chapter.imageUrl ?? []),
     ];
+    assert.ok(findSong(musicUrl), `${code}: song`);
     for (const file of files) {
       assert.ok(file && existsSync(path.join("public", file)), `${code}: ${file}`);
     }

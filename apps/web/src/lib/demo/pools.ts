@@ -286,12 +286,3 @@ export function getDressCode(voice: Voice, colorTag: ThemeColorTag): DressCode {
   const [note, colors] = NOTES[colorTag];
   return { title: DRESS_TITLES[voice], note, colors };
 }
-
-export const MUSIC: Record<Voice, string> = {
-  formal: "/music/canon-in-d.mp3",
-  warm: "/music/prelude-in-c.mp3",
-  playful: "/music/minuet-in-g.mp3",
-  poetic: "/music/gymnopedie-no-1.mp3",
-  magazine: "/music/gymnopedie-no-1.mp3",
-  gala: "/music/canon-in-d.mp3",
-};

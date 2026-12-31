@@ -19,6 +19,14 @@ import { SEOUL_LOOKBOOK_PRESETS } from "./presets/seoul-lookbook";
 import { SPLIT_EDITORIAL_PRESETS } from "./presets/split-editorial";
 import { STORYBOOK_PRESETS } from "./presets/storybook";
 import { VINTAGE_FILM_PRESETS } from "./presets/vintage-film";
+import { CINEMA_PRESETS } from "./presets/cinema";
+import { LOCK_SCREEN_PRESETS } from "./presets/lock-screen";
+import { POP_UP_PRESETS } from "./presets/pop-up";
+import { KINETIC_TYPE_PRESETS } from "./presets/kinetic-type";
+import { INK_WASH_PRESETS } from "./presets/ink-wash";
+import { PHOTO_ORBIT_PRESETS } from "./presets/photo-orbit";
+import { VINYL_RECORD_PRESETS } from "./presets/vinyl-record";
+import { RIVER_LANTERN_PRESETS } from "./presets/river-lantern";
 import { ZODIAC_FIRE_PRESETS } from "./presets/zodiac-fire";
 import { ZODIAC_WATER_PRESETS } from "./presets/zodiac-water";
 
@@ -46,6 +54,14 @@ export const THEME_REGISTRY = {
   ...EDITORIAL_VOGUE_PRESETS,
   ...QUIET_LUXURY_PRESETS,
   ...NEO_TRADITIONAL_PRESETS,
+  ...CINEMA_PRESETS,
+  ...LOCK_SCREEN_PRESETS,
+  ...POP_UP_PRESETS,
+  ...KINETIC_TYPE_PRESETS,
+  ...INK_WASH_PRESETS,
+  ...PHOTO_ORBIT_PRESETS,
+  ...VINYL_RECORD_PRESETS,
+  ...RIVER_LANTERN_PRESETS,
   ...ZODIAC_FIRE_PRESETS,
   ...ZODIAC_WATER_PRESETS,
 };

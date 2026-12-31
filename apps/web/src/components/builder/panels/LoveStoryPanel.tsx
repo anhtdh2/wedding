@@ -28,7 +28,7 @@ export function LoveStoryPanel({ content, onChange }: ContentPanelProps) {
         onReorder={(loveStory) => onChange((prev) => ({ ...prev, loveStory }))}
         className="space-y-3"
         renderItem={(chapter, controls) => (
-          <div className="space-y-3 rounded-xl border border-stone-200 bg-white p-3">
+          <div className="space-y-3 rounded-xl border border-line bg-white p-3">
             <div className="flex items-center justify-between">
               {controls}
               <Button

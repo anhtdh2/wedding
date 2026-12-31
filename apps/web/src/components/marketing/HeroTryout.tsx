@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import type { ThemeCode } from "@happywed/themes/registry";
-import { cn } from "@happywed/ui";
-import { coupleDraft, MAX_DRAFT_NAME_LENGTH } from "@/lib/couple-draft";
+import { Button, cn } from "@happywed/ui";
+import { FirecrackerString } from "@/components/festive/FirecrackerString";
+import { celebrate } from "@/lib/celebrate";
+import { coupleDraft, formatCouple, MAX_DRAFT_NAME_LENGTH } from "@/lib/couple-draft";
 import { saveDesignDraft } from "@/lib/design-draft";
 import { getCreateWeddingHref, getThemePhoneImage } from "@/lib/theme-copy";
 import { PhoneFrame } from "./PhoneFrame";
@@ -19,49 +20,32 @@ const LIVE_DELAY_MS = 1500;
 /** The picture stays on top until the invitation under it has finished its entrance. */
 const SETTLE_MS = 1800;
 
+const WELCOME_DELAY_MS = 600;
+
 export interface HeroStyle {
   code: ThemeCode;
   name: string;
   /** The sample couple of this theme, shown until the visitor types. */
   groomName: string;
   brideName: string;
-  /** Stands behind the phone. */
-  photo: string;
 }
 
-function HeroField({
-  label,
-  className,
-  ...inputProps
-}: React.ComponentProps<"input"> & { label: string }) {
-  const id = React.useId();
+function NameField({ label, ...inputProps }: React.ComponentProps<"input"> & { label: string }) {
   return (
-    <div className={className}>
-      <label htmlFor={id} className="block text-sm text-stone-600">
-        {label}
-      </label>
+    <label className="flex min-w-0 flex-1 flex-col px-4 py-2 text-left sm:px-5">
+      <span className="text-xs text-ink-3">{label}</span>
       <input
-        id={id}
         autoComplete="off"
-        className="h-12 w-full border-b border-stone-400 bg-transparent text-lg outline-none placeholder:text-stone-500 focus:border-stone-900"
+        maxLength={MAX_DRAFT_NAME_LENGTH}
+        className="w-full bg-transparent text-lg font-medium tracking-[-0.01em] outline-none placeholder:font-normal placeholder:text-ink-4"
         {...inputProps}
       />
-    </div>
+    </label>
   );
 }
 
 /** Every picture shown so far stays mounted, so going back and forth is a plain cross-fade. */
-function CrossFade({
-  styles,
-  current,
-  getSrc,
-  className,
-}: {
-  styles: HeroStyle[];
-  current: HeroStyle;
-  getSrc: (style: HeroStyle) => string;
-  className: string;
-}) {
+function PhonePicture({ styles, current }: { styles: HeroStyle[]; current: HeroStyle }) {
   const [seen, setSeen] = React.useState<ThemeCode[]>([current.code]);
   if (!seen.includes(current.code)) setSeen([...seen, current.code]);
   return styles
@@ -69,30 +53,29 @@ function CrossFade({
     .map((style) => (
       <img
         key={style.code}
-        src={getSrc(style)}
+        src={getThemePhoneImage(style.code)}
         alt=""
         fetchPriority={style === styles[0] ? "high" : undefined}
         className={cn(
-          "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 starting:opacity-0",
+          "absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 starting:opacity-0",
           style.code === current.code ? "opacity-100" : "opacity-0",
-          className,
         )}
       />
     ));
 }
 
+/** The first thing a visitor meets is the product itself: type two names and the invitation wears them. */
 export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
   const router = useRouter();
-  const formRef = React.useRef<HTMLFormElement>(null);
+
   const [style, setStyle] = React.useState(styles[0]!);
-  const [isNaming, setIsNaming] = React.useState(false);
   const { groomName, brideName } = coupleDraft.useValue();
-  const [guestName, setGuestName] = React.useState("");
   const [stage, setStage] = React.useState<"picture" | "loading" | "live">("picture");
   const [openingRun, setOpeningRun] = React.useState(0);
+  const celebrated = React.useRef("");
   // Typing stays quick: the invitation catches up right after
   const names = React.useDeferredValue(
-    React.useMemo(() => ({ groomName, brideName, guestName }), [groomName, brideName, guestName]),
+    React.useMemo(() => ({ groomName, brideName }), [groomName, brideName]),
   );
 
   React.useEffect(() => {
@@ -104,23 +87,19 @@ export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
     return () => clearTimeout(timer);
   }, [stage, style]);
 
-  function chooseStyle(next: HeroStyle) {
-    if (next.code === style.code) return;
+  React.useEffect(() => {
+    const timer = setTimeout(celebrate, WELCOME_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  function choose(next: HeroStyle) {
     setStyle(next);
     setOpeningRun(0);
     setStage("picture");
   }
 
-  function startNaming() {
-    setIsNaming(true);
+  function startTyping() {
     setStage((current) => (current === "picture" ? "loading" : current));
-  }
-
-  function handleFocus(event: React.FocusEvent) {
-    const isTyping = event.target instanceof HTMLInputElement;
-    if (!isTyping || !window.matchMedia("(max-width: 1023px) and (pointer: coarse)").matches) return;
-    // Bring the phone above the keyboard, once the keyboard has opened
-    setTimeout(() => formRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }), 350);
   }
 
   function handleSubmit(event: React.FormEvent) {
@@ -129,98 +108,111 @@ export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
     router.push(getCreateWeddingHref(style.code));
   }
 
-  return (
-    <section className="relative overflow-hidden bg-[#F8F3EA] text-stone-900">
-      <div aria-hidden="true" className="hw-paper absolute inset-0" />
-      <div className="relative grid items-center gap-9 pt-9 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-0">
-        <div className="min-w-0 px-5 sm:px-6 lg:py-16 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]">
-          <h1 className="max-w-[11ch] text-[clamp(2.9rem,13vw,4.25rem)] leading-[1.06] font-light [font-family:var(--font-display-serif)] lg:text-[clamp(3.75rem,5.6vw,5.75rem)]">
-            Ngày cưới bắt đầu từ <em>tấm thiệp</em>
-          </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-stone-600 sm:text-lg">
-            Gửi qua Zalo, ghi đúng tên từng người thân. Khách chạm mở phong bì, nghe bài hát của
-            hai bạn, rồi báo có tới hay không.
-          </p>
+  /** Paper flies the first time both names are filled in, and again when they change. */
+  function handleBlur(event: React.FocusEvent) {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    const couple = formatCouple({ groomName, brideName });
+    if (couple && groomName.trim() && brideName.trim() && couple !== celebrated.current) {
+      celebrated.current = couple;
+      celebrate();
+    }
+  }
 
-          <form
-            ref={formRef}
-            onSubmit={handleSubmit}
-            onFocus={handleFocus}
-            className="mt-7 max-w-md scroll-mt-20"
-          >
-            {isNaming && (
-              <div className="mb-7 grid grid-cols-2 gap-x-6 gap-y-5">
-                <HeroField
-                  label="Chú rể"
-                  autoFocus
-                  value={groomName}
-                  maxLength={MAX_DRAFT_NAME_LENGTH}
-                  placeholder={style.groomName}
-                  onChange={(event) => coupleDraft.write({ groomName: event.target.value, brideName })}
-                />
-                <HeroField
-                  label="Cô dâu"
-                  value={brideName}
-                  maxLength={MAX_DRAFT_NAME_LENGTH}
-                  placeholder={style.brideName}
-                  onChange={(event) => coupleDraft.write({ groomName, brideName: event.target.value })}
-                />
-                <HeroField
-                  className="col-span-2"
-                  label="Gửi tới khách"
-                  value={guestName}
-                  maxLength={60}
-                  placeholder="Cô Hạnh và gia đình"
-                  onChange={(event) => setGuestName(event.target.value)}
-                />
-              </div>
-            )}
-            <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
-              <button
-                type="submit"
-                className="inline-flex h-13 items-center gap-2 rounded-full bg-[#7A2430] px-7 text-base font-medium text-white transition-colors hover:bg-[#651B26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A2430]"
-              >
-                Làm thiệp của hai bạn <ArrowRight className="h-4 w-4" />
-              </button>
-              {isNaming ? (
-                <Link
-                  href={`/builder/demo?theme=${style.code}`}
-                  className="py-2.5 text-base underline underline-offset-4"
-                >
-                  Sửa thử, chưa cần tài khoản
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={startNaming}
-                  className="py-2.5 text-base underline underline-offset-4"
-                >
-                  Thử với tên hai bạn
-                </button>
-              )}
-            </div>
-          </form>
+  return (
+    <section className="relative isolate -mt-(--bar) overflow-hidden pt-(--bar)">
+      <img
+        src="/art/branch-peach.webp"
+        alt=""
+        className="swing pointer-events-none absolute top-2 -right-10 -z-10 w-[clamp(11rem,30vw,30rem)] origin-top-right"
+      />
+
+      {/* One screen, whatever its size: the phone takes the height that is left */}
+      <div className="mx-auto grid min-h-[calc(100svh-var(--bar))] max-w-[80rem] grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-4 gap-y-[2.4svh] px-5 py-3 sm:px-8 split:grid-cols-[1.12fr_1fr] split:grid-rows-[auto_auto] split:gap-x-10 split:gap-y-[3.4svh]">
+        <div className="stacked:col-span-2 split:self-end">
+          <h1 className="headline text-[clamp(1.75rem,min(9vw,7svh),3.4rem)] leading-[1.14] tracking-[-0.045em] text-nowrap split:text-[clamp(1.75rem,min(5.8vw,11svh),5.75rem)]">
+            Ngày vui pháo nồng
+            <span className="block text-brand">Thiệp hồng trao tay</span>
+          </h1>
+          <p className="mt-[1.6svh] text-[clamp(1rem,2.6svh,1.3rem)] leading-normal text-pretty text-ink-2">
+            Xem trước mẫu thiệp gắn với câu chuyện của 2 bạn
+          </p>
         </div>
 
-        <div className="relative flex flex-col items-center gap-6 self-stretch px-5 pt-9 pb-9 lg:justify-center lg:py-6">
-          <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
-            <CrossFade
-              styles={styles}
-              current={style}
-              getSrc={(item) => item.photo}
-              className="scale-105 object-[50%_30%] blur-[3px]"
-            />
-            <div className="absolute inset-0 bg-[#F8F3EA]/25" />
-            <div className="hw-leaf-light absolute -inset-10 opacity-60" />
-          </div>
+        <div className="min-w-0 split:max-w-[35rem] split:self-start">
+          <form
+            onSubmit={handleSubmit}
+            onFocus={startTyping}
+            onBlur={handleBlur}
+            className="sheet flex rounded-[1.75rem] p-1.5 transition-shadow focus-within:ring-2 focus-within:ring-brand max-lg:flex-col lg:items-center lg:rounded-full"
+          >
+            <div className="flex min-w-0 flex-1 stacked:flex-col split:items-center">
+              <NameField
+                label="Chú rể"
+                value={groomName}
+                placeholder={style.groomName}
+                onChange={(event) => coupleDraft.write({ groomName: event.target.value, brideName })}
+              />
+              <span aria-hidden="true" className="bg-line stacked:mx-4 stacked:h-px split:h-8 split:w-px" />
+              <NameField
+                label="Cô dâu"
+                value={brideName}
+                placeholder={style.brideName}
+                onChange={(event) => coupleDraft.write({ groomName, brideName: event.target.value })}
+              />
+            </div>
+            <Button type="submit" variant="brand" size="lg" className="max-lg:mt-1 stacked:px-2 stacked:text-[0.9375rem]">
+              Làm thiệp này
+            </Button>
+          </form>
 
-          <div className="relative">
-            <PhoneFrame className="w-[17rem] sm:w-[19rem] lg:w-[clamp(14rem,calc((100dvh-19rem)*0.46),20rem)]">
+          <div className="mt-[3svh] flex flex-wrap items-center gap-x-5 gap-y-3 [@media(max-height:32rem)]:hidden">
+            <div role="group" aria-label="Thử trên mẫu khác" className="flex gap-1 stacked:w-full sm:gap-2.5">
+              {styles.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  aria-pressed={item === style}
+                  aria-label={`Thử mẫu ${item.name}`}
+                  title={item.name}
+                  onClick={() => choose(item)}
+                  className={cn(
+                    "stacked:last:hidden aspect-[9/16] w-[clamp(1.6rem,7svh,3.6rem)] min-w-0 overflow-hidden rounded-md stacked:flex-1 shadow-card ring-2 ring-white transition duration-300 ease-out-soft hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand sm:rounded-xl",
+                    item === style && "-translate-y-1 ring-brand",
+                  )}
+                >
+                  <img src={getThemePhoneImage(item.code)} alt="" className="h-full w-full object-cover object-top" />
+                </button>
+              ))}
+            </div>
+            <Button
+              variant="ghost"
+              className="[@media(max-height:36rem)]:hidden stacked:-ml-3 stacked:px-3"
+              onClick={() => {
+                setStage("live");
+                setOpeningRun((run) => run + 1);
+              }}
+            >
+              <Play className="h-4 w-4 fill-current" /> Xem mở thiệp
+            </Button>
+          </div>
+        </div>
+
+        <div className="relative isolate flex justify-center split:col-start-2 split:row-span-2 split:row-start-1">
+          <div aria-hidden="true" className="absolute inset-0 -z-10 grid place-items-center">
+            <div className="halo aspect-square w-[230%] max-w-[64rem] shrink-0 split:w-[165%]" />
+          </div>
+          <FirecrackerString className="absolute -top-10 left-0 z-10 h-[min(21rem,46svh)] stacked:hidden lg:left-2" />
+          <div className="relative w-[min(44vw,calc((100svh-var(--bar)-11.5rem)*0.45))] split:w-[min(34vw,calc((100svh-var(--bar)-3.5rem)*0.45))]">
+            <PhoneFrame
+              className="stacked:rounded-[1.6rem] stacked:p-1"
+              screenClassName="aspect-[390/844] rounded-[2.1rem] stacked:rounded-[1.4rem]"
+            >
               {stage !== "picture" && (
                 <LiveInvitation
                   key={`${style.code}-${openingRun}`}
                   themeCode={style.code}
                   {...names}
+                  guestName="Cô Hạnh và gia đình"
                   showOpening={openingRun > 0}
                   isTouchScrollable={false}
                 />
@@ -231,46 +223,19 @@ export function HeroTryout({ styles }: { styles: HeroStyle[] }) {
                   stage === "live" && "opacity-0",
                 )}
               >
-                <CrossFade
-                  styles={styles}
-                  current={style}
-                  getSrc={(item) => getThemePhoneImage(item.code)}
-                  className="object-top"
-                />
+                <PhonePicture styles={styles} current={style} />
               </div>
             </PhoneFrame>
-          </div>
-
-          <div className="relative flex flex-col items-center gap-4 rounded-[1.75rem] bg-white/80 px-4 pt-4 pb-2 shadow-[0_18px_40px_-20px_rgb(70_45_25/0.5)] backdrop-blur-xl">
-            <div role="group" aria-label="Đổi kiểu thiệp" className="flex gap-2.5">
-              {styles.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  aria-label={item.name}
-                  aria-pressed={item.code === style.code}
-                  onClick={() => chooseStyle(item)}
-                  className={cn(
-                    "h-19 w-12 overflow-hidden rounded-lg ring-offset-2 transition-transform duration-300",
-                    item.code === style.code
-                      ? "-translate-y-1 ring-2 ring-[#7A2430]"
-                      : "ring-1 ring-stone-900/10 hover:-translate-y-0.5",
-                  )}
-                >
-                  <img src={getThemePhoneImage(item.code)} alt="" className="h-full w-full object-cover object-top" />
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setStage("live");
-                setOpeningRun((run) => run + 1);
-              }}
-              className="inline-flex h-11 items-center gap-2 px-3 text-sm font-medium"
-            >
-              <Play className="h-4 w-4" /> Xem lúc khách mở thiệp
-            </button>
+            <img
+              src="/art/peony-crimson.webp"
+              alt=""
+              className="breathe pointer-events-none absolute -bottom-[7%] -left-[48%] w-[74%] origin-bottom-left stacked:-bottom-[11%] stacked:-left-[16%] stacked:w-[52%]"
+            />
+            <img
+              src="/art/peony-blush.webp"
+              alt=""
+              className="breathe pointer-events-none absolute -right-[50%] -bottom-[7%] w-[70%] -scale-x-100 [animation-delay:-3s] stacked:hidden"
+            />
           </div>
         </div>
       </div>

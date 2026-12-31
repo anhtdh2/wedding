@@ -4,6 +4,7 @@ import * as React from "react";
 import { Search, X } from "lucide-react";
 import { THEME_FAMILIES } from "@happywed/themes/families";
 import { cn } from "@happywed/ui";
+import { Select } from "@/components/shared/Select";
 import { COLOR_FILTERS } from "@/lib/theme-search";
 
 /*
@@ -23,25 +24,25 @@ export function ThemeSearchField({
     <div className={cn("relative", className)}>
       <Search
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-stone-500"
+        className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-ink-3"
       />
       <input
         type="search"
         value={value}
         maxLength={60}
         aria-label="Tìm mẫu thiệp"
-        placeholder="Tìm: áo dài, vòm, biển..."
+        placeholder="Tìm mẫu"
         autoComplete="off"
         enterKeyHint="search"
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full rounded-full border border-stone-300 bg-white pr-11 pl-10.5 text-base text-stone-900 outline-none placeholder:text-stone-500 focus:border-stone-900 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-full border border-transparent bg-mist pr-11 pl-10.5 text-base text-ink outline-none placeholder:text-ink-3 focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/12 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
           type="button"
           aria-label="Xóa chữ đang tìm"
           onClick={() => onChange("")}
-          className="absolute top-0 right-0 flex h-11 w-11 items-center justify-center text-stone-600 hover:text-stone-900"
+          className="absolute top-0 right-0 flex h-11 w-11 items-center justify-center text-ink-2 hover:text-ink"
         >
           <X className="h-4 w-4" />
         </button>
@@ -72,13 +73,13 @@ export function ColorDots({
             aria-label={color.label}
             aria-pressed={isOn}
             onClick={() => onChange(isOn ? null : color.value)}
-            className="group flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-stone-900"
+            className="group flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand"
           >
             <span
               style={{ backgroundColor: color.dot }}
               className={cn(
                 "h-7.5 w-7.5 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.14),inset_0_-5px_9px_-4px_rgb(0_0_0/0.28)] ring-offset-2 transition-transform duration-200",
-                isOn ? "scale-90 ring-2 ring-stone-900" : "group-hover:scale-110",
+                isOn ? "scale-90 ring-2 ring-ink" : "group-hover:scale-110",
               )}
             />
           </button>
@@ -103,22 +104,16 @@ export function FilterSelect({
   onChange: (value: string | null) => void;
 }) {
   return (
-    <select
+    <Select
       aria-label={label}
       value={value ?? ""}
-      onChange={(event) => onChange(event.target.value || null)}
+      onChange={(next) => onChange(next || null)}
+      options={[{ value: "", label: allLabel }, ...options]}
       className={cn(
-        "h-11 max-w-full min-w-0 cursor-pointer rounded-full border bg-white pr-2 pl-3 text-sm text-ellipsis outline-none sm:px-3.5 focus-visible:border-stone-900",
-        value ? "border-stone-900 font-medium text-stone-900" : "border-stone-300 text-stone-700",
+        "h-11 rounded-xl border bg-white pr-2.5 pl-3 text-sm",
+        value ? "border-ink font-medium text-ink" : "border-line-strong text-ink-2",
       )}
-    >
-      <option value="">{allLabel}</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+    />
   );
 }
 

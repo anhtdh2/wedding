@@ -6,8 +6,9 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { LogOut, Menu, X } from "lucide-react";
 import type { UserRole } from "@happywed/database";
-import { Badge, Button } from "@happywed/ui";
-import { Wordmark } from "./Wordmark";
+import { Button, IconButton } from "@happywed/ui";
+import { AccountMenu } from "./AccountMenu";
+import { SealedWordmark } from "./Wordmark";
 
 interface NavbarViewProps {
   user: { name: string; role: UserRole } | null;
@@ -31,93 +32,103 @@ export function NavbarView({ user }: NavbarViewProps) {
 
   React.useEffect(() => setMenuOpen(false), [pathname]);
 
-  const links = [
-    ...MARKETING_LINKS,
-    ...(user
-      ? [
-          { href: "/dashboard", label: "Thiệp của tôi" },
-          { href: "/dashboard/orders", label: "Đơn hàng" },
-        ]
-      : []),
-    ...(user?.role === "ADMIN" ? [{ href: "/admin", label: "Admin" }] : []),
-  ];
+  const accountLinks = user
+    ? [
+        { href: "/dashboard", label: "Thiệp của tôi" },
+        { href: "/dashboard/orders", label: "Đơn hàng" },
+        ...(user.role === "ADMIN" ? [{ href: "/admin", label: "Quản trị" }] : []),
+      ]
+    : [];
+  const links = [...MARKETING_LINKS, ...accountLinks];
 
   // "/dashboard/orders" also starts with "/dashboard": the longest match is the current section
   const activeHref = links
     .filter(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
     .reduce((longest, { href }) => (href.length > longest.length ? href : longest), "");
 
-  const navLinks = links.map((link) => {
-    const isActive = link.href === activeHref;
-    return (
-      <Link
-        key={link.href}
-        href={link.href}
-        aria-current={isActive ? "page" : undefined}
-        className={`py-2 transition-colors hover:text-stone-900 md:py-0 ${
-          isActive ? "font-medium text-stone-900" : "text-stone-600"
-        }`}
-      >
-        {link.label}
-      </Link>
-    );
-  });
-
-  const account = user ? (
-    <>
-      <span className="flex min-w-0 items-center gap-2 text-sm">
-        <span className="max-w-40 truncate font-medium text-stone-800">{user.name}</span>
-        <Badge variant={user.role === "ADMIN" ? "warning" : "accent"} className="shrink-0">
-          {ROLE_LABELS[user.role]}
-        </Badge>
-      </span>
-      <Button variant="outline" size="sm" onClick={() => signOut({ callbackUrl: "/" })}>
-        <LogOut className="h-3.5 w-3.5" /> Đăng xuất
-      </Button>
-    </>
-  ) : (
-    <>
-      <Button variant="ghost" size="sm" asChild>
-        <Link href="/login">Đăng nhập</Link>
-      </Button>
-      <Button size="sm" asChild>
-        <Link href="/register">Đăng ký</Link>
-      </Button>
-    </>
+  const barLink = ({ href, label }: { href: string; label: string }) => (
+    <Link key={href} href={href} aria-current={href === activeHref ? "page" : undefined} className="bar-link">
+      {label}
+    </Link>
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#FAF8F5]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="pointer-events-none sticky top-0 z-30 h-(--bar) px-3 pt-3 sm:px-5">
+      <div className="bar pointer-events-auto mx-auto grid h-15 max-w-[80rem] grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-[1.25rem] px-3 lg:px-6">
+        <nav aria-label="Điều hướng chính" className="hidden items-center gap-7 lg:flex">
+          {MARKETING_LINKS.map(barLink)}
+        </nav>
+
         <Link
           href="/"
-          className="shrink-0 rounded-sm text-[1.7rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
+          className="group col-start-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          <Wordmark />
+          <SealedWordmark />
         </Link>
-        <nav aria-label="Điều hướng chính" className="hidden items-center gap-6 text-sm md:flex">
-          {navLinks}
-        </nav>
-        <div className="hidden items-center gap-3 md:flex">{account}</div>
-        <button
-          type="button"
+
+        <div className="hidden items-center justify-end gap-5 lg:flex">
+          {user ? (
+            <>
+              {barLink(accountLinks[0]!)}
+              <AccountMenu name={user.name} roleLabel={ROLE_LABELS[user.role]} links={accountLinks.slice(1)} />
+            </>
+          ) : (
+            <>
+              {barLink({ href: "/login", label: "Đăng nhập" })}
+              <Link href="/register" className="bar-cta">
+                Đăng ký
+              </Link>
+            </>
+          )}
+        </div>
+
+        <IconButton
+          variant="plain"
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-stone-700 hover:bg-stone-100 md:hidden"
+          className="col-start-3 justify-self-end text-wine lg:hidden"
         >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+          {menuOpen ? <X /> : <Menu />}
+        </IconButton>
       </div>
 
       {menuOpen && (
-        <div id="mobile-menu" className="border-t border-stone-200/80 px-4 py-4 md:hidden">
-          <nav aria-label="Điều hướng chính" className="flex flex-col text-base">
-            {navLinks}
+        <div
+          id="mobile-menu"
+          className="pointer-events-auto mt-5 max-h-[calc(100dvh-var(--bar)-2rem)] overflow-y-auto rounded-[1.25rem] bg-[#fffaf3] p-3 shadow-[0_0_0_1px_rgb(201_154_82/0.5),0_24px_50px_-18px_rgb(110_10_30/0.5)] transition-[opacity,translate] duration-300 lg:hidden starting:-translate-y-3 starting:opacity-0"
+        >
+          <nav aria-label="Điều hướng chính" className="flex flex-col">
+            {links.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={href === activeHref ? "page" : undefined}
+                className="rounded-xl px-4 py-3 text-lg font-medium text-wine transition-colors hover:bg-brand-soft aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand"
+              >
+                {label}
+              </Link>
+            ))}
           </nav>
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-stone-200/80 pt-4">
-            {account}
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-[#e9d3ac] px-2 pt-3">
+            {user ? (
+              <>
+                <span className="min-w-0 truncate pl-2 text-sm font-medium">{user.name}</span>
+                <Button variant="outline" size="sm" onClick={() => signOut({ callbackUrl: "/" })}>
+                  <LogOut className="h-3.5 w-3.5" /> Đăng xuất
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link href="/login">Đăng nhập</Link>
+                </Button>
+                <Link href="/register" className="bar-cta">
+                  Đăng ký
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

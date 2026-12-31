@@ -31,33 +31,33 @@ export default async function AdminOverviewPage() {
       <dl className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
         {stats.map((stat) => (
           <Card key={stat.label} className="flex flex-col-reverse justify-end p-4 sm:p-5">
-            <dt className="text-xs text-stone-500 sm:text-sm">{stat.label}</dt>
-            <dd className="text-xl font-light tabular-nums sm:text-3xl">{stat.value}</dd>
+            <dt className="text-xs text-ink-3 sm:text-sm">{stat.label}</dt>
+            <dd className="headline text-xl tabular-nums sm:text-3xl">{stat.value}</dd>
           </Card>
         ))}
       </dl>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
         <Card>
-          <div className="flex items-center justify-between gap-3 border-b border-stone-100 p-5">
+          <div className="flex items-center justify-between gap-3 border-b border-line p-5">
             <h2 className="text-lg font-medium">Đơn chờ duyệt</h2>
             <Button size="sm" variant="outline" asChild>
               <Link href="/admin/orders?status=WAITING_VERIFY">Mở danh sách</Link>
             </Button>
           </div>
           {waiting.items.length === 0 ? (
-            <p className="p-8 text-center text-sm text-stone-600">Không có đơn nào đang chờ.</p>
+            <p className="p-8 text-center text-sm text-ink-2">Không có đơn nào đang chờ.</p>
           ) : (
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-line">
               {waiting.items.slice(0, LISTED_ORDERS).map((order) => (
                 <li key={order.id}>
                   <Link
                     href={`/admin/orders?status=WAITING_VERIFY&q=${order.orderCode}`}
-                    className="flex items-center justify-between gap-4 p-5 hover:bg-stone-50"
+                    className="flex items-center justify-between gap-4 p-5 hover:bg-mist"
                   >
                     <span className="min-w-0">
                       <span className="block font-medium tabular-nums">{order.orderCode}</span>
-                      <span className="block truncate text-sm text-stone-600">
+                      <span className="block truncate text-sm text-ink-2">
                         {order.wedding.coupleName}
                       </span>
                     </span>
@@ -65,7 +65,7 @@ export default async function AdminOverviewPage() {
                       <span className="block">
                         {PACKAGE_NAMES[toPackageTier(order.packageTier)]}, {formatVnd(order.amount)}
                       </span>
-                      <span className="block text-xs text-stone-500">
+                      <span className="block text-xs text-ink-3">
                         {formatDateTime(order.createdAt)}
                       </span>
                     </span>

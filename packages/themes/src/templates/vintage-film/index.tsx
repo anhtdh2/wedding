@@ -33,7 +33,7 @@ function Polaroid({
 }) {
   return (
     <figure
-      className={`bg-[#FFFDF8] p-2.5 pb-3 text-stone-800 shadow-[0_16px_30px_-14px_rgb(60_30_10/0.45)] ${className}`}
+      className={`bg-[#FFFDF8] p-2.5 pb-3 text-neutral-800 shadow-[0_16px_30px_-14px_rgb(60_30_10/0.45)] ${className}`}
     >
       {children}
       <figcaption className="hw-hand flex min-h-11 items-center justify-center pt-1 text-center text-xl leading-tight">
@@ -91,9 +91,9 @@ function Hero() {
       </Reveal>
 
       <Reveal isFirstScreen delay={0.25} className="relative">
-        <h1 className="hw-display text-[clamp(2.3rem,11cqw,3.8rem)] leading-[1.16] italic">
+        <h1 className="hw-display text-[calc(clamp(2.3rem,11cqw,3.8rem)*var(--hw-fit))] leading-[1.16] italic">
           <span className="block">{groomName}</span>
-          <span className="-my-1 block text-[0.5em] text-(--hw-accent)">&amp;</span>
+          <span className="-my-[0.18em] block text-[0.5em] text-(--hw-accent)">&amp;</span>
           <span className="block">{brideName}</span>
         </h1>
         <p className="mx-auto mt-3 max-w-[32ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
@@ -250,7 +250,7 @@ function Rsvp() {
   return (
     <section className="px-7 py-24 text-center">
       <h2 className={HEADING}>Khung hình này còn thiếu bạn</h2>
-      <p className="mx-auto mt-3 max-w-[30ch] text-sm leading-relaxed text-(--hw-muted)">
+      <p className="mx-auto mt-3 max-w-[min(30ch,calc(100cqw-8rem))] text-sm leading-relaxed text-(--hw-muted)">
         Báo tụi mình biết bạn có tới không nhé, để còn chừa chỗ trong ảnh chung.
       </p>
       <button
@@ -328,7 +328,7 @@ const SEAL = {
 function VintageFilmTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell
-      {...props}
+      {...props} reveal="zoom"
       sections={SECTIONS}
       seal={SEAL}
       backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}

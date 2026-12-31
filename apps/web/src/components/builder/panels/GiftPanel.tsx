@@ -51,23 +51,20 @@ export function GiftPanel({ content, onChange }: ContentPanelProps) {
         const hasOwnQr = Boolean(account.qrImageUrl) && !isGeneratedQrUrl(account.qrImageUrl);
 
         return (
-          <fieldset key={side} className="space-y-3 rounded-xl border border-stone-200 p-3">
+          <fieldset key={side} className="space-y-4 rounded-2xl border border-line p-4">
             <legend className="px-1 text-sm font-medium">{title}</legend>
             <SelectField
               label="Ngân hàng"
               value={account.bankName}
-              onChange={(e) => edit(fallback, { bankName: e.target.value })}
-            >
-              <option value="">Chọn ngân hàng</option>
-              {account.bankName && !isListedBank && (
-                <option value={account.bankName}>{account.bankName}</option>
-              )}
-              {VIET_QR_BANKS.map((bank) => (
-                <option key={bank.code} value={bank.name}>
-                  {bank.name}
-                </option>
-              ))}
-            </SelectField>
+              onChange={(bankName) => edit(fallback, { bankName })}
+              options={[
+                { value: "", label: "Chọn ngân hàng" },
+                ...(account.bankName && !isListedBank
+                  ? [{ value: account.bankName, label: account.bankName }]
+                  : []),
+                ...VIET_QR_BANKS.map(({ name }) => ({ value: name, label: name })),
+              ]}
+            />
             <TextField
               label="Số tài khoản"
               value={account.accountNumber}
@@ -86,7 +83,7 @@ export function GiftPanel({ content, onChange }: ContentPanelProps) {
               placeholder="NGUYEN VAN A"
               onChange={(e) => edit(fallback, { accountName: e.target.value })}
             />
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-ink-3">
               {hasOwnQr
                 ? "Đang dùng ảnh QR bạn tải lên."
                 : account.qrImageUrl
@@ -97,7 +94,7 @@ export function GiftPanel({ content, onChange }: ContentPanelProps) {
               <img
                 src={account.qrImageUrl}
                 alt={`Mã QR ${title}`}
-                className="h-32 w-32 rounded-lg border border-stone-200 object-contain"
+                className="h-32 w-32 rounded-lg border border-line object-contain"
               />
             )}
             <div className="flex flex-wrap gap-2">

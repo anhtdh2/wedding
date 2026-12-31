@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { Badge, Button } from "@happywed/ui";
+import { Badge, Button, IconButton } from "@happywed/ui";
 import { isHttpUrl } from "@/lib/og";
 import { toVietnamDateTimeInput } from "@/lib/wedding-date";
 import {
@@ -13,7 +13,7 @@ import {
   type CeremonyEvent,
   type FamilySide,
 } from "@/lib/wedding-events";
-import { FieldError, TextField } from "../fields";
+import { DateTimeField, FieldError, TextField } from "../fields";
 import type { ContentPanelProps } from "../types";
 
 const SIDE_LABELS: Record<FamilySide, string> = { BRIDE: "Nhà Gái", GROOM: "Nhà Trai" };
@@ -56,16 +56,15 @@ export function EventsPanel({ content, onChange }: ContentPanelProps) {
       {content.events.map((event, index) => (
         <fieldset
           key={`${index}-${content.events.length}`}
-          className="space-y-3 rounded-xl border border-stone-200 p-3"
+          className="space-y-4 rounded-2xl border border-line p-4"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="flex gap-1.5">
               <Badge variant="outline">{SIDE_LABELS[event.side]}</Badge>
               {index === mainIndex && <Badge variant="accent">Lễ chính</Badge>}
             </span>
-            <Button
-              size="sm"
-              variant="ghost"
+            <IconButton
+              variant="plain"
               aria-label={`Xóa ${event.title}`}
               onClick={() =>
                 onChange((prev) => ({
@@ -74,8 +73,8 @@ export function EventsPanel({ content, onChange }: ContentPanelProps) {
                 }))
               }
             >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+              <Trash2 />
+            </IconButton>
           </div>
           <TextField
             label="Tên lễ"
@@ -83,13 +82,12 @@ export function EventsPanel({ content, onChange }: ContentPanelProps) {
             maxLength={100}
             onChange={(e) => edit(index, { title: e.target.value })}
           />
-          <TextField
+          <DateTimeField
             label="Ngày giờ"
-            type="datetime-local"
             value={toVietnamDateTimeInput(event.dateIso)}
             hint={event.timeLabel}
-            onChange={(e) => {
-              const date = describeEventDate(e.target.value);
+            onChange={(value) => {
+              const date = describeEventDate(value);
               if (date) edit(index, date);
             }}
           />

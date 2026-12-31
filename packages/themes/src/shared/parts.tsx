@@ -215,10 +215,10 @@ export function GuestbookForm({
   // 16px text: iOS zooms the page into smaller fields
   const inputClassName = `w-full bg-transparent text-base outline-none placeholder:text-(--hw-muted) focus:border-(--hw-accent) ${fieldClassName}`;
   return (
-    <form onSubmit={book.submit} className={className}>
+    <form noValidate onSubmit={book.submit} className={className}>
       <input
-        required
         maxLength={100}
+        autoComplete="name"
         value={book.name}
         onChange={(event) => book.setName(event.target.value)}
         aria-label="Tên của bạn"
@@ -226,9 +226,8 @@ export function GuestbookForm({
         className={inputClassName}
       />
       <textarea
-        required
         rows={3}
-        minLength={2}
+        autoComplete="off"
         maxLength={500}
         value={book.message}
         onChange={(event) => book.setMessage(event.target.value)}

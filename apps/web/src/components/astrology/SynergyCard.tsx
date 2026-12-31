@@ -6,15 +6,15 @@ function PersonPanel({ label, profile }: { label: string; profile: PersonAstrolo
   const { day, month, isLeap } = eastern.lunarDate;
 
   return (
-    <div className="rounded-xl bg-white p-4">
-      <p className="text-xs font-semibold text-stone-500">{label}</p>
+    <div className="rounded-2xl bg-white p-5">
+      <p className="text-sm text-ink-3">{label}</p>
       <p className="mt-1 font-medium">
         {zodiac.symbol} {zodiac.nameVi} (nguyên tố {zodiac.elementVi})
       </p>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-ink-2">
         Tuổi {eastern.canChi}, mệnh {eastern.nguHanhVi} ({eastern.napAmVi})
       </p>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-ink-2">
         Âm lịch: ngày {day} tháng {month}
         {isLeap ? " (nhuận)" : ""} năm {eastern.canChi}
       </p>
@@ -24,17 +24,17 @@ function PersonPanel({ label, profile }: { label: string; profile: PersonAstrolo
 
 export function SynergyCard({ synergy }: { synergy: CoupleSynergyResult }) {
   return (
-    <Card className="border-amber-200 bg-amber-50/40">
+    <Card className="border-transparent bg-mist">
       <CardHeader>
-        <CardTitle className="text-2xl font-light [font-family:var(--font-display-serif)]">
+        <CardTitle className="text-2xl headline">
           {synergy.headlineVi}
         </CardTitle>
-        <CardDescription className="text-stone-700">{synergy.poeticSummaryVi}</CardDescription>
+        <CardDescription className="text-ink-2">{synergy.poeticSummaryVi}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-2">
         <PersonPanel label="Chú rể" profile={synergy.groom} />
         <PersonPanel label="Cô dâu" profile={synergy.bride} />
-        <p className="text-sm font-medium text-amber-900 sm:col-span-2">
+        <p className="text-sm font-medium text-brand-strong sm:col-span-2">
           {synergy.nguHanhRelationVi}
         </p>
       </CardContent>
