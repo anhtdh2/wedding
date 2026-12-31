@@ -7,8 +7,10 @@ import { buildThemeCssVars, type WeddingThemeProps } from "../types";
 import { ActionDock } from "./ActionDock";
 import { AmbientLayer } from "./AmbientLayer";
 import { AudioPlayer } from "./AudioPlayer";
+import { SONG_CARD_HEIGHT, SongCard } from "./SongCard";
+import type { YouTubeControl } from "./YouTubeFrame";
 import { Lightbox } from "./Lightbox";
-import { MotionLevelProvider, useDetectedMotionLevel } from "./motion";
+import { MotionLevelProvider, RevealEffectProvider, useDetectedMotionLevel, type RevealEffect } from "./motion";
 import { CurtainOpening } from "./openings/CurtainOpening";
 import { EnvelopeOpening, type EnvelopeDesign } from "./openings/EnvelopeOpening";
 import { MirrorOpening } from "./openings/MirrorOpening";
@@ -20,6 +22,7 @@ import { scrollToElement } from "./scroll";
 import { RSVPModal } from "./RSVPModal";
 import { VietQRModal } from "./VietQRModal";
 import { BRAND_NAME } from "../brand";
+import { getYouTubeId } from "../songs";
 
 export { useInvitation } from "./invitation-context";
 
@@ -30,6 +33,10 @@ interface InvitationShellProps extends WeddingThemeProps {
   sections: ThemeSections;
   seal: SealDesign;
   envelope?: EnvelopeDesign;
+  /** The family's own cover, shown for the opening "SIGNATURE". */
+  signature?: React.ComponentType<OpeningProps>;
+  /** How the parts of this theme arrive while scrolling. */
+  reveal?: RevealEffect;
   columnClassName?: string;
   /** Decoration that stays behind the whole page. */
   backdrop?: React.ReactNode;
@@ -45,8 +52,10 @@ function Opening({
   style,
   seal,
   envelope,
+  signature: Signature,
   ...props
-}: OpeningProps & { style: OpeningStyle; seal: SealDesign; envelope?: EnvelopeDesign }) {
+}: OpeningProps & Pick<InvitationShellProps, "seal" | "envelope" | "signature"> & { style: OpeningStyle }) {
+  if (style === "SIGNATURE" && Signature) return <Signature {...props} />;
   if (style === "ENVELOPE") return <EnvelopeOpening {...props} envelope={envelope} />;
   if (style === "MIRROR") return <MirrorOpening {...props} />;
   if (style === "CURTAIN") return <CurtainOpening {...props} />;
@@ -100,6 +109,8 @@ export function InvitationShell({
   sections,
   seal,
   envelope,
+  signature,
+  reveal = "rise",
   columnClassName = "max-w-[540px]",
   backdrop,
 }: InvitationShellProps) {
@@ -110,6 +121,11 @@ export function InvitationShell({
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
   const guestbookRef = React.useRef<HTMLDivElement | null>(null);
   const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const songRef = React.useRef<YouTubeControl | null>(null);
+  // Where on the page the song card lies; null while it is closed
+  const [songTop, setSongTop] = React.useState<number | null>(null);
+  const videoId = getYouTubeId(data.musicUrl);
   const motionLevel = useDetectedMotionLevel();
   const hasHero = !!data.enabledSections.hero && data.sectionOrder.includes("hero");
   const { heroRef, isPastHero } = useIsPastHero(stage !== "closed", hasHero);
@@ -120,7 +136,30 @@ export function InvitationShell({
     return () => clearTimeout(timer);
   }, [stage, motionLevel]);
 
+  /** Puts the song card at the foot of what the visitor sees now, above the dock once that shows. */
+  function openSong() {
+    const root = rootRef.current;
+    if (!root) return;
+    const scroller = findScroller(root);
+    const view = scroller?.clientHeight ?? window.innerHeight;
+    const hidden = (scroller?.getBoundingClientRect().top ?? 0) - root.getBoundingClientRect().top;
+    // A mockup may be drawn larger than it is laid out
+    const scale = root.getBoundingClientRect().width / root.offsetWidth || 1;
+    setSongTop(Math.max(0, hidden / scale + view - SONG_CARD_HEIGHT - (isPastHero ? 84 : 16)));
+  }
+
+  function closeSong() {
+    setSongTop(null);
+    setIsPlaying(false);
+  }
+
   function playMusic() {
+    if (videoId) {
+      // The player reports by itself when it really plays
+      if (songTop === null) openSong();
+      else songRef.current?.play();
+      return;
+    }
     audioRef.current
       ?.play()
       .then(() => setIsPlaying(true))
@@ -135,6 +174,7 @@ export function InvitationShell({
 
   function handleToggleMusic() {
     if (!isPlaying) return playMusic();
+    if (videoId) return songRef.current?.pause();
     audioRef.current?.pause();
     setIsPlaying(false);
   }
@@ -170,14 +210,16 @@ export function InvitationShell({
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionLevelProvider value={motionLevel}>
+       <RevealEffectProvider value={reveal}>
         <InvitationContext.Provider value={invitation}>
           <div
+            ref={rootRef}
             style={buildThemeCssVars(data)}
             data-motion={motionLevel}
             className="relative min-h-(--hw-screen) w-full bg-(--hw-bg) [font-family:var(--hw-font-body)] break-words text-(--hw-text) selection:bg-(--hw-accent)/30"
           >
             {isDraft && <DraftMarks />}
-            {data.musicUrl && <audio ref={audioRef} src={data.musicUrl} loop preload="none" />}
+            {data.musicUrl && !videoId && <audio ref={audioRef} src={data.musicUrl} loop preload="none" />}
             {backdrop}
 
             {stage !== "open" && (
@@ -185,6 +227,7 @@ export function InvitationShell({
                 style={data.openingStyle}
                 seal={seal}
                 envelope={envelope}
+                signature={signature}
                 data={data}
                 guestName={guest?.name}
                 isOpening={stage === "opening"}
@@ -226,6 +269,17 @@ export function InvitationShell({
               </>
             )}
 
+            {data.musicUrl && videoId && songTop !== null && (
+              <SongCard
+                musicUrl={data.musicUrl}
+                videoId={videoId}
+                top={songTop}
+                controlRef={songRef}
+                onPlayingChange={setIsPlaying}
+                onClose={closeSong}
+              />
+            )}
+
             <RSVPModal open={dialog?.type === "rsvp"} onClose={closeDialog} />
             <VietQRModal
               open={dialog?.type === "gift"}
@@ -237,6 +291,7 @@ export function InvitationShell({
             )}
           </div>
         </InvitationContext.Provider>
+       </RevealEffectProvider>
       </MotionLevelProvider>
     </LazyMotion>
   );

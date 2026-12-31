@@ -29,7 +29,7 @@ const SCREEN_READER_INSTRUCTIONS: ScreenReaderInstructions = {
 };
 
 const CONTROL_CLASSES =
-  "flex h-8 w-7 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-900 disabled:pointer-events-none disabled:opacity-30";
+  "flex h-11 w-9 items-center lg:h-8 lg:w-7 justify-center rounded-lg text-ink-3 hover:bg-mist hover:text-ink disabled:pointer-events-none disabled:opacity-30";
 
 interface SortableListProps<T extends { id: string }> {
   items: T[];

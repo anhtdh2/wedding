@@ -42,7 +42,9 @@ export function useGuestbook({
     event.preventDefault();
     const guestName = name.trim();
     const text = message.trim();
-    if (!guestName || !text || isSending) return;
+    if (isSending) return;
+    if (!guestName) return setNotice("Bạn cho cô dâu chú rể biết tên nhé.");
+    if (text.length < 2) return setNotice("Bạn viết đôi lời chúc rồi gửi nhé.");
 
     if (isPreview || isDraft || !slug) {
       const createdAt = new Date().toISOString();

@@ -81,17 +81,17 @@ export function DesignPanel({
     <div className="space-y-6">
       <div className="space-y-2">
         <PanelHeading>Mẫu thiệp</PanelHeading>
-        <div className="flex gap-3.5 rounded-2xl border border-stone-200 p-3">
+        <div className="flex gap-3.5 rounded-2xl border border-line p-3">
           <img
             src={getThemePhoneImage(theme.code)}
             alt=""
-            className="aspect-[3/4] w-22 shrink-0 rounded-xl object-cover object-top ring-1 ring-stone-900/10"
+            className="aspect-[3/4] w-22 shrink-0 rounded-xl object-cover object-top ring-1 ring-ink/10"
           />
           <div className="flex min-w-0 flex-col items-start">
-            <p className="text-xl leading-tight [font-family:var(--font-display-serif)]">
+            <p className="text-xl leading-tight headline">
               {getShortThemeName(theme.name)}
             </p>
-            <p className="mt-1 text-xs text-stone-600">
+            <p className="mt-1 text-xs text-ink-2">
               {THEME_FAMILIES[theme.family].label} · {getThemeTierLabel(theme.tier)}
             </p>
             <Button size="sm" className="mt-auto h-10 px-4" onClick={() => setIsPicking(true)}>
@@ -99,7 +99,7 @@ export function DesignPanel({
             </Button>
           </div>
         </div>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-ink-3">
           {themes.some((entry) => isThemeLocked(entry.tier))
             ? "Thiệp đã xuất bản với gói Signature. Nâng cấp lên Couture để dùng mẫu Couture."
             : "Bạn được dùng thử mọi mẫu ở bản nháp. Gói tương ứng chỉ cần khi xuất bản."}
@@ -132,11 +132,11 @@ export function DesignPanel({
                   <span
                     key={key}
                     style={{ backgroundColor: preset.palette[key] }}
-                    className="h-5 w-5 rounded-full border border-stone-300"
+                    className="h-5 w-5 rounded-full border border-line-strong"
                   />
                 ))}
               </span>
-              <span className="mt-1.5 block text-xs text-stone-700">{preset.name}</span>
+              <span className="mt-1.5 block text-xs text-ink-2">{preset.name}</span>
             </ChoiceTile>
           ))}
         </div>
@@ -157,9 +157,9 @@ export function DesignPanel({
               >
                 {content.heroData.groomName} &amp; {content.heroData.brideName}
               </span>
-              <span className="mt-0.5 block text-sm font-medium text-stone-800">{name}</span>
+              <span className="mt-0.5 block text-sm font-medium text-ink">{name}</span>
               {/* Pairs that share a display font differ in this line */}
-              <span style={getFontStyle(fonts.body)} className="block text-xs text-stone-500">
+              <span style={getFontStyle(fonts.body)} className="block text-xs text-ink-3">
                 {note}
               </span>
             </ChoiceTile>
@@ -175,7 +175,10 @@ export function DesignPanel({
           </Button>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          {OPENING_STYLES.map((style) => (
+          {OPENING_STYLES.filter(
+            // Only some layouts bring a cover of their own; elsewhere it would be a second wax seal
+            ({ value }) => value !== "SIGNATURE" || theme.defaults.openingStyle === "SIGNATURE",
+          ).map((style) => (
             <ChoiceTile
               key={style.value}
               selected={content.openingStyle === style.value}
@@ -203,7 +206,7 @@ export function DesignPanel({
             </ChoiceTile>
           ))}
         </div>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-ink-3">
           Tự tắt trên máy yếu hoặc máy đang bật chế độ giảm chuyển động.
         </p>
       </div>

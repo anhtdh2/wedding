@@ -16,7 +16,7 @@ export const ASPECTS = {
   portrait: { id: "portrait", label: "Dọc 3:4", ratio: 3 / 4 },
   square: { id: "square", label: "Vuông 1:1", ratio: 1 },
   landscape: { id: "landscape", label: "Ngang 4:3", ratio: 4 / 3 },
-  share: { id: "share", label: "Thẻ Zalo 1200×630", ratio: 1200 / 630 },
+  share: { id: "share", label: "Thẻ chia sẻ 1200×630", ratio: 1200 / 630 },
 } as const satisfies Record<string, AspectOption>;
 
 interface CropDialogProps {
@@ -64,15 +64,15 @@ export function CropDialog({ src, aspects, progress, onCancel, onConfirm }: Crop
         event.preventDefault();
         if (!isBusy) onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-0 text-stone-900 shadow-2xl backdrop:bg-black/60"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-0 text-ink shadow-2xl backdrop:bg-black/60"
     >
       <div className="space-y-4 p-5">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-xl [font-family:var(--font-display-serif)]">Cắt ảnh</h2>
-          {progress && <span className="text-xs text-stone-500">{progress}</span>}
+          <h2 className="text-xl headline">Cắt ảnh</h2>
+          {progress && <span className="text-xs text-ink-3">{progress}</span>}
         </div>
 
-        <div className="relative h-[min(50dvh,420px)] overflow-hidden rounded-xl bg-stone-900">
+        <div className="relative h-[min(50dvh,420px)] overflow-hidden rounded-xl bg-ink">
           <Cropper
             image={src}
             crop={crop}
@@ -100,7 +100,7 @@ export function CropDialog({ src, aspects, progress, onCancel, onConfirm }: Crop
           </div>
         )}
 
-        <label className="flex items-center gap-3 text-xs text-stone-600">
+        <label className="flex items-center gap-3 text-xs text-ink-2">
           Phóng to
           <input
             type="range"
@@ -109,7 +109,7 @@ export function CropDialog({ src, aspects, progress, onCancel, onConfirm }: Crop
             step={0.05}
             value={zoom}
             onChange={(event) => setZoom(Number(event.target.value))}
-            className="flex-1 accent-stone-900"
+            className="slider flex-1"
           />
         </label>
 

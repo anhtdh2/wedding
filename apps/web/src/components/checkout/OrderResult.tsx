@@ -19,7 +19,7 @@ export function OrderResult({ order, onRetry }: { order: OrderRecord; onRetry: (
         <>
           <Clock className="mx-auto h-10 w-10 text-amber-700" />
           <h2 className="mt-4 text-xl font-medium">Đơn {order.orderCode} đang chờ duyệt</h2>
-          <p className="mx-auto mt-2 max-w-md text-stone-600">
+          <p className="mx-auto mt-2 max-w-md text-ink-2">
             {BRAND_NAME} đã nhận biên lai và đang đối chiếu giao dịch. Thiệp sẽ tự động xuất bản ngay khi
             đơn được duyệt, bạn có thể đóng trang này.
           </p>
@@ -35,7 +35,7 @@ export function OrderResult({ order, onRetry }: { order: OrderRecord; onRetry: (
         <>
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" />
           <h2 className="mt-4 text-xl font-medium">Thiệp đã được xuất bản</h2>
-          <p className="mx-auto mt-2 max-w-md text-stone-600">
+          <p className="mx-auto mt-2 max-w-md text-ink-2">
             Đơn {order.orderCode} đã được duyệt. Khách mời có thể xác nhận tham dự và gửi lời chúc.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -53,7 +53,7 @@ export function OrderResult({ order, onRetry }: { order: OrderRecord; onRetry: (
           <XCircle className="mx-auto h-10 w-10 text-red-700" />
           <h2 className="mt-4 text-xl font-medium">Đơn {order.orderCode} bị từ chối</h2>
           {order.rejectReason && (
-            <p className="mx-auto mt-2 max-w-md break-words text-stone-600">
+            <p className="mx-auto mt-2 max-w-md break-words text-ink-2">
               Lý do: {order.rejectReason}
             </p>
           )}

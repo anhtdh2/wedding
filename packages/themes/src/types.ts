@@ -45,6 +45,9 @@ const FONT_VAR_MAP: Record<string, string> = {
   "Noto Serif Display": NOTO_DISPLAY_STACK,
   Fraunces: 'var(--font-fraunces), Fraunces, Georgia, serif',
   Lora: 'var(--font-lora), Lora, Georgia, serif',
+  Inter: 'var(--font-inter), Inter, system-ui, sans-serif',
+  Anton: 'var(--font-anton), Anton, Impact, sans-serif',
+  "Bricolage Grotesque": 'var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif',
   Quicksand: 'var(--font-quicksand), Quicksand, system-ui, sans-serif',
   // No longer offered, because Vietnamese accents looked clumsy in them or were missing; saved
   // invitations may still name them
@@ -85,8 +88,15 @@ export function pickInkOn(hex: string): string {
   return luminance > 0.2 ? DARK_INK : LIGHT_INK;
 }
 
+/** How much a cover shrinks its lettering for a long name: "Minh Anh" keeps the full size, a five-word name about 60%. */
+export function getNameFit(groomName: string, brideName: string): number {
+  const longest = Math.max(groomName.length, brideName.length);
+  return longest <= 13 ? 1 : Math.max(0.55, Math.round((13 / longest) ** 0.8 * 100) / 100);
+}
+
 export function buildThemeCssVars(data: WeddingContent): React.CSSProperties {
   return {
+    "--hw-fit": getNameFit(data.heroData.groomName, data.heroData.brideName),
     "--hw-bg": data.colorPalette.bg,
     "--hw-surface": data.colorPalette.surface,
     "--hw-primary": data.colorPalette.primary,

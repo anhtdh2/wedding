@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import type {
   CoupleSynergyResult,
   ScoredThemeRecommendation,
@@ -10,7 +10,8 @@ import type {
 } from "@happywed/astrology";
 import { Badge, Button, Card, cn } from "@happywed/ui";
 import { SynergyCard } from "@/components/astrology/SynergyCard";
-import { ShowMoreButton } from "@/components/marketing/ShowMoreButton";
+import { DatePicker } from "@/components/shared/DatePicker";
+import { Pagination } from "@/components/shared/Pagination";
 import { SITE_HOST } from "@/lib/brand";
 import type { CatalogTheme } from "@/lib/catalog";
 import { getThemeTierLabel } from "@/lib/package-tiers";
@@ -20,7 +21,7 @@ import { designDraft, saveDesignDraft } from "@/lib/design-draft";
 import { getShortThemeName } from "@/lib/theme-copy";
 import { slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, suggestWeddingSlug } from "@/lib/slug";
-import { useShowMore } from "@/lib/use-show-more";
+import { getPage } from "@/lib/pages";
 import { isValidBirthDate } from "@/lib/validation";
 
 interface CoupleForm {
@@ -101,25 +102,60 @@ function Field({
   const note = error ?? hint;
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-stone-700">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink-2">
         {label}
       </label>
       <input
         id={id}
+        autoComplete="off"
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
         className={cn(
-          "h-11 w-full rounded-xl border bg-white px-3 text-base outline-none focus:border-stone-900 sm:text-sm",
-          error ? "border-red-600" : "border-stone-300",
+          "h-13 w-full rounded-2xl border bg-white px-4 text-base outline-none transition-shadow placeholder:text-ink-4 focus:border-brand focus:ring-4 focus:ring-brand/12",
+          error ? "border-red-600" : "border-line-strong",
         )}
         {...inputProps}
       />
       {note && (
         <p
           id={`${id}-note`}
-          className={cn("mt-1 text-xs break-words", error ? "text-red-700" : "text-stone-500")}
+          className={cn("mt-1 text-xs break-words", error ? "text-red-700" : "text-ink-3")}
         >
           {note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function BirthDateField({
+  label,
+  error,
+  value,
+  onChange,
+}: {
+  label: string;
+  error?: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const id = React.useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink-2">
+        {label}
+      </label>
+      <DatePicker
+        id={id}
+        isBirthDate
+        value={value}
+        onChange={onChange}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-note` : undefined}
+      />
+      {error && (
+        <p id={`${id}-note`} className="mt-1 text-xs text-red-700">
+          {error}
         </p>
       )}
     </div>
@@ -139,8 +175,8 @@ function ThemeOption({
   return (
     <label
       className={cn(
-        "relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-shadow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-stone-900",
-        selected ? "border-stone-900 shadow-md ring-1 ring-stone-900" : "border-stone-200",
+        "relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-shadow has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand",
+        selected ? "border-ink shadow-md ring-1 ring-ink" : "border-line",
       )}
     >
       <input
@@ -155,16 +191,16 @@ function ThemeOption({
         src={theme.previewImage}
         alt=""
         loading="lazy"
-        className="aspect-[1200/630] w-full bg-stone-100 object-cover"
+        className="aspect-[1200/630] w-full bg-mist object-cover"
       />
       {selected && (
-        <span className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full bg-stone-900 text-white ring-2 ring-white">
+        <span className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white ring-2 ring-white">
           <Check className="h-4 w-4" />
         </span>
       )}
       <span className="flex flex-1 flex-col gap-2 p-4">
         <span className="flex items-start justify-between gap-3">
-          <span className="text-lg leading-snug font-medium [font-family:var(--font-display-serif)]">
+          <span className="text-lg leading-snug headline">
             {getShortThemeName(theme.name)}
           </span>
           <span className="shrink-0 text-sm font-semibold tabular-nums">{item.matchScore}/100</span>
@@ -174,7 +210,7 @@ function ThemeOption({
             {item.badgeLabel}
           </Badge>
         )}
-        <span className="text-sm text-stone-600">
+        <span className="text-sm text-ink-2">
           {item.matchReasons.join(". ") || theme.blurb}
         </span>
         <Badge
@@ -190,8 +226,8 @@ function ThemeOption({
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-0.5 border-b border-stone-100 py-3 last:border-0 sm:flex-row sm:justify-between sm:gap-6">
-      <dt className="text-sm text-stone-500">{label}</dt>
+    <div className="flex flex-col gap-0.5 border-b border-line py-3 last:border-0 sm:flex-row sm:justify-between sm:gap-6">
+      <dt className="text-sm text-ink-3">{label}</dt>
       <dd className="text-sm font-medium break-words sm:text-right">{value}</dd>
     </div>
   );
@@ -212,7 +248,8 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
   const suggestedSlug = suggestWeddingSlug(form.groomName, form.brideName);
   const customSlug = form.customSlug ? slugifyVietnamese(form.customSlug) : "";
   const selected = analysis?.recommendedThemes.find((item) => item.theme.id === themeId);
-  const { shown, remaining, showMore } = useShowMore(analysis?.recommendedThemes ?? [], THEMES_PER_PAGE);
+  const [wantedPage, setWantedPage] = React.useState(1);
+  const { shown, page, pageCount } = getPage(analysis?.recommendedThemes ?? [], THEMES_PER_PAGE, wantedPage);
   const design = getChoicesFor(designDraft.useValue(), selected?.theme.code);
   // The theme picked in the catalog may rank far down; it still has to be on the page
   const options = selected && !shown.includes(selected) ? [selected, ...shown] : shown;
@@ -295,8 +332,8 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <ol className="mb-8 grid grid-cols-3 gap-2 sm:gap-4">
+    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-6 sm:py-14">
+      <ol className="mb-10 grid grid-cols-3 gap-2 sm:gap-4">
         {STEP_LABELS.map((label, index) => {
           const isReached = index + 1 <= step;
           return (
@@ -304,8 +341,8 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
               key={label}
               aria-current={index + 1 === step ? "step" : undefined}
               className={cn(
-                "border-t-2 pt-2 text-xs sm:text-sm",
-                isReached ? "border-stone-900 text-stone-900" : "border-stone-200 text-stone-500",
+                "border-t-[3px] pt-2.5 text-xs transition-colors duration-500 sm:text-sm",
+                isReached ? "border-brand font-medium text-ink" : "border-line-strong text-ink-3",
               )}
             >
               {index + 1}. {label}
@@ -317,7 +354,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
       <h1
         ref={headingRef}
         tabIndex={-1}
-        className="text-3xl font-light outline-none sm:text-4xl [font-family:var(--font-display-serif)]"
+        className="headline text-4xl leading-[1.1] tracking-[-0.035em] outline-none sm:text-5xl"
       >
         {step === 1 && "Hai bạn là ai?"}
         {step === 2 && "Chọn mẫu thiệp của hai bạn"}
@@ -332,7 +369,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
 
       {step === 1 && (
         <form onSubmit={handleAnalyze} noValidate className="mt-6 space-y-6">
-          <Card className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
+          <Card className="grid gap-6 border-transparent p-6 sm:grid-cols-2 sm:p-9">
             <Field
               label="Tên Chú rể"
               value={form.groomName}
@@ -341,11 +378,10 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
               placeholder="Tuấn Kiệt"
               error={fieldErrors.groomName}
             />
-            <Field
+            <BirthDateField
               label="Ngày sinh Chú rể (Dương lịch)"
-              type="date"
               value={form.groomDob}
-              onChange={(e) => updateForm({ groomDob: e.target.value })}
+              onChange={(groomDob) => updateForm({ groomDob })}
               error={fieldErrors.groomDob}
             />
             <Field
@@ -356,11 +392,10 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
               placeholder="Minh Anh"
               error={fieldErrors.brideName}
             />
-            <Field
+            <BirthDateField
               label="Ngày sinh Cô dâu (Dương lịch)"
-              type="date"
               value={form.brideDob}
-              onChange={(e) => updateForm({ brideDob: e.target.value })}
+              onChange={(brideDob) => updateForm({ brideDob })}
               error={fieldErrors.brideDob}
             />
             <div className="sm:col-span-2">
@@ -383,8 +418,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
             </div>
           </Card>
           <div className="flex justify-end">
-            <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">
-              <Sparkles className="h-4 w-4" />
+            <Button type="submit" size="lg" variant="brand" disabled={busy} className="w-full sm:w-auto">
               {busy ? "Đang xem..." : "Xem mẫu hợp hai bạn"}
             </Button>
           </div>
@@ -395,7 +429,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
         <div className="mt-6 space-y-8">
           <SynergyCard synergy={analysis.synergy} />
           <fieldset>
-            <legend className="mb-3 text-sm text-stone-600">
+            <legend className="mb-3 text-sm text-ink-2">
               Xếp từ hợp cung mệnh nhất trở xuống. Thích mẫu nào cứ chọn mẫu đó.
             </legend>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -408,13 +442,13 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
                 />
               ))}
             </div>
-            <ShowMoreButton remaining={remaining} onClick={showMore} />
+            <Pagination page={page} pageCount={pageCount} onChange={setWantedPage} className="mt-8" />
           </fieldset>
-          <div className="sticky bottom-0 -mx-4 flex justify-between gap-3 border-t border-stone-200 bg-[#FAF8F5]/95 px-4 py-4 backdrop-blur-md sm:mx-0 sm:px-0">
+          <div className="glass sticky bottom-4 z-10 flex justify-between gap-3 rounded-full p-2 shadow-lift">
             <Button variant="ghost" onClick={() => goToStep(1)}>
               <ArrowLeft className="h-4 w-4" /> Quay lại
             </Button>
-            <Button onClick={() => goToStep(3)} disabled={!selected}>
+            <Button variant="brand" onClick={() => goToStep(3)} disabled={!selected}>
               Tiếp tục <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
@@ -427,7 +461,7 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
             <img
               src={selected.theme.previewImage}
               alt={`Mẫu ${selected.theme.name}`}
-              className="aspect-[1200/630] h-full w-full bg-stone-100 object-cover"
+              className="aspect-[1200/630] h-full w-full bg-mist object-cover"
             />
             <dl className="px-5 py-3 sm:px-6">
               <SummaryRow label="Chú rể" value={`${form.groomName}, ${formatDate(form.groomDob)}`} />
@@ -441,14 +475,14 @@ export function NewWeddingWizard({ preferredThemeCode }: { preferredThemeCode?: 
               />
             </dl>
           </Card>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-ink-2">
             Đây là bản nháp miễn phí. Tên, ngày giờ, ảnh và mẫu đều sửa lại được sau.
           </p>
           <div className="flex justify-between gap-3">
             <Button variant="ghost" onClick={() => goToStep(2)} disabled={busy}>
               <ArrowLeft className="h-4 w-4" /> Quay lại
             </Button>
-            <Button onClick={handleCreate} disabled={busy}>
+            <Button variant="brand" onClick={handleCreate} disabled={busy}>
               {busy ? "Đang tạo thiệp..." : "Tạo thiệp ngay"}
             </Button>
           </div>

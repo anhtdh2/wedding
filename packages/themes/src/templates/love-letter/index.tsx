@@ -46,8 +46,11 @@ const DESIGN: Omit<KitDesign, "copy" | "art"> = {
   panel: "hw-paper rounded-[1.75rem] bg-(--hw-surface) px-6 py-9 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.45)]",
   photo: "rounded-2xl",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
-  story: "offset",
-  gallery: "prints",
+  reveal: "unfold",
+  countdown: "row",
+  story: "stack",
+  events: "cards",
+  gallery: "deck",
   rsvpClassName: "hw-paper hw-tint",
 };
 
@@ -64,12 +67,12 @@ function createLetterTheme(variant: LetterVariant) {
     return (
       <section className="relative flex min-h-(--hw-screen) flex-col justify-between overflow-hidden pt-[max(2.5rem,calc(var(--hw-screen)*0.065))] pb-9 text-center">
         <Reveal isFirstScreen className="relative px-6">
-          <p className="mx-auto max-w-[30ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
+          <p className="mx-auto max-w-[min(30ch,calc(100cqw-8rem))] text-sm leading-relaxed text-balance text-(--hw-muted)">
             {guest ? `Thân gửi ${guest.name}` : tagline}
           </p>
-          <h1 className="hw-display mt-3 text-[clamp(2.7rem,13.5cqw,4.4rem)] leading-[1.12]">
+          <h1 className="hw-display mt-3 text-[calc(clamp(2.7rem,13.5cqw,4.4rem)*var(--hw-fit))] leading-[1.12]">
             <span className="block">{groomName}</span>
-            <span className="-my-1 block text-[0.55em] text-(--hw-accent)">&amp;</span>
+            <span className="-my-[0.18em] block text-[0.55em] text-(--hw-accent)">&amp;</span>
             <span className="block">{brideName}</span>
           </h1>
         </Reveal>

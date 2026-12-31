@@ -4,7 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { Button, cn } from "@happywed/ui";
+import { Button, cn, IconButton } from "@happywed/ui";
 import { ModalDialog } from "@/components/shared/ModalDialog";
 import type { CatalogTheme } from "@/lib/catalog";
 import { coupleDraft } from "@/lib/couple-draft";
@@ -34,21 +34,16 @@ export function CompareDialog({
     <ModalDialog
       onClose={onClose}
       aria-labelledby={titleId}
-      className="m-auto h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-[#FAF8F5] p-0 text-stone-900 backdrop:bg-stone-950/70 md:h-[min(58rem,calc(100dvh-2rem))] md:w-[min(78rem,calc(100vw-2rem))] md:rounded-3xl"
+      className="m-auto h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-canvas p-0 text-ink backdrop:bg-black/45 md:h-[min(58rem,calc(100dvh-2rem))] md:w-[min(78rem,calc(100vw-2rem))] md:rounded-[2rem]"
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-4 py-2.5 pr-3 pl-5 md:py-4 md:pr-5 md:pl-8">
-          <h2 id={titleId} className="text-2xl font-light lining-nums [font-family:var(--font-display-serif)] md:text-3xl">
+          <h2 id={titleId} className="text-2xl lining-nums headline md:text-3xl">
             So sánh {themes.length} mẫu
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Đóng"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-700 hover:bg-stone-100"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <IconButton onClick={onClose} aria-label="Đóng">
+            <X />
+          </IconButton>
         </div>
 
         <div role="group" aria-label="Chọn mẫu để xem" className="flex gap-2 px-4 pb-3 md:hidden">
@@ -60,7 +55,7 @@ export function CompareDialog({
               onClick={() => setActiveCode(theme.code)}
               className={cn(
                 "h-11 min-w-0 flex-1 truncate rounded-full border px-3 text-sm",
-                theme === active ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 text-stone-700",
+                theme === active ? "border-ink bg-ink text-white" : "border-line-strong text-ink-2",
               )}
             >
               {getShortThemeName(theme.name)}
@@ -80,15 +75,15 @@ export function CompareDialog({
                 )}
               >
                 {/* On a phone only the chosen one is on screen, and only that one is drawn */}
-                <div className="relative min-h-0 flex-1 overflow-hidden bg-stone-200 md:rounded-[2rem] md:shadow-[0_24px_50px_-28px_rgb(70_45_25/0.6)] md:ring-1 md:ring-stone-900/10">
+                <div className="relative min-h-0 flex-1 overflow-hidden bg-fill md:rounded-[2rem] md:shadow-[0_24px_50px_-28px_rgb(70_45_25/0.6)] md:ring-1 md:ring-ink/10">
                   <LiveInvitation themeCode={theme.code} groomName={groomName} brideName={brideName} />
                 </div>
                 <div className="flex items-center gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-1 md:pt-4 md:pb-0">
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-lg leading-tight [font-family:var(--font-display-serif)] md:text-xl">
+                    <h3 className="truncate text-lg leading-tight headline md:text-xl">
                       {name}
                     </h3>
-                    <p className="text-xs text-stone-600">
+                    <p className="text-xs text-ink-2">
                       {getThemeTierLabel(theme.tier)}
                       <button
                         type="button"

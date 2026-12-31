@@ -21,10 +21,10 @@ function OrderRow({ order }: { order: OrderRecord }) {
           <OrderStatusBadge status={order.status} />
         </div>
         <p className="break-words">{order.wedding.coupleName}</p>
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-ink-2">
           Gói {PACKAGE_NAMES[toPackageTier(order.packageTier)]}, {formatVnd(order.amount)}
         </p>
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-ink-3">
           Tạo lúc {formatDateTime(order.createdAt)}
           {order.decidedAt &&
             `. ${order.status === "APPROVED" ? "Duyệt" : "Xử lý"} lúc ${formatDateTime(order.decidedAt)}`}
@@ -67,13 +67,13 @@ export default async function OrdersPage() {
   ).map(toOrderRecord);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <h1 className="mb-6 text-3xl font-light sm:text-4xl [font-family:var(--font-display-serif)]">
+    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-6 sm:py-14">
+      <h1 className="headline mb-8 text-4xl leading-[1.1] tracking-[-0.035em] sm:text-5xl">
         Đơn hàng của bạn
       </h1>
       {orders.length === 0 ? (
         <Card className="px-6 py-14 text-center">
-          <p className="text-stone-600">
+          <p className="text-ink-2">
             Bạn chưa có đơn nào. Khi thiệp đã ưng ý, hãy chọn “Xuất bản” để thanh toán.
           </p>
           <Button className="mt-6" asChild>
@@ -82,7 +82,7 @@ export default async function OrdersPage() {
         </Card>
       ) : (
         <Card>
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-line">
             {orders.map((order) => (
               <OrderRow key={order.id} order={order} />
             ))}

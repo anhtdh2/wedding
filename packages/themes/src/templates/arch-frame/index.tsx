@@ -30,8 +30,11 @@ const DESIGN: Omit<KitDesign, "copy" | "art"> = {
     "rounded-t-full bg-(--hw-surface) px-8 pt-28 pb-11 shadow-[0_24px_44px_-30px_rgb(0_0_0/0.55)] ring-1 ring-(--hw-accent)/35",
   photo: "rounded-t-full",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
-  story: "centered",
-  gallery: "strip",
+  reveal: "zoom",
+  countdown: "row",
+  story: "path",
+  events: "cards",
+  gallery: "coverflow",
   rsvpClassName: "hw-paper hw-tint",
 };
 
@@ -102,14 +105,14 @@ function createArchTheme(variant: ArchVariant) {
     const { data, guest } = useInvitation();
     const { groomName, brideName, tagline, astrologyBadge } = data.heroData;
     const line = (
-      <p className="mx-auto max-w-[30ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
+      <p className="mx-auto max-w-[min(30ch,calc(100cqw-8rem))] text-sm leading-relaxed text-balance text-(--hw-muted)">
         {guest ? `Kính mời ${guest.name}` : tagline}
       </p>
     );
     const title = (
-      <h1 className="hw-display text-[clamp(2.5rem,12.4cqw,4rem)] leading-[1.16]">
+      <h1 className="hw-display text-[calc(clamp(2.5rem,12.4cqw,4rem)*var(--hw-fit))] leading-[1.16]">
         <span className="block">{groomName}</span>
-        <span className="-my-1 block text-[0.52em] text-(--hw-accent)">&amp;</span>
+        <span className="-my-[0.18em] block text-[0.52em] text-(--hw-accent)">&amp;</span>
         <span className="block">{brideName}</span>
       </h1>
     );

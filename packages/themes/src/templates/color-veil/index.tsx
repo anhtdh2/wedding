@@ -32,8 +32,11 @@ const DESIGN: Omit<KitDesign, "copy"> = {
   panel: "bg-(--hw-surface) px-6 py-9",
   photo: "",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
+  reveal: "blur",
+  countdown: "rings",
   story: "overlap",
-  gallery: "mosaic",
+  events: "cards",
+  gallery: "strip",
   rsvpClassName:
     "bg-(--hw-primary) text-(--hw-on-primary) [&_button]:bg-(--hw-on-primary) [&_button]:text-(--hw-primary)",
   art: {
@@ -58,9 +61,9 @@ function Hero() {
       )}
       <Reveal isFirstScreen className="relative px-7 pb-10">
         <p className="text-sm">{guest ? `Kính mời ${guest.name}` : "Tụi mình cưới"}</p>
-        <h1 className="hw-display mt-2 leading-[1.1] font-light">
-          <span className="block text-[clamp(2.4rem,12.2cqw,4.2rem)]">{groomName}</span>
-          <span className="block text-right text-[clamp(2.4rem,12.2cqw,4.2rem)]">
+        <h1 className="hw-display mt-2 leading-[1.1] font-light [text-shadow:0_0_0.6em_var(--hw-primary)]">
+          <span className="block text-[calc(clamp(2.4rem,12.2cqw,4.2rem)*var(--hw-fit))]">{groomName}</span>
+          <span className="block text-right text-[calc(clamp(2.4rem,12.2cqw,4.2rem)*var(--hw-fit))]">
             <span className="mr-[0.2em] text-[0.7em] italic opacity-80">&amp;</span>
             {brideName}
           </span>

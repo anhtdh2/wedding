@@ -83,3 +83,36 @@ export interface StorybookVariant extends ThemeVariantConfig {
   couple: "modern" | "traditional";
   scene: "cherry" | "maple" | "apricot" | "lotus" | "hydrangea" | "moon";
 }
+
+export interface CinemaVariant extends ThemeVariantConfig {
+  /** The photo as a wide screen between black bars, or filling the page. */
+  bars: "wide" | "full";
+}
+
+export interface PopUpVariant extends ThemeVariantConfig {
+  flower: FlowerName;
+  frame: "arch" | "round" | "card";
+}
+
+export interface KineticVariant extends ThemeVariantConfig {
+  layout: "strip" | "pill";
+}
+
+export interface InkVariant extends ThemeVariantConfig {
+  composition: "moon" | "scroll";
+}
+
+export interface OrbitVariant extends ThemeVariantConfig {
+  /** Degrees the ring leans toward the guest. */
+  tilt: number;
+  hasStars?: boolean;
+}
+
+export interface VinylVariant extends ThemeVariantConfig {
+  /** The record on a turntable, or by itself. */
+  deck: "table" | "bare";
+}
+
+export interface LanternVariant extends ThemeVariantConfig {
+  frame: "moon" | "lantern";
+}

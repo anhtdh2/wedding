@@ -63,19 +63,19 @@ export function ThemePicker({
     <ModalDialog
       onClose={onClose}
       aria-labelledby={titleId}
-      className="m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-stone-900 backdrop:bg-stone-950/50 sm:w-[26rem] sm:shadow-2xl lg:w-[400px] lg:backdrop:bg-transparent"
+      className="m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden bg-white p-0 text-ink backdrop:bg-black/45 sm:w-[26rem] sm:shadow-2xl lg:w-[400px] lg:backdrop:bg-transparent"
     >
       <div className="flex h-full flex-col">
-        <div className="space-y-2 border-b border-stone-200 px-4 pt-2 pb-2.5">
+        <div className="space-y-2 border-b border-line px-4 pt-2 pb-2.5">
           <div className="flex items-center justify-between">
-            <h2 id={titleId} className="text-xl font-light [font-family:var(--font-display-serif)]">
+            <h2 id={titleId} className="text-xl headline">
               Đổi mẫu thiệp
             </h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Đóng"
-              className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-stone-700 hover:bg-stone-100"
+              className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-ink-2 hover:bg-mist"
             >
               <X className="h-5 w-5" />
             </button>
@@ -90,7 +90,7 @@ export function ThemePicker({
               options={FAMILY_OPTIONS}
               onChange={setFamily}
             />
-            <p aria-live="polite" className="shrink-0 text-xs text-stone-600">
+            <p aria-live="polite" className="shrink-0 text-xs text-ink-2">
               {found.length} / {themes.length} mẫu
             </p>
           </div>
@@ -98,7 +98,7 @@ export function ThemePicker({
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
           {found.length === 0 && (
-            <p className="py-10 text-center text-sm text-stone-600">
+            <p className="py-10 text-center text-sm text-ink-2">
               Chưa có mẫu nào khớp. Bạn thử bỏ bớt một lựa chọn nhé.
             </p>
           )}
@@ -116,12 +116,12 @@ export function ThemePicker({
                       setLocked(isLocked ? theme : null);
                       if (!isLocked && !isCurrent) onPick(theme.code);
                     }}
-                    className="group block w-full rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+                    className="group block w-full rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   >
                     <span
                       className={cn(
-                        "relative block overflow-hidden rounded-2xl bg-stone-100 ring-1",
-                        isCurrent ? "ring-2 ring-[#A3192B] ring-offset-2" : "ring-stone-900/10 group-hover:ring-stone-500",
+                        "relative block overflow-hidden rounded-2xl bg-mist ring-1",
+                        isCurrent ? "ring-2 ring-brand ring-offset-2" : "ring-ink/10 group-hover:ring-ink-3",
                       )}
                     >
                       <img
@@ -131,18 +131,18 @@ export function ThemePicker({
                         decoding="async"
                         className={cn("aspect-[3/4] w-full object-cover object-top", isLocked && "opacity-55")}
                       />
-                      <span className="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] text-stone-800">
+                      <span className="absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] text-ink">
                         {isLocked && <Lock className="h-3 w-3" />}
                         {theme.tier === "COUTURE" ? PACKAGE_NAMES.COUTURE : PACKAGE_NAMES.SIGNATURE}
                       </span>
                       {isCurrent && (
-                        <span className="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-full bg-[#A3192B] px-2 py-0.5 text-[11px] text-white">
+                        <span className="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-full bg-brand px-2 py-0.5 text-[11px] text-white">
                           <Check className="h-3 w-3" /> Đang dùng
                         </span>
                       )}
                     </span>
                     <span className="mt-2 block text-sm leading-snug font-medium">{getShortThemeName(theme.name)}</span>
-                    <span className="block text-xs text-stone-500">{THEME_FAMILIES[theme.family].label}</span>
+                    <span className="block text-xs text-ink-3">{THEME_FAMILIES[theme.family].label}</span>
                   </button>
                 </li>
               );
@@ -165,7 +165,7 @@ export function ThemePicker({
             )}
           </div>
         )}
-        <div className="border-t border-stone-200 p-3">
+        <div className="border-t border-line p-3">
           <Button
             type="button"
             size="lg"

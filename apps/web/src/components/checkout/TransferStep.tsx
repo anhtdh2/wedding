@@ -36,7 +36,7 @@ function Detail({ label, value, action }: { label: string; value: string; action
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
       <div className="min-w-0">
-        <dt className="text-xs text-stone-500">{label}</dt>
+        <dt className="text-xs text-ink-3">{label}</dt>
         <dd className="font-medium break-words">{value}</dd>
       </div>
       {action}
@@ -107,13 +107,13 @@ export function TransferStep({
           <img
             src={payment.qrImageUrl}
             alt={`Mã QR chuyển khoản tới ${payment.accountName}, ${payment.bankName}`}
-            className="mx-auto w-full max-w-72 rounded-xl border border-stone-200"
+            className="mx-auto w-full max-w-72 rounded-xl border border-line"
           />
         </div>
         <div className="min-w-0">
           <h2 className="text-lg font-medium">Quét QR và chuyển khoản</h2>
           {quote?.amount === order.amount && <PriceBreakdown quote={quote} className="mt-3" />}
-          <dl className="mt-1 divide-y divide-stone-100">
+          <dl className="mt-1 divide-y divide-line">
             <Detail
               label={`Số tiền, gói ${PACKAGE_NAMES[toPackageTier(order.packageTier)]}`}
               value={formatVnd(order.amount)}
@@ -131,7 +131,7 @@ export function TransferStep({
             <Detail label="Chủ tài khoản" value={payment.accountName} />
             <Detail label="Ngân hàng" value={payment.bankName} />
           </dl>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="mt-2 text-sm text-ink-2">
             Hãy ghi đúng nội dung chuyển khoản để đơn được duyệt nhanh.
           </p>
         </div>
@@ -140,7 +140,7 @@ export function TransferStep({
       <Card className="space-y-4 p-5 sm:p-6">
         <div>
           <h2 className="text-lg font-medium">Gửi ảnh biên lai</h2>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-ink-2">
             Chụp màn hình giao dịch thành công. Chỉ bạn và quản trị viên {BRAND_NAME} xem được ảnh này.
           </p>
         </div>
@@ -148,7 +148,7 @@ export function TransferStep({
           <img
             src={receipt.previewUrl}
             alt="Ảnh biên lai bạn vừa tải lên"
-            className="max-h-96 rounded-xl border border-stone-200"
+            className="max-h-96 rounded-xl border border-line"
           />
         )}
         <input

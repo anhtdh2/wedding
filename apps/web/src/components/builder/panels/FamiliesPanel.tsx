@@ -36,7 +36,7 @@ export function FamiliesPanel({ content, onChange }: ContentPanelProps) {
         placeholder={"Ông Nguyễn Văn C\nBà Phạm Thị D"}
         onChange={(event) => update({ brideParents: event.target.value })}
       />
-      <p className="text-xs text-stone-500">
+      <p className="text-xs text-ink-3">
         Hiện trên các mẫu trang trọng: Song Hỷ Cát Tường, Son Sắt và Báo Hỷ Thời Đại.
       </p>
     </>

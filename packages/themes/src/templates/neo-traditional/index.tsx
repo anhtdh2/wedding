@@ -42,10 +42,10 @@ function Hero() {
   return (
     <section className="relative flex min-h-(--hw-screen) flex-col justify-between overflow-hidden pt-9 text-center">
       <Reveal isFirstScreen className="relative z-10 px-6">
-        <p className="mx-auto max-w-[30ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
+        <p className="mx-auto max-w-[min(30ch,calc(100cqw-8rem))] text-sm leading-relaxed text-balance text-(--hw-muted)">
           {guest ? `Kính mời ${guest.name}` : tagline}
         </p>
-        <h1 className="hw-display mt-3 text-[clamp(2.5rem,12cqw,4rem)] leading-[1.1] font-medium text-(--hw-primary)">
+        <h1 className="hw-display mt-3 text-[calc(clamp(2.5rem,12cqw,4rem)*var(--hw-fit))] leading-[1.1] font-medium text-(--hw-primary)">
           <span className="block">{groomName}</span>
           <span className="block text-[0.45em] font-normal text-(--hw-muted) italic">và</span>
           <span className="block">{brideName}</span>
@@ -311,7 +311,7 @@ const SEAL = {
 function NeoTraditionalTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell
-      {...props}
+      {...props} reveal="unfold"
       sections={SECTIONS}
       seal={SEAL}
       backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}

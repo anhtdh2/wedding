@@ -235,6 +235,21 @@ export const FONT_PAIRINGS: Array<{ fonts: Fonts; name: string; note: string }> 
     name: "Tròn trịa vui tươi",
     note: "Chữ tròn gọn gàng, đọc nhanh trên điện thoại",
   },
+  {
+    fonts: { display: "Inter", body: "Inter" },
+    name: "Gọn như ứng dụng",
+    note: "Hiện đại, rõ từng dấu trên màn hình nhỏ",
+  },
+  {
+    fonts: { display: "Anton", body: "Be Vietnam Pro" },
+    name: "Áp phích phim",
+    note: "Chữ cao, đậm, nhìn từ xa đã thấy tên",
+  },
+  {
+    fonts: { display: "Bricolage Grotesque", body: "Be Vietnam Pro" },
+    name: "Đậm và phóng khoáng",
+    note: "Chữ mập có cá tính, hợp thiệp trẻ",
+  },
 ];
 
 export const OPENING_STYLES: Array<{ value: OpeningStyle; label: string }> = [
@@ -243,6 +258,7 @@ export const OPENING_STYLES: Array<{ value: OpeningStyle; label: string }> = [
   { value: "STAR_MAP", label: "Bầu trời sao" },
   { value: "CURTAIN", label: "Rèm nhung" },
   { value: "MIRROR", label: "Gương xưa" },
+  { value: "SIGNATURE", label: "Riêng của mẫu" },
   { value: "NONE", label: "Mở ngay" },
 ];
 

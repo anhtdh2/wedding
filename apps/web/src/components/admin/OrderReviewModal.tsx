@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ZoomIn, ZoomOut } from "lucide-react";
 import { Button, cn } from "@happywed/ui";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { FieldError, TextAreaField } from "@/components/builder/fields";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
 import { Modal } from "@/components/shared/Modal";
@@ -30,7 +31,7 @@ function Receipt({ order }: { order: AdminOrder }) {
 
   if (!order.hasProof) {
     return (
-      <p className="flex min-h-40 items-center justify-center rounded-xl bg-stone-100 p-6 text-sm text-stone-600">
+      <p className="flex min-h-40 items-center justify-center rounded-xl bg-mist p-6 text-sm text-ink-2">
         Khách chưa gửi biên lai.
       </p>
     );
@@ -40,7 +41,7 @@ function Receipt({ order }: { order: AdminOrder }) {
     <div className="space-y-2">
       <div
         className={cn(
-          "h-[60dvh] rounded-xl bg-stone-100",
+          "h-[60dvh] rounded-xl bg-mist",
           isZoomed ? "overflow-auto" : "flex items-center justify-center overflow-hidden",
         )}
       >
@@ -63,6 +64,7 @@ export function OrderReviewModal({ order, onClose, onDecided }: OrderReviewModal
   const [busyAction, setBusyAction] = React.useState<OrderAction | null>(null);
   const isCovered = canPublishTheme(order.packageTier, order.wedding.themeTier);
   const canDecide = canApplyOrderAction("APPROVED", order.status);
+  const [confirmDialog, ask] = useConfirm();
   const canRevoke = canApplyOrderAction("REVOKE", order.status);
 
   async function decide(action: OrderAction) {
@@ -72,7 +74,11 @@ export function OrderReviewModal({ order, onClose, onDecided }: OrderReviewModal
     }
     if (
       action === "REVOKE" &&
-      !window.confirm("Thu hồi đơn này? Thiệp có thể trở về bản nháp ngay lập tức.")
+      !(await ask({
+        title: "Thu hồi đơn này?",
+        text: "Thiệp có thể trở về bản nháp ngay lập tức, khách mời sẽ không mở được nữa.",
+        confirmLabel: "Thu hồi đơn",
+      }))
     ) {
       return;
     }
@@ -106,6 +112,7 @@ export function OrderReviewModal({ order, onClose, onDecided }: OrderReviewModal
 
   return (
     <Modal title={`Đơn ${order.orderCode}`} isWide onClose={onClose}>
+      {confirmDialog}
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Receipt order={order} />
         <div className="space-y-4">
@@ -113,7 +120,7 @@ export function OrderReviewModal({ order, onClose, onDecided }: OrderReviewModal
           <dl className="space-y-2 text-sm">
             {details.map(({ label, value, isKey }) => (
               <div key={label}>
-                <dt className="text-xs text-stone-500">{label}</dt>
+                <dt className="text-xs text-ink-3">{label}</dt>
                 <dd className={cn("break-words", isKey && "text-xl font-medium tabular-nums")}>
                   {value}
                 </dd>
@@ -122,13 +129,13 @@ export function OrderReviewModal({ order, onClose, onDecided }: OrderReviewModal
           </dl>
 
           {order.decision && (
-            <div className="rounded-xl bg-stone-50 p-4 text-sm">
+            <div className="rounded-xl bg-mist p-4 text-sm">
               <p className="font-medium">Lần xử lý gần nhất</p>
-              <p className="break-words text-stone-600">
+              <p className="break-words text-ink-2">
                 {order.decision.by}, {formatDateTime(order.decision.at)}
               </p>
               {order.adminNote && (
-                <p className="mt-1 break-words text-stone-600">Ghi chú: {order.adminNote}</p>
+                <p className="mt-1 break-words text-ink-2">Ghi chú: {order.adminNote}</p>
               )}
             </div>
           )}

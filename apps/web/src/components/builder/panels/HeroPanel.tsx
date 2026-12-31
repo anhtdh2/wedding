@@ -6,7 +6,7 @@ import { defaultOgTitle } from "@/lib/og";
 import { toVietnamDateTimeInput } from "@/lib/wedding-date";
 import { isHeroDateInSync, syncHeroDateWithMainEvent, updateHeroDate } from "@/lib/wedding-events";
 import { ASPECTS } from "../CropDialog";
-import { FieldError, TextField } from "../fields";
+import { DateTimeField, FieldError, TextField } from "../fields";
 import { ImageUploadButton } from "../ImageUploadButton";
 import type { ContentPanelProps, UpdateSettings, WeddingSettings } from "../types";
 
@@ -58,14 +58,10 @@ export function HeroPanel({ content, onChange, settings, onSettingsChange }: Her
         placeholder="Sư Tử (Hỏa) × Song Ngư (Thủy)"
         onChange={(event) => updateHero({ astrologyBadge: event.target.value })}
       />
-      <TextField
+      <DateTimeField
         label="Ngày giờ cưới chính"
-        type="datetime-local"
         value={toVietnamDateTimeInput(hero.weddingDateIso)}
-        onChange={(event) => {
-          const { value } = event.target;
-          onChange((prev) => updateHeroDate(prev, value));
-        }}
+        onChange={(value) => onChange((prev) => updateHeroDate(prev, value))}
       />
       {!isHeroDateInSync(content) && (
         <div className="space-y-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
@@ -87,7 +83,7 @@ export function HeroPanel({ content, onChange, settings, onSettingsChange }: Her
       />
 
       <div className="space-y-2">
-        <p className="text-xs text-stone-600">Ảnh bìa</p>
+        <p className="text-xs text-ink-2">Ảnh bìa</p>
         <div className="flex items-start gap-3">
           {hero.coverImageUrl && (
             <img
@@ -118,7 +114,7 @@ export function HeroPanel({ content, onChange, settings, onSettingsChange }: Her
             )}
           </div>
         </div>
-        <p className="text-xs text-stone-500">Ảnh bìa mới cũng được dùng cho thẻ chia sẻ Zalo.</p>
+        <p className="text-xs text-ink-3">Ảnh bìa mới cũng được dùng cho thẻ chia sẻ.</p>
       </div>
 
       <FieldError>

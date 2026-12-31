@@ -32,8 +32,11 @@ const DESIGN: Omit<KitDesign, "copy" | "art"> = {
   panel: "border border-(--hw-accent)/45 bg-(--hw-surface) px-6 py-9 outline outline-offset-4 outline-(--hw-accent)/25",
   photo: "rounded-[50%]",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
-  story: "centered",
-  gallery: "prints",
+  reveal: "tilt",
+  countdown: "rings",
+  story: "offset",
+  events: "doors",
+  gallery: "deck",
   rsvpClassName: "hw-tint hw-paper",
 };
 
@@ -43,7 +46,7 @@ function Hero() {
   return (
     <section className="relative flex min-h-(--hw-screen) flex-col items-center justify-between overflow-hidden pt-9 pb-9 text-center">
       <div className="hw-leaf-light pointer-events-none absolute -inset-10 opacity-75" />
-      <p className="relative max-w-[30ch] px-6 text-sm leading-relaxed text-balance text-(--hw-muted)">
+      <p className="relative max-w-[min(30ch,calc(100cqw-8rem))] px-6 text-sm leading-relaxed text-balance text-(--hw-muted)">
         {guest ? `Kính mời ${guest.name}` : tagline}
       </p>
       <Reveal isFirstScreen className="relative mt-4 w-[min(76cqw,calc(var(--hw-screen)*0.42))]">
@@ -57,7 +60,7 @@ function Hero() {
         <img src="/art/pearls.webp" alt="" className="pointer-events-none absolute -bottom-[7%] left-[1%] w-[98%] max-w-none" />
       </Reveal>
       <Reveal isFirstScreen className="relative mt-8 px-6">
-        <h1 className="hw-display text-[clamp(2.2rem,10.4cqw,3.5rem)] leading-[1.16] font-light">
+        <h1 className="hw-display text-[calc(clamp(2.2rem,10.4cqw,3.5rem)*var(--hw-fit))] leading-[1.16] font-light">
           <span className="block">{groomName}</span>
           <span className="block text-[0.5em] text-(--hw-accent) italic">và</span>
           <span className="block">{brideName}</span>

@@ -6,7 +6,7 @@ import { Button } from "@happywed/ui";
 import { BRAND_NAME, SITE_HOST } from "@/lib/brand";
 import { slugifyVietnamese } from "@/lib/sanitize";
 import { isUsableSlug, MIN_SLUG_LENGTH } from "@/lib/slug";
-import { ChoiceTile, FieldError, PanelHeading, TextField } from "../fields";
+import { ChoiceTile, FieldError, PanelHeading, SwitchField, TextField } from "../fields";
 import type { ContentPanelProps, UpdateSettings, WeddingSettings } from "../types";
 
 const CEREMONY_MODES: Array<{ value: CeremonyMode; label: string; description: string }> = [
@@ -46,7 +46,7 @@ function SlugForm({ slug, onSave }: { slug: string; onSave: (slug: string) => Pr
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2">
+    <form noValidate onSubmit={handleSubmit} className="space-y-2">
       <PanelHeading>Đường dẫn thiệp</PanelHeading>
       <TextField
         label={`Phần sau ${SITE_HOST}/`}
@@ -116,7 +116,7 @@ export function SettingsPanel({
               onClick={() => onChange((prev) => ({ ...prev, ceremonyMode: mode.value }))}
             >
               {mode.label}
-              <span className="block text-xs text-stone-500">{mode.description}</span>
+              <span className="block text-xs text-ink-3">{mode.description}</span>
             </ChoiceTile>
           ))}
         </div>
@@ -124,20 +124,13 @@ export function SettingsPanel({
 
       <div className="space-y-2">
         <PanelHeading>Lời chúc</PanelHeading>
-        <label className="flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-stone-200 px-3 py-2 text-sm">
-          <span>
-            Duyệt trước khi hiển thị
-            <span className="block text-xs text-stone-500">
-              Lời chúc mới chỉ hiện trên thiệp sau khi bạn duyệt.
-            </span>
-          </span>
-          <input
-            type="checkbox"
-            checked={settings.moderateWishes}
-            onChange={(event) => onSettingsChange({ moderateWishes: event.target.checked })}
-            className="mt-1 h-4 w-4 accent-stone-900"
-          />
-        </label>
+        <SwitchField
+          label="Duyệt trước khi hiển thị"
+          hint="Lời chúc mới chỉ hiện trên thiệp sau khi bạn duyệt."
+          checked={settings.moderateWishes}
+          onChange={(moderateWishes) => onSettingsChange({ moderateWishes })}
+          className="rounded-2xl border border-line px-4 py-3"
+        />
       </div>
     </div>
   );

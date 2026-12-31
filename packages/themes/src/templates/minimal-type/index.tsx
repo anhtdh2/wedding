@@ -19,8 +19,11 @@ const DESIGN: Omit<KitDesign, "copy" | "art"> = {
   panel: "border-y border-(--hw-text)/20 px-4 py-11",
   photo: "",
   button: "rounded-full border border-(--hw-text) text-(--hw-text)",
+  reveal: "wipe",
+  countdown: "big",
   story: "centered",
-  gallery: "mosaic",
+  events: "poster",
+  gallery: "columns",
   letterPhoto: "aspect-4/5 w-[54%] border-[10px] border-(--hw-surface) shadow-[0_18px_34px_-20px_rgb(0_0_0/0.6)]",
   rsvpClassName: "",
 };
@@ -50,7 +53,7 @@ function createTypeTheme(variant: TypeVariant) {
       return (
         <section className="relative flex min-h-(--hw-screen) flex-col items-center justify-between overflow-hidden px-7 pt-[calc(var(--hw-screen)*0.08)] pb-8 text-center">
           <Art variant={variant} />
-          <p className="relative max-w-[30ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{line}</p>
+          <p className="relative max-w-[min(30ch,calc(100cqw-8rem))] text-sm leading-relaxed text-balance text-(--hw-muted)">{line}</p>
           <Reveal isFirstScreen className="relative my-6 w-full">
             <p
               aria-hidden="true"
@@ -64,7 +67,7 @@ function createTypeTheme(variant: TypeVariant) {
             )}
           </Reveal>
           <Reveal isFirstScreen delay={0.2} className="relative">
-            <h1 className="hw-display text-[clamp(2.1rem,10cqw,3.3rem)] leading-[1.18] font-light">
+            <h1 className="hw-display text-[calc(clamp(2.1rem,10cqw,3.3rem)*var(--hw-fit))] leading-[1.18] font-light">
               <span className="inline-block">{groomName}</span>
               <span className="mx-2.5 inline-block text-(--hw-accent) italic">&amp;</span>
               <span className="inline-block">{brideName}</span>
@@ -91,7 +94,7 @@ function createTypeTheme(variant: TypeVariant) {
             </span>
           </Reveal>
           <Reveal isFirstScreen delay={0.12} className="relative my-8">
-            <h1 className="hw-display text-[clamp(3.6rem,19cqw,6.6rem)] leading-[1.04] font-light text-(--hw-primary)">
+            <h1 className="hw-display text-[calc(clamp(3.6rem,19cqw,6.6rem)*var(--hw-fit))] leading-[1.04] font-light text-(--hw-primary)">
               <span className="block">{groomName}</span>
               <span className="block text-right text-[0.62em] leading-none text-(--hw-accent) italic">&amp;</span>
               <span className="block">{brideName}</span>
@@ -116,9 +119,9 @@ function createTypeTheme(variant: TypeVariant) {
         }`}
       >
         <Art variant={variant} />
-        <p className="relative max-w-[30ch] text-sm leading-relaxed text-balance text-(--hw-muted)">{line}</p>
+        <p className="relative max-w-[min(30ch,calc(100cqw-8rem))] text-sm leading-relaxed text-balance text-(--hw-muted)">{line}</p>
         <Reveal isFirstScreen className="relative my-8 w-full">
-          <h1 className="hw-display text-[clamp(3.4rem,17cqw,5.8rem)] leading-[1.2] text-(--hw-primary)">
+          <h1 className="hw-display text-[calc(clamp(3.4rem,17cqw,5.8rem)*var(--hw-fit))] leading-[1.2] text-(--hw-primary)">
             <span className="block pr-[8%]">{groomName}</span>
             <span className="-my-2 block text-[0.5em] text-(--hw-accent)">&amp;</span>
             <span className="block pl-[8%]">{brideName}</span>

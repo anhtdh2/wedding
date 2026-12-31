@@ -41,7 +41,7 @@ export function GuestManager({
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-12">
       <Button variant="ghost" size="sm" className="-ml-3" asChild>
         <Link href="/dashboard">
           <ArrowLeft className="h-4 w-4" /> Thiệp của tôi
@@ -49,10 +49,10 @@ export function GuestManager({
       </Button>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-light break-words sm:text-4xl [font-family:var(--font-display-serif)]">
+          <h1 className="headline text-4xl leading-[1.1] tracking-[-0.035em] break-words sm:text-5xl">
             {wedding.coupleName}
           </h1>
-          <p className="mt-1 text-sm text-stone-600">
+          <p className="mt-2 text-ink-3">
             {wedding.viewCount} lượt xem thiệp
             {wedding.status === "DRAFT" && ". Thiệp là bản nháp nên khách chưa gửi được phản hồi."}
           </p>
@@ -73,7 +73,7 @@ export function GuestManager({
         </div>
       </div>
 
-      <div role="tablist" className="mt-6 flex gap-6 border-b border-stone-200">
+      <div role="tablist" className="mt-8 inline-flex max-w-full overflow-x-auto rounded-2xl bg-fill p-1">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -84,10 +84,8 @@ export function GuestManager({
             aria-controls="manager-panel"
             onClick={() => setTab(item.id)}
             className={cn(
-              "-mb-px border-b-2 py-3 text-sm transition-colors",
-              tab === item.id
-                ? "border-stone-900 font-medium text-stone-900"
-                : "border-transparent text-stone-500 hover:text-stone-900",
+              "h-10 rounded-xl px-5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-brand",
+              tab === item.id ? "bg-white font-medium text-ink shadow-card" : "text-ink-3 hover:text-ink",
             )}
           >
             {item.label}

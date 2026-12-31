@@ -27,8 +27,8 @@ export function SharePanel({
   return (
     <>
       <div>
-        <p className="mb-1 text-xs text-stone-600">Xem trước khi dán link vào Zalo</p>
-        <div className="overflow-hidden rounded-xl border border-stone-200 bg-stone-50">
+        <p className="mb-1 text-xs text-ink-2">Khách thấy thế này khi nhận link</p>
+        <div className="overflow-hidden rounded-xl border border-line bg-mist">
           {settings.ogImage ? (
             <img
               src={settings.ogImage}
@@ -36,18 +36,18 @@ export function SharePanel({
               className="aspect-[1200/630] w-full object-cover"
             />
           ) : (
-            <div className="flex aspect-[1200/630] items-center justify-center bg-stone-200 px-6 text-center text-xs text-stone-600">
+            <div className="flex aspect-[1200/630] items-center justify-center bg-fill px-6 text-center text-xs text-ink-2">
               Chưa có ảnh. Tải ảnh bìa hoặc chọn ảnh riêng cho thẻ.
             </div>
           )}
           <div className="space-y-1 p-3">
-            <p className="line-clamp-2 text-sm font-semibold break-words text-stone-900">
+            <p className="line-clamp-2 text-sm font-semibold break-words text-ink">
               {settings.ogTitle.trim() || fallbackTitle}
             </p>
-            <p className="line-clamp-2 text-xs break-words text-stone-600">
+            <p className="line-clamp-2 text-xs break-words text-ink-2">
               {settings.ogDescription.trim() || DEFAULT_OG_DESCRIPTION}
             </p>
-            <p className="truncate text-xs text-stone-400">{SITE_HOST}/{slug}</p>
+            <p className="truncate text-xs text-ink-4">{SITE_HOST}/{slug}</p>
           </div>
         </div>
       </div>

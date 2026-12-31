@@ -16,6 +16,7 @@ test("CSP: photos and music may come from the media address, scripts may not", (
   assert.ok(getSources(policy, "img-src").includes("https://img.vietqr.io"));
   assert.ok(getSources(policy, "media-src").includes("https://cdn.happywed.vn"));
   assert.deepEqual(getSources(policy, "script-src"), ["'self'", "'unsafe-inline'"]);
+  assert.deepEqual(getSources(policy, "frame-src"), ["'self'", "https://www.youtube-nocookie.com"]);
   assert.deepEqual(getSources(policy, "object-src"), ["'none'"]);
 });
 

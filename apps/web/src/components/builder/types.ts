@@ -11,6 +11,8 @@ export interface BuilderTheme {
   family: ThemeFamily;
   colorTag: ThemeColorTag;
   blurb: string;
+  /** The wedding song this theme comes with. */
+  songUrl: string;
   styleTags: string[];
   defaults: ThemeDefaults;
 }

@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { Button } from "@happywed/ui";
+import { NumberStepper } from "@/components/shared/NumberStepper";
+import { Form } from "@/components/shared/Form";
 import { FieldError, SelectField, TextAreaField, TextField } from "@/components/builder/fields";
 import { Modal } from "@/components/shared/Modal";
 import { toErrorNotice } from "@/components/shared/notice";
@@ -67,7 +69,7 @@ export function GuestFormModal({ weddingId, guest, onClose, onSaved }: GuestForm
 
   return (
     <Modal title={guest ? "Sửa khách mời" : "Thêm khách mời"} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <Form onSubmit={handleSubmit} className="space-y-4">
         <TextField
           label="Tên khách (hiện trên thiệp)"
           name="name"
@@ -84,13 +86,15 @@ export function GuestFormModal({ weddingId, guest, onClose, onSaved }: GuestForm
             maxLength={24}
             defaultValue={guest?.phone ?? ""}
           />
-          <SelectField label="Nhóm" name="group" defaultValue={guest?.group ?? ""}>
-            <option value="">Chưa phân nhóm</option>
-            {GUEST_GROUPS.map((group) => (
-              <option key={group}>{group}</option>
-            ))}
-            {hasOwnGroup && <option>{guest.group}</option>}
-          </SelectField>
+          <SelectField label="Nhóm" name="group" defaultValue={guest?.group ?? ""}
+            options={[
+              { value: "", label: "Chưa phân nhóm" },
+              ...[...GUEST_GROUPS, ...(hasOwnGroup && guest.group ? [guest.group] : [])].map((group) => ({
+                value: group,
+                label: group,
+              })),
+            ]}
+          />
         </div>
         <TextField
           label="Mã khách trong link"
@@ -109,37 +113,27 @@ export function GuestFormModal({ weddingId, guest, onClose, onSaved }: GuestForm
             <SelectField
               label="Phản hồi"
               value={rsvpStatus}
-              onChange={(event) => setRsvpStatus(event.target.value)}
-            >
-              <option value="">{PENDING_LABEL}</option>
-              {Object.entries(RSVP_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </SelectField>
+              onChange={setRsvpStatus}
+              options={[
+                { value: "", label: PENDING_LABEL },
+                ...Object.entries(RSVP_LABELS).map(([value, label]) => ({ value, label })),
+              ]}
+            />
             {(rsvpStatus === "ATTENDING" || rsvpStatus === "MAYBE") && (
               <div className="grid gap-3 sm:grid-cols-2">
-                <TextField
+                <NumberStepper
                   label="Số người tham dự"
                   name="attendingCount"
-                  type="number"
                   min={1}
                   max={20}
-                  required
                   defaultValue={guest.attendingCount}
                 />
                 <SelectField
                   label="Dự tiệc"
                   name="sideAttending"
                   defaultValue={guest.sideAttending ?? "BOTH"}
-                >
-                  {Object.entries(SIDE_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </SelectField>
+                  options={Object.entries(SIDE_LABELS).map(([value, label]) => ({ value, label }))}
+                />
               </div>
             )}
             <TextAreaField
@@ -161,7 +155,7 @@ export function GuestFormModal({ weddingId, guest, onClose, onSaved }: GuestForm
             {isSaving ? "Đang lưu..." : guest ? "Lưu thay đổi" : "Thêm khách"}
           </Button>
         </div>
-      </form>
+      </Form>
     </Modal>
   );
 }

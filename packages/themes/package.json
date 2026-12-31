@@ -9,9 +9,11 @@
       "default": "./src/index.ts"
     },
     "./brand": "./src/brand.ts",
+    "./constellations": "./src/shared/openings/constellations.ts",
     "./copy-text": "./src/shared/copy-text.ts",
     "./families": "./src/families.ts",
     "./registry": "./src/registry.ts",
+    "./songs": "./src/songs.ts",
     "./templates/*": "./src/templates/*/index.tsx"
   },
   "scripts": {

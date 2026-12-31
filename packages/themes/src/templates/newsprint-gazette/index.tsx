@@ -74,7 +74,7 @@ function FrontPage() {
         </p>
       </header>
 
-      <h1 className="hw-display mt-5 text-center text-[clamp(2.1rem,10cqw,4rem)] leading-[1.14] font-bold text-balance">
+      <h1 className="hw-display mt-5 text-center text-[calc(clamp(2.1rem,10cqw,4rem)*var(--hw-fit))] leading-[1.14] font-bold text-balance">
         <span className="inline-block">{groomName}</span> và{" "}
         <span className="inline-block">{brideName}</span> chính thức về chung một nhà
       </h1>
@@ -345,7 +345,7 @@ const SEAL = {
 
 function NewsprintGazetteTheme(props: WeddingThemeProps) {
   return (
-    <InvitationShell {...props} sections={SECTIONS} seal={SEAL} columnClassName="max-w-[640px]" />
+    <InvitationShell {...props} reveal="slide" sections={SECTIONS} seal={SEAL} columnClassName="max-w-[640px]" />
   );
 }
 

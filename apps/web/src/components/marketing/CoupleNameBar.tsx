@@ -6,11 +6,11 @@ import { coupleDraft, formatCouple, MAX_DRAFT_NAME_LENGTH, SAMPLE_COUPLE } from 
 function NameInput({ label, ...props }: React.ComponentProps<"input"> & { label: string }) {
   return (
     <label className="flex min-w-0 flex-1 flex-col px-5 py-2">
-      <span className="text-xs text-stone-500">{label}</span>
+      <span className="text-xs text-ink-3">{label}</span>
       <input
         autoComplete="off"
         maxLength={MAX_DRAFT_NAME_LENGTH}
-        className="w-full bg-transparent text-xl leading-snug text-stone-900 outline-none placeholder:text-stone-400 [font-family:var(--font-display-serif)] sm:text-2xl"
+        className="w-full bg-transparent text-lg font-medium tracking-[-0.01em] text-ink outline-none placeholder:font-normal placeholder:text-ink-4"
         {...props}
       />
     </label>
@@ -22,20 +22,15 @@ export function CoupleNameBar() {
   const draft = coupleDraft.useValue();
   const couple = formatCouple(draft);
   return (
-    <div>
-      <div className="flex max-w-2xl items-center rounded-full border border-stone-300 bg-white shadow-[0_14px_34px_-24px_rgb(70_45_25/0.6)] focus-within:border-[#A3192B]">
+    <div className="mx-auto max-w-xl">
+      <div className="flex items-center rounded-full bg-white shadow-lift ring-1 ring-ink/8 transition-shadow focus-within:ring-2 focus-within:ring-brand">
         <NameInput
           label="Chú rể"
           placeholder={SAMPLE_COUPLE.groomName}
           value={draft.groomName}
           onChange={(event) => coupleDraft.write({ ...draft, groomName: event.target.value })}
         />
-        <span
-          aria-hidden="true"
-          className="text-3xl leading-none text-[#A3192B] italic [font-family:var(--font-display-serif)]"
-        >
-          &amp;
-        </span>
+        <span aria-hidden="true" className="h-8 w-px shrink-0 bg-line" />
         <NameInput
           label="Cô dâu"
           placeholder={SAMPLE_COUPLE.brideName}
@@ -43,7 +38,7 @@ export function CoupleNameBar() {
           onChange={(event) => coupleDraft.write({ ...draft, brideName: event.target.value })}
         />
       </div>
-      <p aria-live="polite" className="mt-2.5 min-h-5 px-5 text-sm break-words text-stone-600">
+      <p aria-live="polite" className="mt-3 min-h-5 px-5 text-sm break-words text-ink-3">
         {couple
           ? `Đang thử mẫu với tên ${couple}`
           : "Điền tên một lần, mẫu nào mở ra cũng ghi tên hai bạn."}

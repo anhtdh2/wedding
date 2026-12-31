@@ -47,7 +47,7 @@ export function GalleryPanel({
 
   return (
     <>
-      <div className="flex items-center justify-between text-xs text-stone-600">
+      <div className="flex items-center justify-between text-xs text-ink-2">
         <span>
           Đã dùng <strong className="tabular-nums">{content.gallery.length}/{quota}</strong> ảnh
         </span>
@@ -66,7 +66,7 @@ export function GalleryPanel({
         onReorder={(gallery) => onChange((prev) => ({ ...prev, gallery }))}
         className="grid grid-cols-2 gap-2"
         renderItem={(image, controls, index) => (
-          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <div className="overflow-hidden rounded-xl border border-line bg-white">
             <img
               src={image.thumbUrl ?? image.url}
               alt={image.caption || `Ảnh ${index + 1}`}
@@ -83,7 +83,7 @@ export function GalleryPanel({
                     gallery: prev.gallery.filter((item) => item.id !== image.id),
                   }))
                 }
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 hover:bg-red-50 hover:text-red-700"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-red-50 hover:text-red-700"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -94,7 +94,7 @@ export function GalleryPanel({
               placeholder="Chú thích"
               aria-label={`Chú thích ảnh ${index + 1}`}
               onChange={(event) => setCaption(image.id, event.target.value)}
-              className="w-full border-t border-stone-100 px-2 py-1.5 text-xs outline-none focus:bg-stone-50"
+              className="w-full border-t border-line px-2 py-1.5 text-xs outline-none focus:bg-mist"
             />
           </div>
         )}

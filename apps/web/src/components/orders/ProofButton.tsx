@@ -19,7 +19,7 @@ export function ProofButton({ orderId, orderCode }: { orderId: string; orderCode
           <img
             src={`/api/v1/orders/${orderId}/proof`}
             alt={`Ảnh biên lai chuyển khoản đơn ${orderCode}`}
-            className="mx-auto min-h-40 rounded-xl bg-stone-100"
+            className="mx-auto min-h-40 rounded-xl bg-mist"
           />
         </Modal>
       )}

@@ -28,6 +28,14 @@ const FAMILIES: Record<ThemeFamily, React.ComponentType<WeddingThemeProps & { co
   "neo-traditional": dynamic(() => import("@happywed/themes/templates/neo-traditional")),
   "zodiac-fire": dynamic(() => import("@happywed/themes/templates/zodiac-fire")),
   "zodiac-water": dynamic(() => import("@happywed/themes/templates/zodiac-water")),
+  "cinema": dynamic(() => import("@happywed/themes/templates/cinema")),
+  "lock-screen": dynamic(() => import("@happywed/themes/templates/lock-screen")),
+  "pop-up": dynamic(() => import("@happywed/themes/templates/pop-up")),
+  "kinetic-type": dynamic(() => import("@happywed/themes/templates/kinetic-type")),
+  "ink-wash": dynamic(() => import("@happywed/themes/templates/ink-wash")),
+  "photo-orbit": dynamic(() => import("@happywed/themes/templates/photo-orbit")),
+  "vinyl-record": dynamic(() => import("@happywed/themes/templates/vinyl-record")),
+  "river-lantern": dynamic(() => import("@happywed/themes/templates/river-lantern")),
 };
 
 /** An invitation drawn by the family of its theme. An unknown code falls back to the default theme. */

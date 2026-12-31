@@ -3,20 +3,317 @@
 @source "../../../../packages/themes/src";
 @source "../../../../packages/ui/src";
 
+/*
+ * Thiệp Hồng: white sheets and one vermilion accent, laid over a wedding morning that never stands still
+ * (see components/festive). One sans family.
+ */
+@theme {
+  --color-canvas: #ffffff;
+  --color-mist: #f5f5f7;
+  --color-fill: #e8e8ed;
+  --color-line: #e3e3e8;
+  --color-line-strong: #c9c9cf;
+  --color-ink: #1d1d1f;
+  --color-ink-hover: #37373a;
+  --color-ink-2: #4a4a4f;
+  --color-ink-3: #615c61;
+  --color-ink-4: #929297;
+  --color-brand: #c8102e;
+  --color-brand-strong: #a50c25;
+  --color-brand-soft: #fcebee;
+  --color-wine: #6d0c20;
+  --color-gold: #c99a52;
+
+  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.1);
+  --shadow-lift: 0 2px 6px rgb(0 0 0 / 0.05), 0 28px 56px -24px rgb(0 0 0 / 0.24);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The home page puts words left and phone right wherever there is width for it, also on a phone held sideways */
+@custom-variant split {
+  @media (width >= 48rem), (orientation: landscape) and (width >= 36rem) {
+    @slot;
+  }
+}
+@custom-variant stacked {
+  @media (width < 36rem), (orientation: portrait) and (width < 48rem) {
+    @slot;
+  }
+}
+
+/* Titles: tight and firm at any size. Room above for stacked Vietnamese marks such as "ễ". */
+@utility headline {
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+
+@utility glass {
+  background-color: rgb(255 255 255 / 0.74);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Only the root is painted: a background on <body> would cover the moving backdrop behind the page */
+html {
+  background-color: var(--color-canvas);
+}
+
 :root {
-  --font-display-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-body-sans: var(--font-be-vietnam), "Be Vietnam Pro", system-ui, sans-serif;
+  /* The floating bar at the top, with the gap above it */
+  --bar: 4.75rem;
 }
 
 html,
 body {
   min-height: 100dvh;
-  background-color: #faf8f5;
-  color: #1c1917;
-  font-family: var(--font-body-sans);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
 }
 
+/* A sheet of paper lying on the backdrop */
+@utility sheet {
+  background-color: rgb(255 255 255 / 0.94);
+  box-shadow:
+    0 0 0 1px rgb(120 20 40 / 0.06),
+    0 1px 2px rgb(90 20 30 / 0.05),
+    0 18px 44px -26px rgb(120 20 40 / 0.32);
+}
+
+/* The bar floats over the page like the top of a printed invitation: ivory card, gilded edge, a rule inside it */
+@utility bar {
+  background:
+    linear-gradient(rgb(255 252 246 / 0.96), rgb(255 246 234 / 0.96)) padding-box,
+    linear-gradient(100deg, #b98a3f, #f6dfae 22%, #c99a52 45%, #fbeac4 68%, #b98a3f) border-box;
+  border: 1px solid transparent;
+  outline: 1px solid rgb(201 154 82 / 0.32);
+  outline-offset: -5px;
+  box-shadow: 0 16px 36px -18px rgb(110 10 30 / 0.45);
+}
+
+@layer components {
+  /* A gold rule with a small diamond grows under the link */
+  .bar-link {
+    position: relative;
+    padding-block: 0.5rem;
+    color: var(--color-wine);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+    border-radius: 0.25rem;
+  }
+  .bar-link::before,
+  .bar-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transition: scale 0.35s var(--ease-out-soft);
+  }
+  .bar-link::before {
+    bottom: 0.25rem;
+    width: 100%;
+    height: 1px;
+    translate: -50%;
+    scale: 0 1;
+    background: linear-gradient(90deg, transparent, var(--color-gold) 20% 80%, transparent);
+  }
+  .bar-link::after {
+    bottom: calc(0.25rem - 2px);
+    width: 5px;
+    height: 5px;
+    translate: -50%;
+    rotate: 45deg;
+    scale: 0;
+    background: var(--color-brand);
+  }
+  .bar-link:hover::before,
+  .bar-link:hover::after,
+  .bar-link[aria-current="page"]::before,
+  .bar-link[aria-current="page"]::after {
+    scale: 1;
+  }
+  .bar-link:focus-visible,
+  .bar-cta:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+  .bar-cta {
+    border-radius: 999px;
+    padding: 0.5625rem 1.25rem;
+    color: #fff6e3;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    background: linear-gradient(140deg, #cf1a36, #8b0b22);
+    box-shadow:
+      inset 0 0 0 1px rgb(246 214 150 / 0.75),
+      0 8px 16px -8px rgb(139 11 34 / 0.7);
+    transition: filter 0.25s, translate 0.25s;
+  }
+  .bar-cta:hover {
+    filter: brightness(1.12);
+    translate: 0 -1px;
+  }
+}
+
+/* Slow light of the backdrop. Gradients instead of blur filters, so moving them costs next to nothing. */
+.glow {
+  position: absolute;
+  width: 95vmax;
+  height: 95vmax;
+  border-radius: 50%;
+  animation: glow-a 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.glow-rose {
+  top: -45vmax;
+  left: -30vmax;
+  background: radial-gradient(closest-side, rgb(247 142 160 / 0.5), rgb(247 142 160 / 0));
+}
+.glow-gold {
+  top: -38vmax;
+  right: -32vmax;
+  background: radial-gradient(closest-side, rgb(255 208 122 / 0.55), rgb(255 208 122 / 0));
+  animation: glow-b 31s ease-in-out infinite alternate;
+}
+.glow-blush {
+  bottom: -52vmax;
+  left: -10vmax;
+  background: radial-gradient(closest-side, rgb(255 178 158 / 0.5), rgb(255 178 158 / 0));
+  animation: glow-b 23s ease-in-out infinite alternate-reverse;
+}
+.glow-peach {
+  right: -40vmax;
+  bottom: -40vmax;
+  background: radial-gradient(closest-side, rgb(240 128 156 / 0.4), rgb(240 128 156 / 0));
+  animation: glow-a 29s ease-in-out infinite alternate-reverse;
+}
+@keyframes glow-a {
+  to {
+    transform: translate3d(16vmax, 9vmax, 0) scale(1.18);
+  }
+}
+@keyframes glow-b {
+  to {
+    transform: translate3d(-14vmax, 7vmax, 0) scale(0.9);
+  }
+}
+
+/* Things that hang or grow, moved by the air */
+.swing {
+  animation: swing 4.6s ease-in-out infinite alternate;
+}
+@keyframes swing {
+  from {
+    rotate: -3.2deg;
+  }
+  to {
+    rotate: 3.2deg;
+  }
+}
+.breathe {
+  animation: breathe 7s ease-in-out infinite alternate;
+}
+@keyframes breathe {
+  from {
+    transform: rotate(-1.6deg) scale(0.985);
+  }
+  to {
+    transform: rotate(1.8deg) scale(1.02);
+  }
+}
+.halo {
+  background: conic-gradient(
+    from 0deg,
+    rgb(255 196 96 / 0) 0deg,
+    rgb(255 196 96 / 0.5) 22deg,
+    rgb(255 196 96 / 0) 48deg,
+    rgb(255 150 150 / 0.42) 82deg,
+    rgb(255 196 96 / 0) 120deg,
+    rgb(255 214 140 / 0.5) 160deg,
+    rgb(255 196 96 / 0) 196deg,
+    rgb(255 150 150 / 0.4) 236deg,
+    rgb(255 196 96 / 0) 280deg,
+    rgb(255 214 140 / 0.46) 316deg,
+    rgb(255 196 96 / 0) 360deg
+  );
+  mask-image: radial-gradient(closest-side, #000 20%, transparent);
+  animation: halo 60s linear infinite;
+}
+@keyframes halo {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* The stage: strings of warm bulbs, and light passing over the invitation in the spotlight */
+.bulb {
+  animation: bulb 2.8s ease-in-out infinite alternate;
+}
+@keyframes bulb {
+  from {
+    opacity: 0.35;
+  }
+}
+.sparkle {
+  animation: sparkle 3.6s ease-in-out infinite;
+}
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+.sheen {
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.55) 50%, transparent 62%);
+  animation: sheen 1.5s 0.15s var(--ease-out-soft) both;
+}
+@keyframes sheen {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/*
+ * Motion tied to scrolling, drawn by the browser itself. Browsers without scroll timelines, and visitors
+ * who asked for less motion, see the finished page.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 240px;
+    }
+    .grow {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(56px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scale(0.88);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -25,5 +322,156 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Small phones on their side: every line counts for the first screen */
+@media (height < 24rem) {
+  :root {
+    --bar: 4.25rem;
+  }
+}
+
+/* iPhones zoom the whole page when a field with smaller letters gets the focus */
+@media (width < 64rem) {
+  :is(input, textarea):is(.text-sm, .text-\[15px\], .text-\[0\.9375rem\]) {
+    font-size: 1rem;
+  }
+}
+
+/* Constellations of the astrology page: the stars come out, then find each other */
+.star-dot {
+  animation: star-dot 0.7s var(--ease-out-soft) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.star-line {
+  stroke-dasharray: 1;
+  animation: star-line 0.9s ease-in-out both;
+}
+@keyframes star-dot {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+@keyframes star-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Form controls drawn by the site instead of the browser */
+@layer components {
+  .switch {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 3.1875rem;
+    height: 1.9375rem;
+    border-radius: 999px;
+    background: var(--color-line-strong);
+    cursor: pointer;
+    transition: background-color 0.25s;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    width: 1.6875rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+    transition: translate 0.3s var(--ease-out-soft);
+  }
+  .switch:checked {
+    background: var(--color-brand);
+  }
+  .switch:checked::after {
+    translate: 1.25rem 0;
+  }
+  .radio {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1.5px solid var(--color-line-strong);
+    cursor: pointer;
+    transition: border 0.2s;
+  }
+  .radio:checked {
+    border: 0.4375rem solid var(--color-brand);
+  }
+  .switch:focus-visible,
+  .radio:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  .switch:disabled,
+  .radio:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .slider {
+    --track: var(--color-fill);
+    appearance: none;
+    height: 1.5rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-runnable-track {
+    height: 0.625rem;
+    border-radius: 999px;
+    background: var(--track);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+  .slider::-moz-range-track {
+    height: 0.625rem;
+    border-radius: 999px;
+    background: var(--track);
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.4375rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 2px 8px rgb(0 0 0 / 0.25);
+  }
+  .slider::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 2px 8px rgb(0 0 0 / 0.25);
+  }
+  .slider:focus-visible {
+    outline: none;
+  }
+  .slider:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+@layer base {
+  input,
+  textarea {
+    caret-color: var(--color-brand);
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  /* Keeps the page's own colors when the browser fills a field in; the delay never ends */
+  input:autofill,
+  textarea:autofill {
+    -webkit-text-fill-color: var(--color-ink);
+    transition: background-color 99999s 99999s;
   }
 }

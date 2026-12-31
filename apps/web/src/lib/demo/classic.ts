@@ -43,7 +43,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Tông kem, nâu nhạt hoặc xám. Bạn mặc thoải mái là được.",
       colors: ["#F4EFE6", "#DCCDB9", "#B49C82", "#8E8B86"],
     },
-    musicUrl: "/music/gymnopedie-no-1.mp3",
   },
   "royal-curtain-01": {
     groomName: "Đình Phúc",
@@ -87,7 +86,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Kính mời quý khách mặc áo dài hoặc trang phục lịch sự, ưu tiên sắc đỏ, vàng và kem.",
       colors: ["#9E1B24", "#D9A441", "#F6E7C8", "#6B3A2A"],
     },
-    musicUrl: "/music/minuet-in-g.mp3",
   },
   "quiet-luxury-01": {
     groomName: "Đức Anh",
@@ -129,7 +127,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Nam vest tối màu, nữ đầm dạ hội. Xin chừa màu trắng cho cô dâu.",
       colors: ["#0F0F10", "#3B3835", "#B79B6B", "#E8DCC4"],
     },
-    musicUrl: "/music/gymnopedie-no-1.mp3",
   },
   "vintage-film-01": {
     groomName: "Trung Kiên",
@@ -173,7 +170,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Nâu, be, cam đất. Đà Lạt tối lạnh, bạn nhớ mang áo khoác.",
       colors: ["#E9D3AE", "#C98B4B", "#9C4418", "#5B4330", "#6E7350"],
     },
-    musicUrl: "/music/prelude-in-c.mp3",
   },
   "newsprint-gazette-01": {
     groomName: "Quốc Huy",
@@ -218,7 +214,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Đen, trắng, be. Thêm một chi tiết đỏ là lên trang nhất.",
       colors: ["#1D1A17", "#FBF8F0", "#C9B99A", "#97301F"],
     },
-    musicUrl: "/music/minuet-in-g.mp3",
   },
   "coastal-passport-01": {
     groomName: "Hoàng Phi",
@@ -260,7 +255,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Màu biển và màu cát. Lễ trên bãi biển nên bạn đừng mang giày cao gót nhé.",
       colors: ["#0F4A5C", "#7FB3BF", "#F1E3C8", "#E08E6D"],
     },
-    musicUrl: "/music/canon-in-d.mp3",
   },
   "zodiac-fire-01": {
     groomName: "Tuấn Kiệt",
@@ -301,7 +295,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Cam đất, vàng nắng, nâu ấm.",
       colors: ["#F4C27F", "#D97742", "#9A4A2A", "#4A2C1E"],
     },
-    musicUrl: "/music/canon-in-d.mp3",
   },
   "zodiac-water-01": {
     groomName: "Hoàng Nam",
@@ -342,7 +335,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Xanh biển đêm, xám bạc, trắng ngà.",
       colors: ["#16263C", "#3E6C99", "#A9C8E6", "#E7EBEF"],
     },
-    musicUrl: "/music/gymnopedie-no-1.mp3",
   },
   "editorial-vogue-01": {
     groomName: "Minh Quân",
@@ -384,7 +376,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Đen, trắng, be. Dáng đơn giản.",
       colors: ["#1C1917", "#FFFFFF", "#D9CBB8"],
     },
-    musicUrl: "/music/prelude-in-c.mp3",
   },
   "neo-traditional-01": {
     groomName: "Gia Bảo",
@@ -428,7 +419,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Áo dài hoặc đồ lịch sự, tông đỏ gạch, vàng đồng, xanh rêu.",
       colors: ["#8B1E24", "#C59B49", "#F1E4CB", "#4F5B3A"],
     },
-    musicUrl: "/music/minuet-in-g.mp3",
   },
   "letter-ivory-01": {
     groomName: "Việt Hoàng",
@@ -460,7 +450,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Kem, be và vàng đồng.",
       colors: ["#E9DDC6", "#C9AE84", "#B08D57", "#8A7B66"],
     },
-    musicUrl: "/music/canon-in-d.mp3",
   },
   "letter-blush-01": {
     groomName: "Quốc Việt",
@@ -488,7 +477,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Hồng phấn, kem, đỏ hồng.",
       colors: ["#F6D5D3", "#E7A9AE", "#B4616E", "#F4ECE6"],
     },
-    musicUrl: "/music/canon-in-d.mp3",
   },
   "letter-sage-01": {
     groomName: "Thanh Tùng",
@@ -516,7 +504,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Xanh xám, trắng kem, vàng nhạt.",
       colors: ["#DDE3D3", "#A9B79F", "#5E7560", "#C2A25F"],
     },
-    musicUrl: "/music/prelude-in-c.mp3",
   },
   "letter-navy-01": {
     groomName: "Duy Phú",
@@ -544,7 +531,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Xanh đêm, xám bạc, trắng.",
       colors: ["#2C4463", "#8FA3BC", "#E8EDF2", "#C2A25F"],
     },
-    musicUrl: "/music/gymnopedie-no-1.mp3",
   },
   "letter-burgundy-01": {
     groomName: "Đức Nam",
@@ -576,7 +562,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Đỏ rượu, hồng đất, kem.",
       colors: ["#7A1626", "#C77D7E", "#F1E1D2", "#C79A4B"],
     },
-    musicUrl: "/music/minuet-in-g.mp3",
   },
   "letter-cocoa-01": {
     groomName: "Minh Khang",
@@ -604,7 +589,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Nâu, be, kem sữa.",
       colors: ["#5B4034", "#A47E62", "#E2CDB6", "#F6EDE2"],
     },
-    musicUrl: "/music/prelude-in-c.mp3",
   },
   "veil-ocean-01": {
     groomName: "Thành Công",
@@ -632,7 +616,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Xanh biển, xanh nhạt, trắng.",
       colors: ["#1F3A6B", "#7E9CCB", "#E6EDF7", "#F7F3EA"],
     },
-    musicUrl: "/music/canon-in-d.mp3",
   },
   "veil-forest-01": {
     groomName: "Ngọc Sơn",
@@ -660,7 +643,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Xanh rêu, xanh lá non, kem.",
       colors: ["#24442F", "#8CA383", "#E7EBDD", "#C9A66B"],
     },
-    musicUrl: "/music/prelude-in-c.mp3",
   },
   "veil-mocha-01": {
     groomName: "Duy An",
@@ -688,7 +670,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Nâu, be, trắng ngà.",
       colors: ["#4A3325", "#A5866C", "#E6D7C5", "#F7F1E8"],
     },
-    musicUrl: "/music/gymnopedie-no-1.mp3",
   },
   "veil-garnet-01": {
     groomName: "Quang Vinh",
@@ -720,7 +701,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Đỏ lựu, hồng đất, kem.",
       colors: ["#6E1722", "#C46A62", "#F0DDCF", "#C9A25C"],
     },
-    musicUrl: "/music/minuet-in-g.mp3",
   },
   "antique-mirror-01": {
     groomName: "Anh Đức",
@@ -748,7 +728,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Kem, nâu đồng, xám khói.",
       colors: ["#E9DFCD", "#B59B72", "#6B543C", "#8D8F86"],
     },
-    musicUrl: "/music/gymnopedie-no-1.mp3",
   },
   "golden-joy-01": {
     groomName: "Duy Tú",
@@ -780,7 +759,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Đỏ, vàng, kem, hồng nhạt.",
       colors: ["#8F1D22", "#D9B45F", "#FBF0D8", "#EFC9C4"],
     },
-    musicUrl: "/music/minuet-in-g.mp3",
   },
   "storybook-sakura-01": {
     groomName: "Văn Hiếu",
@@ -806,7 +784,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Hồng đào, đỏ, trắng.",
       colors: ["#8E1F2B", "#F2A9B5", "#FFF1EA", "#7F9A78"],
     },
-    musicUrl: "/music/canon-in-d.mp3",
   },
   "storybook-maple-01": {
     groomName: "Xuân Tình",
@@ -832,7 +809,6 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Cam đất, vàng, nâu.",
       colors: ["#8A3518", "#DD6B2C", "#F6C46A", "#F6EBD6"],
     },
-    musicUrl: "/music/prelude-in-c.mp3",
   },
   "storybook-lotus-01": {
     groomName: "Văn Hùng",
@@ -862,6 +838,5 @@ export const CLASSIC_WEDDINGS: Record<string, DemoWedding> = {
       note: "Đỏ sen, hồng cánh sen, xanh lá.",
       colors: ["#9E1F28", "#F2A9B5", "#6F9468", "#F6EEDF"],
     },
-    musicUrl: "/music/minuet-in-g.mp3",
   },
 };

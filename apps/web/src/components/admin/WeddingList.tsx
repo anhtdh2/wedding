@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ExternalLink, Lock, LockOpen, PenLine } from "lucide-react";
 import type { WeddingStatus } from "@happywed/database";
 import { Badge, Button, Card } from "@happywed/ui";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { NoticeToast, toErrorNotice, useNotice } from "@/components/shared/notice";
 import type { AdminWedding } from "@/lib/admin-data";
 import { requestApi } from "@/lib/api-client";
@@ -23,13 +24,18 @@ export function WeddingList({ weddings }: { weddings: AdminWedding[] }) {
   const router = useRouter();
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [notice, notify] = useNotice();
+  const [confirmDialog, ask] = useConfirm();
 
   async function toggleLock(wedding: AdminWedding) {
     const isLocked = wedding.status === "ARCHIVED";
     const nextStatus = isLocked ? getUnlockedStatus(wedding) : "ARCHIVED";
     if (
       !isLocked &&
-      !window.confirm(`Khóa thiệp ${wedding.coupleName}? Khách mời sẽ không mở được thiệp nữa.`)
+      !(await ask({
+        title: `Khóa thiệp ${wedding.coupleName}?`,
+        text: "Khách mời sẽ không mở được thiệp cho tới khi bạn mở khóa.",
+        confirmLabel: "Khóa thiệp",
+      }))
     ) {
       return;
     }
@@ -55,7 +61,7 @@ export function WeddingList({ weddings }: { weddings: AdminWedding[] }) {
 
   if (weddings.length === 0) {
     return (
-      <Card className="mt-4 px-6 py-12 text-center text-sm text-stone-600">
+      <Card className="mt-4 px-6 py-12 text-center text-sm text-ink-2">
         Không có thiệp nào phù hợp.
       </Card>
     );
@@ -63,7 +69,7 @@ export function WeddingList({ weddings }: { weddings: AdminWedding[] }) {
 
   return (
     <>
-      <ul className="mt-4 divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
+      <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white">
         {weddings.map((wedding) => {
           const status = WEDDING_STATUS_BADGES[wedding.status];
           const isLocked = wedding.status === "ARCHIVED";
@@ -79,13 +85,13 @@ export function WeddingList({ weddings }: { weddings: AdminWedding[] }) {
                     {wedding.packageTier}
                   </Badge>
                 </p>
-                <p className="break-all text-stone-600">
+                <p className="break-all text-ink-2">
                   /{wedding.slug}, {wedding.ownerEmail}
                 </p>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-ink-3">
                   {wedding.themeName}. {wedding.viewCount} lượt xem. Tạo{" "}
                   {formatDateTime(wedding.createdAt)}.{" "}
-                  {retention && <strong className="font-medium text-stone-700">{retention}</strong>}
+                  {retention && <strong className="font-medium text-ink-2">{retention}</strong>}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -119,6 +125,7 @@ export function WeddingList({ weddings }: { weddings: AdminWedding[] }) {
         })}
       </ul>
       <NoticeToast notice={notice} />
+      {confirmDialog}
     </>
   );
 }

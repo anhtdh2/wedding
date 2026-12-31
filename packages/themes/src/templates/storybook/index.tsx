@@ -106,7 +106,10 @@ const DESIGN: Omit<KitDesign, "copy" | "art"> = {
     "rounded-2xl bg-(--hw-surface) px-7 py-10 [mask:radial-gradient(circle_13px_at_0_50%,transparent_96%,#000)_0_0/51%_100%_no-repeat,radial-gradient(circle_13px_at_100%_50%,transparent_96%,#000)_100%_0/51%_100%_no-repeat]",
   photo: "rounded-3xl",
   button: "rounded-full bg-(--hw-primary) text-(--hw-on-primary)",
-  story: "offset",
+  reveal: "swing",
+  countdown: "row",
+  story: "path",
+  events: "tickets",
   gallery: "prints",
   rsvpClassName: "",
 };
@@ -120,10 +123,10 @@ function createStorybookTheme(variant: StorybookVariant) {
     return (
       <section className="relative flex min-h-(--hw-screen) flex-col justify-between overflow-hidden pt-[max(2.25rem,calc(var(--hw-screen)*0.06))] text-center">
         <Reveal isFirstScreen className="relative z-10 px-6">
-          <p className="mx-auto max-w-[30ch] text-sm leading-relaxed text-balance text-(--hw-muted)">
+          <p className="mx-auto max-w-[min(30ch,calc(100cqw-8rem))] text-sm leading-relaxed text-balance text-(--hw-muted)">
             {guest ? `Thương mời ${guest.name}` : tagline}
           </p>
-          <h1 className="hw-display mt-2 text-[clamp(2.2rem,10.6cqw,3.6rem)] leading-[1.14]">
+          <h1 className="hw-display mt-2 text-[calc(clamp(2.2rem,10.6cqw,3.6rem)*var(--hw-fit))] leading-[1.14]">
             <span className="block">{groomName}</span>
             <span className="-my-1.5 block text-[0.5em] text-(--hw-accent)">&amp;</span>
             <span className="block">{brideName}</span>

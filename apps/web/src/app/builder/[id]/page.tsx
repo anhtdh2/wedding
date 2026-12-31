@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@happywed/database";
 import { createDefaultWeddingContent, WeddingContentSchema } from "@happywed/themes";
+import { getDemoSlug } from "@happywed/themes/families";
 import { DEFAULT_THEME_CODE, isThemeCode, THEME_REGISTRY, THEMES } from "@happywed/themes/registry";
 import { BuilderWorkspace } from "@/components/builder/BuilderWorkspace";
 import type { BuilderTheme } from "@/components/builder/types";
 import { requireSession } from "@/lib/auth";
+import { getDemoWedding } from "@/lib/demo-weddings";
 import { defaultOgTitle } from "@/lib/og";
 import { parseThemeDefaults } from "@/lib/theme-defaults";
+import { getThemeSongUrl } from "@/lib/theme-songs";
 
 export const metadata: Metadata = {
   title: "Trình tạo thiệp",
@@ -18,9 +21,9 @@ const DEMO_ID = "demo";
 const DEMO_COUPLE = { groomName: "Tuấn Kiệt", brideName: "Minh Anh" };
 
 /** What only the registry knows. A retired theme is drawn, and described, as the default one. */
-function describeTheme(code: string): Pick<BuilderTheme, "family" | "colorTag" | "blurb"> {
+function describeTheme(code: string): Pick<BuilderTheme, "family" | "colorTag" | "blurb" | "songUrl"> {
   const { family, colorTag, blurb } = THEME_REGISTRY[isThemeCode(code) ? code : DEFAULT_THEME_CODE];
-  return { family, colorTag, blurb };
+  return { family, colorTag, blurb, songUrl: getThemeSongUrl(code) };
 }
 
 /** Active themes, plus the one the invitation already uses even if it has since been retired. */
@@ -59,16 +62,28 @@ async function DemoBuilder({ themeCode }: { themeCode?: string }) {
     themes.find((item) => item.code === DEFAULT_THEME_CODE) ??
     themes[0]!;
 
+  const base = createDefaultWeddingContent({
+    ...DEMO_COUPLE,
+    astrologyBadge: "Sư Tử (Hỏa) × Song Ngư (Thủy)",
+    ...theme.defaults,
+  });
+  // Sample photos, so that a visitor sees a finished invitation and not a page of empty frames
+  const sample = getDemoWedding(getDemoSlug(theme.code))?.content;
+
   return (
     <BuilderWorkspace
       wedding={null}
       themes={themes}
       initialThemeCode={theme.code}
-      initialContent={createDefaultWeddingContent({
-        ...DEMO_COUPLE,
-        astrologyBadge: "Sư Tử (Hỏa) × Song Ngư (Thủy)",
-        ...theme.defaults,
-      })}
+      initialContent={{
+        ...base,
+        musicUrl: theme.songUrl,
+        ...(sample && {
+          heroData: { ...base.heroData, coverImageUrl: sample.heroData.coverImageUrl },
+          loveStory: sample.loveStory,
+          gallery: sample.gallery,
+        }),
+      }}
       initialSettings={{
         ogTitle: defaultOgTitle(DEMO_COUPLE.groomName, DEMO_COUPLE.brideName),
         ogDescription: "",

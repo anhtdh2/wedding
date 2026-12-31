@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { X } from "lucide-react";
-import { cn } from "@happywed/ui";
+import { cn, IconButton } from "@happywed/ui";
 
 /** Open for as long as it is rendered. Escape closes it. */
 export function Modal({
@@ -23,7 +23,7 @@ export function Modal({
     const dialog = dialogRef.current;
     dialog?.showModal();
     // The browser would start on the close button
-    dialog?.querySelector<HTMLElement>("input, select, textarea")?.focus();
+    dialog?.querySelector<HTMLElement>("[data-autofocus], input, textarea")?.focus();
     return () => dialog?.close();
   }, []);
 
@@ -36,22 +36,17 @@ export function Modal({
         onClose();
       }}
       className={cn(
-        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 text-stone-900 shadow-2xl backdrop:bg-black/50",
+        "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto rounded-[1.75rem] bg-white p-6 text-ink shadow-2xl transition-[opacity,scale] duration-300 ease-out-soft backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:p-8 starting:scale-95 starting:opacity-0",
         isWide ? "max-w-5xl" : "max-w-lg",
       )}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
-        <h2 id={titleId} className="text-xl font-light [font-family:var(--font-display-serif)]">
+        <h2 id={titleId} className="headline text-2xl">
           {title}
         </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Đóng"
-          className="-mt-1 -mr-2 rounded-full p-2 text-stone-500 hover:bg-stone-100"
-        >
-          <X className="h-5 w-5" />
-        </button>
+        <IconButton onClick={onClose} aria-label="Đóng" className="-mt-1 -mr-1">
+          <X />
+        </IconButton>
       </div>
       {children}
     </dialog>

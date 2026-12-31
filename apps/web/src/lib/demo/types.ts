@@ -21,5 +21,4 @@ export interface DemoWedding {
   gallery: Array<[photo: PhotoName, caption?: string]>;
   families?: WeddingContent["families"];
   dressCode: DressCode;
-  musicUrl: string;
 }

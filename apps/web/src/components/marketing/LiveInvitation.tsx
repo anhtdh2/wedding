@@ -21,6 +21,8 @@ interface LiveInvitationProps {
   isWide?: boolean;
   /** Start on the closed cover. */
   showOpening?: boolean;
+  /** Play the theme's song. Off in small mockups: YouTube needs a player of full size. */
+  hasSong?: boolean;
   /** Off where a finger on the invitation should keep scrolling the page. */
   isTouchScrollable?: boolean;
 }
@@ -37,6 +39,7 @@ export default function LiveInvitation({
   design,
   isWide = false,
   showOpening = false,
+  hasSong = false,
   isTouchScrollable = true,
 }: LiveInvitationProps) {
   const boxRef = React.useRef<HTMLDivElement>(null);
@@ -64,6 +67,7 @@ export default function LiveInvitation({
       },
     };
   }, [themeCode, groomName, brideName, design]);
+  const silentContent = React.useMemo(() => ({ ...content, musicUrl: "" }), [content]);
   const guest = React.useMemo(
     () => (guestName?.trim() ? { name: guestName.trim(), code: "preview" } : undefined),
     [guestName],
@@ -82,6 +86,7 @@ export default function LiveInvitation({
               height: screenHeight,
               transform: `scale(${scale})`,
               "--hw-screen": `${screenHeight}px`,
+              "--hw-view": `${screenHeight}px`,
             } as React.CSSProperties
           }
           className={cn(
@@ -91,7 +96,7 @@ export default function LiveInvitation({
         >
           <ThemeRenderer
             code={themeCode}
-            data={content}
+            data={hasSong && scale >= 1 ? content : silentContent}
             guest={guest}
             wishes={DEMO_WISHES}
             isPreview

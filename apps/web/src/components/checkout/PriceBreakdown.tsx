@@ -23,12 +23,12 @@ export function PriceBreakdown({ quote, className }: { quote: PriceQuote; classN
   return (
     <span className={cn("block rounded-xl bg-emerald-50 px-4 py-3 text-sm", className)}>
       {rows.map((row) => (
-        <span key={row.label} className="flex justify-between gap-4 text-stone-700">
+        <span key={row.label} className="flex justify-between gap-4 text-ink-2">
           <span>{row.label}</span>
           <span className="tabular-nums">{row.value}</span>
         </span>
       ))}
-      <span className="mt-1 flex justify-between gap-4 border-t border-emerald-200 pt-1 font-semibold text-emerald-900">
+      <span className="mt-1 flex justify-between gap-4 border-t border-emerald-200 pt-1 font-semibold text-emerald-800">
         <span>Cần thanh toán</span>
         <span className="tabular-nums">{formatVnd(quote.amount)}</span>
       </span>

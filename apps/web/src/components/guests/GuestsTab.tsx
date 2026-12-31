@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  ChevronDown,
   Download,
   Link2,
   MessageSquareText,
@@ -11,7 +12,9 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { Badge, Button, Card, type BadgeProps } from "@happywed/ui";
+import { Badge, Button, Card, cn, IconButton, type BadgeProps } from "@happywed/ui";
+import { Select } from "@/components/shared/Select";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { TextAreaField } from "@/components/builder/fields";
 import { toErrorNotice, type Notify } from "@/components/shared/notice";
 import { requestApi } from "@/lib/api-client";
@@ -57,7 +60,7 @@ const RSVP_BADGES: Record<RsvpStatus, BadgeProps["variant"]> = {
 };
 
 const FILTER_CLASSES =
-  "h-10 rounded-full border border-stone-300 bg-white px-4 text-sm outline-none focus:border-stone-900";
+  "h-11 rounded-full border border-line-strong bg-white px-4 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/12";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("vi-VN", {
   dateStyle: "short",
@@ -72,6 +75,7 @@ function describeRsvp(guest: GuestRecord): string | null {
 }
 
 export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps) {
+  const [confirmDialog, ask] = useConfirm();
   const [search, setSearch] = React.useState("");
   const [group, setGroup] = React.useState(ALL);
   const [status, setStatus] = React.useState(ALL);
@@ -118,7 +122,12 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
   }
 
   async function handleDelete(guest: GuestRecord) {
-    if (!window.confirm(`Xóa ${guest.name}? Phản hồi của khách này cũng bị xóa.`)) return;
+    const isSure = await ask({
+      title: `Xóa ${guest.name}?`,
+      text: "Phản hồi của khách này cũng bị xóa theo.",
+      confirmLabel: "Xóa khách",
+    });
+    if (!isSure) return;
     try {
       await requestApi(`/api/v1/weddings/${wedding.id}/guests/${guest.id}`, { method: "DELETE" });
       setGuests((prev) => prev.filter((item) => item.id !== guest.id));
@@ -149,6 +158,7 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
 
   return (
     <div className="space-y-6">
+      {confirmDialog}
       <GuestStatsPanel stats={stats} />
 
       <div className="flex flex-wrap gap-2">
@@ -158,7 +168,7 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
         <Button variant="outline" onClick={() => setModal({ type: "import" })}>
           <Upload className="h-4 w-4" /> Nhập CSV
         </Button>
-        <Button asChild>
+        <Button variant="outline" asChild>
           <a href={`/api/v1/weddings/${wedding.id}/guests/export?format=xlsx`} download>
             <Download className="h-4 w-4" /> Xuất Excel (.xlsx)
           </a>
@@ -173,11 +183,12 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
         </Button>
       </div>
 
-      <details className="rounded-2xl border border-stone-200 bg-white">
-        <summary className="cursor-pointer px-5 py-3 text-sm font-medium">
-          Mẫu tin nhắn mời qua Zalo
+      <details className="group rounded-3xl bg-white">
+        <summary className="flex cursor-pointer list-none items-center justify-between rounded-3xl px-5 py-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+          Mẫu tin nhắn mời
+          <ChevronDown aria-hidden="true" className="h-4 w-4 text-ink-3 transition-transform group-open:rotate-180" />
         </summary>
-        <div className="space-y-2 border-t border-stone-100 p-5">
+        <div className="space-y-2 border-t border-line p-5">
           <TextAreaField
             label="Các chỗ {guestName}, {coupleName}, {link} sẽ được thay bằng thông tin của từng khách"
             rows={7}
@@ -202,53 +213,49 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
           placeholder="Tìm theo tên hoặc số điện thoại"
           className={FILTER_CLASSES}
         />
-        <select
+        <Select
           value={group}
-          onChange={(event) => setGroup(event.target.value)}
+          onChange={setGroup}
           aria-label="Lọc theo nhóm"
-          className={FILTER_CLASSES}
-        >
-          <option value={ALL}>Mọi nhóm</option>
-          {groups.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-          <option value={NO_GROUP}>Chưa phân nhóm</option>
-        </select>
-        <select
+          className={cn(FILTER_CLASSES, "sm:w-48")}
+          options={[
+            { value: ALL, label: "Mọi nhóm" },
+            ...groups.map((name) => ({ value: name, label: name })),
+            { value: NO_GROUP, label: "Chưa phân nhóm" },
+          ]}
+        />
+        <Select
           value={status}
-          onChange={(event) => setStatus(event.target.value)}
+          onChange={setStatus}
           aria-label="Lọc theo phản hồi"
-          className={FILTER_CLASSES}
-        >
-          <option value={ALL}>Mọi phản hồi</option>
-          <option value={PENDING}>{PENDING_LABEL}</option>
-          {Object.entries(RSVP_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+          className={cn(FILTER_CLASSES, "sm:w-48")}
+          options={[
+            { value: ALL, label: "Mọi phản hồi" },
+            { value: PENDING, label: PENDING_LABEL },
+            ...Object.entries(RSVP_LABELS).map(([value, label]) => ({ value, label })),
+          ]}
+        />
       </div>
 
       {visibleGuests.length === 0 ? (
-        <Card className="px-6 py-12 text-center text-sm text-stone-600">
+        <Card className="px-6 py-12 text-center text-sm text-ink-2">
           {guests.length === 0
             ? "Chưa có khách mời. Hãy thêm từng khách hoặc nhập danh sách từ file CSV."
             : "Không có khách nào khớp bộ lọc."}
         </Card>
       ) : (
-        <ul className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
+        <ul className="divide-y divide-line rounded-3xl bg-white">
           {visibleGuests.map((guest) => (
             <li
               key={guest.id}
-              className="grid gap-3 p-4 sm:px-5 lg:grid-cols-[1.4fr_1.2fr_auto] lg:items-center"
+              className="grid gap-3 p-5 sm:px-7 lg:grid-cols-[1.4fr_1.2fr_auto] lg:items-center"
             >
               <div className="min-w-0">
                 <p className="font-medium break-words">{guest.name}</p>
-                <p className="text-sm break-words text-stone-600">
+                <p className="text-sm break-words text-ink-2">
                   {[guest.phone, guest.group].filter(Boolean).join(" · ") || "Chưa có SĐT và nhóm"}
                 </p>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-ink-3">
                   {guest.openedAt
                     ? `Mở thiệp ${DATE_FORMAT.format(new Date(guest.openedAt))}`
                     : "Chưa mở thiệp"}
@@ -259,10 +266,10 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
                   <Badge variant={guest.rsvpStatus ? RSVP_BADGES[guest.rsvpStatus] : "outline"}>
                     {guest.rsvpStatus ? RSVP_LABELS[guest.rsvpStatus] : PENDING_LABEL}
                   </Badge>
-                  <span className="text-stone-600">{describeRsvp(guest)}</span>
+                  <span className="text-ink-2">{describeRsvp(guest)}</span>
                 </div>
                 {guest.note && (
-                  <p className="mt-1 break-words text-stone-600">Ghi chú: {guest.note}</p>
+                  <p className="mt-1 break-words text-ink-2">Ghi chú: {guest.note}</p>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -280,24 +287,22 @@ export function GuestsTab({ wedding, guests, setGuests, notify }: GuestsTabProps
                     void copy(getMessage(guest), `Đã sao chép lời mời gửi ${guest.name}.`)
                   }
                 >
-                  <MessageSquareText className="h-3.5 w-3.5" /> Lời mời Zalo
+                  <MessageSquareText className="h-3.5 w-3.5" /> Chép lời mời
                 </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
+                <IconButton
+                  variant="plain"
                   aria-label={`Sửa ${guest.name}`}
                   onClick={() => setModal({ type: "form", guest })}
                 >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
+                  <Pencil />
+                </IconButton>
+                <IconButton
+                  variant="plain"
                   aria-label={`Xóa ${guest.name}`}
                   onClick={() => void handleDelete(guest)}
                 >
-                  <Trash2 className="h-4 w-4 text-red-700" />
-                </Button>
+                  <Trash2 className="text-red-700" />
+                </IconButton>
               </div>
             </li>
           ))}

@@ -8,12 +8,14 @@ import type { WeddingContent } from "@happywed/themes";
 import { getDemoSlug } from "@happywed/themes/families";
 import { Badge, Button, cn } from "@happywed/ui";
 import { useAutoSave, type AutoSaveState } from "@/hooks/use-auto-save";
+import { WeddingBackdrop } from "@/components/festive/WeddingBackdrop";
+import { useConfirm } from "@/components/shared/ConfirmDialog";
 import { requestApi } from "@/lib/api-client";
 import { coupleDraft, formatCouple } from "@/lib/couple-draft";
 import { getChoicesFor } from "@/lib/design-choices";
 import { designDraft, saveDesignDraft } from "@/lib/design-draft";
 import { isSameFonts, isSamePalette } from "@/lib/design-presets";
-import { MUSIC_LIBRARY } from "@/lib/music-library";
+import { getMusicTitle } from "@/lib/music-library";
 import { getCheckoutLabel, getImageQuota, isThemeLocked } from "@/lib/package-tiers";
 import { defaultOgTitle } from "@/lib/og";
 import { getCreateWeddingHref } from "@/lib/theme-copy";
@@ -95,7 +97,7 @@ function SaveStatus({ autoSave, hasNames }: { autoSave: AutoSaveState; hasNames:
   return (
     <span
       role="status"
-      className={cn("text-xs", error || !hasNames ? "text-red-700" : "text-stone-500")}
+      className={cn("text-xs", error || !hasNames ? "text-red-700" : "text-ink-3")}
     >
       {message}
     </span>
@@ -199,7 +201,9 @@ export function BuilderWorkspace({
     setDraft((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));
 
   function changeTheme(nextCode: string) {
-    const defaults = themes.find((item) => item.code === nextCode)?.defaults ?? {};
+    const next = themes.find((item) => item.code === nextCode);
+    const defaults = next?.defaults ?? {};
+    const previousSong = theme.songUrl;
     // A theme is its palette, fonts, effects and rhythm; what the couple chose to show stays theirs
     setDraft((prev) => ({
       ...prev,
@@ -211,6 +215,8 @@ export function BuilderWorkspace({
         openingStyle: defaults.openingStyle ?? prev.content.openingStyle,
         ambientEffect: defaults.ambientEffect ?? prev.content.ambientEffect,
         sectionOrder: defaults.sectionOrder ?? prev.content.sectionOrder,
+        // The song follows the theme until the couple picks their own
+        musicUrl: prev.content.musicUrl === previousSong && next ? next.songUrl : prev.content.musicUrl,
       },
     }));
   }
@@ -240,27 +246,36 @@ export function BuilderWorkspace({
     [weddingId, saveNow],
   );
 
+  const [confirmDialog, ask] = useConfirm();
+
   /** Saves pending edits before following a link of the header. */
   async function handleLeave(event: React.MouseEvent<HTMLAnchorElement>) {
     if (!hasUnsavedWork) return;
     event.preventDefault();
     const destination = event.currentTarget.pathname;
     const isSaved = await saveNow();
-    if (isSaved || window.confirm("Thay đổi chưa lưu được. Bạn vẫn muốn rời trang?")) {
+    if (
+      isSaved ||
+      (await ask({
+        title: "Thay đổi chưa lưu được",
+        text: "Nếu rời trang bây giờ, những chỉnh sửa gần nhất sẽ mất.",
+        confirmLabel: "Vẫn rời trang",
+      }))
+    ) {
       router.push(destination);
     }
   }
 
   const panelProps = { content, onChange: updateContent };
   const settingsProps = { settings, onSettingsChange: updateSettings };
-  const musicTitle = content.musicUrl
-    ? (MUSIC_LIBRARY.find((track) => track.url === content.musicUrl)?.title ?? "Nhạc của bạn")
-    : "Chưa chọn";
+  const musicTitle = getMusicTitle(content.musicUrl);
 
   return (
     <UploadContext.Provider value={upload}>
-      <div className="flex h-[100dvh] flex-col bg-stone-100">
-        <header className="z-40 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-stone-200 bg-white px-4 py-2">
+      {confirmDialog}
+      <div className="flex h-[100dvh] flex-col">
+        <WeddingBackdrop mood="calm" />
+        <header className="bar z-40 m-2 mb-0 flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[1.75rem] px-3 py-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Button variant="ghost" size="sm" asChild>
               <Link href={wedding ? "/dashboard" : "/"} onClick={handleLeave}>
@@ -275,11 +290,11 @@ export function BuilderWorkspace({
                 <SaveStatus autoSave={autoSave} hasNames={hasNames} />
               </>
             ) : (
-              <span className="text-sm font-medium text-stone-700">Bản dùng thử</span>
+              <span className="text-sm font-medium text-ink-2">Bản dùng thử</span>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-end">
             <SegmentedControl
               className="hidden lg:flex"
               value={viewport}
@@ -292,7 +307,7 @@ export function BuilderWorkspace({
             {wedding && (
               <Button size="sm" variant="outline" asChild>
                 <Link href={`/dashboard/weddings/${wedding.id}/guests`} onClick={handleLeave}>
-                  <Users className="h-3.5 w-3.5" /> Khách mời
+                  <Users className="h-3.5 w-3.5" /> <span className="max-sm:sr-only">Khách mời</span>
                 </Link>
               </Button>
             )}
@@ -302,11 +317,11 @@ export function BuilderWorkspace({
                 target="_blank"
                 rel="noreferrer"
               >
-                <Eye className="h-3.5 w-3.5" /> Xem thiệp
+                <Eye className="h-3.5 w-3.5" /> <span className="max-sm:sr-only">Xem thiệp</span>
               </a>
             </Button>
             {wedding && checkoutLabel && (
-              <Button size="sm" asChild>
+              <Button size="sm" variant="brand" asChild>
                 <Link href={`/dashboard/weddings/${wedding.id}/checkout`} onClick={handleLeave}>
                   <Rocket className="h-3.5 w-3.5" /> {checkoutLabel}
                 </Link>
@@ -319,10 +334,10 @@ export function BuilderWorkspace({
                 onClick={() => void saveNow()}
                 disabled={!autoSave.isDirty || !hasNames || autoSave.isSaving}
               >
-                <Save className="h-3.5 w-3.5" /> Lưu ngay
+                <Save className="h-3.5 w-3.5" /> <span className="max-sm:sr-only">Lưu ngay</span>
               </Button>
             ) : (
-              <Button size="sm" asChild>
+              <Button size="sm" variant="brand" asChild>
                 <Link href={getCreateWeddingHref(themeCode)} onClick={keepDemoWork}>
                   Tạo thiệp của bạn
                 </Link>
@@ -341,14 +356,14 @@ export function BuilderWorkspace({
           ]}
         />
 
-        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[400px_1fr]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[416px_1fr]">
           <aside
             className={cn(
-              "min-h-0 flex-col border-r border-stone-200 bg-white max-lg:mt-3 lg:flex",
+              "min-h-0 flex-col overflow-hidden bg-white max-lg:mt-3 max-lg:rounded-t-[1.75rem] lg:mt-3 lg:mb-4 lg:ml-4 lg:flex lg:rounded-[1.75rem]",
               mobilePane === "edit" ? "flex" : "hidden",
             )}
           >
-            <div role="tablist" className="flex border-b border-stone-200 px-2">
+            <div role="tablist" className="m-3 flex rounded-2xl bg-mist p-1">
               {EDITOR_TABS.map((item) => (
                 <button
                   key={item.id}
@@ -359,10 +374,8 @@ export function BuilderWorkspace({
                   aria-controls="builder-panel"
                   onClick={() => setTab(item.id)}
                   className={cn(
-                    "flex-1 border-b-2 py-3 text-sm transition-colors",
-                    tab === item.id
-                      ? "border-stone-900 font-medium text-stone-900"
-                      : "border-transparent text-stone-500 hover:text-stone-900",
+                    "h-10 flex-1 rounded-xl text-sm transition-colors focus-visible:outline-2 focus-visible:outline-brand",
+                    tab === item.id ? "bg-white font-medium text-ink shadow-card" : "text-ink-3 hover:text-ink",
                   )}
                 >
                   {item.label}
@@ -374,7 +387,7 @@ export function BuilderWorkspace({
               role="tabpanel"
               id="builder-panel"
               aria-labelledby={`builder-tab-${tab}`}
-              className="min-h-0 flex-1 overflow-y-auto p-4"
+              className="min-h-0 flex-1 overflow-y-auto px-3 pb-6"
             >
               {contentWasReset && (
                 <p role="alert" className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -384,7 +397,7 @@ export function BuilderWorkspace({
               )}
 
               {tab === "content" && (
-                <div className="space-y-3">
+                <div>
                   <PanelSection group="builder-content" title="Ảnh bìa & Cặp đôi" defaultOpen>
                     <HeroPanel {...panelProps} {...settingsProps} />
                   </PanelSection>
@@ -429,7 +442,7 @@ export function BuilderWorkspace({
                   >
                     <GiftPanel {...panelProps} />
                   </PanelSection>
-                  <PanelSection group="builder-content" title="Thẻ chia sẻ Zalo">
+                  <PanelSection group="builder-content" title="Thẻ chia sẻ">
                     <SharePanel
                       {...settingsProps}
                       groomName={content.heroData.groomName}
@@ -495,7 +508,7 @@ function SegmentedControl<T extends string>({
   className?: string;
 }) {
   return (
-    <div className={cn("flex rounded-full border border-stone-200 bg-stone-50 p-0.5", className)}>
+    <div className={cn("flex rounded-full bg-fill p-1", className)}>
       {options.map(({ value: option, label, icon: Icon }) => (
         <button
           key={option}
@@ -503,8 +516,8 @@ function SegmentedControl<T extends string>({
           aria-pressed={option === value}
           onClick={() => onChange(option)}
           className={cn(
-            "inline-flex flex-1 items-center justify-center gap-1 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap",
-            option === value ? "bg-stone-900 text-white" : "text-stone-600",
+            "inline-flex flex-1 items-center justify-center gap-1.5 rounded-full min-h-8 px-3.5 py-1.5 text-[0.8125rem] max-lg:min-h-10 font-medium whitespace-nowrap transition-colors",
+            option === value ? "bg-white text-ink shadow-card" : "text-ink-3 hover:text-ink",
           )}
         >
           <Icon className="h-3.5 w-3.5" /> {label}

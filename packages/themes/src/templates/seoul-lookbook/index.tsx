@@ -54,7 +54,7 @@ function Hero() {
       )}
 
       <Reveal isFirstScreen className="relative px-7 pb-8 text-center">
-        <h1 className="hw-display text-[clamp(2.7rem,13cqw,4.3rem)] leading-[1.02] font-light">
+        <h1 className="hw-display text-[calc(clamp(2.7rem,13cqw,4.3rem)*var(--hw-fit))] leading-[1.02] font-light [text-shadow:0_0_0.35em_var(--hw-bg),0_0_0.9em_var(--hw-bg)]">
           <span className="block">{groomName}</span>
           <span className="my-1 block [font-family:var(--font-pinyon)] text-[0.62em] text-(--hw-accent)">&amp;</span>
           <span className="block">{brideName}</span>
@@ -292,7 +292,7 @@ const SEAL = {
 function SeoulLookbookTheme(props: WeddingThemeProps) {
   return (
     <InvitationShell
-      {...props}
+      {...props} reveal="blur"
       sections={SECTIONS}
       seal={SEAL}
       backdrop={<div className="hw-paper pointer-events-none absolute inset-0" />}

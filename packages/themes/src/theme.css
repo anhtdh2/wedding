@@ -1,6 +1,17 @@
-/* Height of one screen. A phone mockup sets its own, since its screen is not the browser's. */
+/*
+ * `--hw-view` is the height of the screen, `--hw-screen` the height covers are composed for: a phone on its side
+ * is too low for a cover, so there the cover runs on below the fold instead of being squeezed or cut.
+ * A phone mockup sets both, since its screen is not the browser's.
+ */
 :root {
-  --hw-screen: 100dvh;
+  --hw-view: 100dvh;
+  --hw-screen: max(100dvh, 35rem);
+  --hw-fit: 1;
+}
+
+/* A long name breaks into two even lines, never leaving its last word alone */
+h1.hw-display {
+  text-wrap: balance;
 }
 
 /*
@@ -544,4 +555,609 @@
 [data-motion="full"] .hw-shine {
   animation: hw-shine 7s linear infinite;
   background-size: 200% 100%;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Scenes: motion tied to scrolling, run by the browser's compositor. Everything here is an addition to a
+ * layout that already works standing still.
+ * --------------------------------------------------------------------------------------------- */
+@keyframes hw-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotate(8deg);
+    filter: blur(6px);
+  }
+}
+
+.hw-letter {
+  animation: hw-letter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* A ticket is bitten where the stub begins */
+.hw-ticket {
+  border-radius: 1rem;
+  mask:
+    radial-gradient(circle 10px at calc(100% - 5.5rem) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 10px at calc(100% - 5.5rem) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+
+/* Doors stand open unless scrolling can open them */
+.hw-door {
+  display: none;
+}
+
+@keyframes hw-lit {
+  from {
+    opacity: 0.16;
+  }
+}
+
+@keyframes hw-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hw-stack-away {
+  to {
+    transform: scale(0.9);
+    filter: brightness(0.82);
+  }
+}
+
+@keyframes hw-scene-photo {
+  from {
+    transform: scale(1.25);
+    clip-path: inset(16% 14% round 2rem);
+  }
+  35% {
+    clip-path: inset(0 round 0);
+  }
+  to {
+    transform: scale(1);
+    clip-path: inset(0 round 0);
+  }
+}
+
+@keyframes hw-scene-text {
+  from {
+    opacity: 0;
+    transform: translateY(5rem);
+  }
+}
+
+@keyframes hw-door-left {
+  to {
+    transform: rotateY(-108deg);
+  }
+}
+
+@keyframes hw-door-right {
+  to {
+    transform: rotateY(108deg);
+  }
+}
+
+@keyframes hw-coverflow {
+  from {
+    transform: translateX(-34%) rotateY(-58deg) scale(0.82);
+    opacity: 0.55;
+  }
+  50% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateX(34%) rotateY(58deg) scale(0.82);
+    opacity: 0.55;
+  }
+}
+
+@keyframes hw-column {
+  from {
+    transform: translateY(var(--hw-from));
+  }
+  to {
+    transform: translateY(calc(var(--hw-from) * -1));
+  }
+}
+
+@keyframes hw-reel {
+  to {
+    transform: translateX(calc(-100% + 100cqw));
+  }
+}
+
+@supports (animation-timeline: view()) {
+  [data-motion="full"] .hw-lit {
+    animation: hw-lit linear both;
+    animation-timeline: view();
+    animation-range: cover calc(12% + var(--i) * 1.4%) cover calc(24% + var(--i) * 1.4%);
+  }
+
+  [data-motion="full"] .hw-path {
+    view-timeline: --hw-path;
+  }
+  [data-motion="full"] .hw-path-line {
+    stroke-dasharray: 1;
+    animation: hw-draw linear both;
+    animation-timeline: --hw-path;
+    animation-range: cover 15% cover 80%;
+  }
+
+  [data-motion="full"] .hw-stack-card {
+    transform-origin: top;
+    animation: hw-stack-away linear both;
+    animation-timeline: view();
+    animation-range: exit-crossing 0% exit-crossing 100%;
+  }
+
+  /* A stage that stays put needs a screen tall enough to hold it */
+  @media (height >= 32rem) {
+    [data-motion="full"] .hw-scene {
+      height: calc(var(--hw-screen) * 1.7);
+      view-timeline: --hw-scene;
+    }
+    [data-motion="full"] .hw-scene-view {
+      position: sticky;
+      top: 0;
+    }
+    [data-motion="full"] .hw-scene-photo {
+      animation: hw-scene-photo linear both;
+      animation-timeline: --hw-scene;
+      animation-range: entry 40% contain 100%;
+    }
+    [data-motion="full"] .hw-scene-text {
+      animation: hw-scene-text linear both;
+      animation-timeline: --hw-scene;
+      animation-range: contain 0% contain 55%;
+    }
+  }
+
+  [data-motion="full"] .hw-doors {
+    view-timeline: --hw-doors;
+  }
+  [data-motion="full"] .hw-door {
+    display: block;
+    backface-visibility: hidden;
+    pointer-events: none;
+  }
+  [data-motion="full"] .hw-door-left {
+    transform-origin: left;
+    animation: hw-door-left linear both;
+    animation-timeline: --hw-doors;
+    animation-range: entry 55% cover 48%;
+  }
+  [data-motion="full"] .hw-door-right {
+    transform-origin: right;
+    animation: hw-door-right linear both;
+    animation-timeline: --hw-doors;
+    animation-range: entry 55% cover 48%;
+  }
+
+  [data-motion="full"] .hw-coverflow-item {
+    animation: hw-coverflow linear both;
+    animation-timeline: view(inline);
+  }
+
+  [data-motion="full"] .hw-columns {
+    view-timeline: --hw-columns;
+  }
+  [data-motion="full"] :is(.hw-column-up, .hw-column-down) {
+    --hw-from: 3.5rem;
+    animation: hw-column linear both;
+    animation-timeline: --hw-columns;
+  }
+  [data-motion="full"] .hw-column-down {
+    --hw-from: -3.5rem;
+  }
+
+  @media (height >= 32rem) {
+    [data-motion="full"] .hw-reel {
+      height: calc(var(--hw-screen) * (1 + var(--n) * 0.4));
+      view-timeline: --hw-reel;
+    }
+    [data-motion="full"] .hw-reel-view {
+      position: sticky;
+      top: 0;
+      height: var(--hw-view);
+    }
+    [data-motion="full"] .hw-reel-window {
+      overflow: visible;
+    }
+    [data-motion="full"] .hw-reel-track {
+      animation: hw-reel linear both;
+      animation-timeline: --hw-reel;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+
+/* ---------------------------------- Màn ảnh rộng ---------------------------------- */
+.hw-projector {
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 46%, color-mix(in srgb, var(--hw-accent) 26%, transparent), transparent 72%),
+    conic-gradient(from 158deg at 50% -6%, transparent, color-mix(in srgb, var(--hw-text) 14%, transparent) 22deg, transparent 44deg);
+}
+
+@keyframes hw-leader-sweep {
+  from {
+    --hw-sweep: 0deg;
+  }
+  to {
+    --hw-sweep: 360deg;
+  }
+}
+
+@property --hw-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.hw-leader-sweep {
+  background: conic-gradient(color-mix(in srgb, var(--hw-accent) 38%, transparent) var(--hw-sweep), transparent 0);
+  animation: hw-leader-sweep 0.5s linear 3;
+}
+
+@keyframes hw-bar {
+  from {
+    transform: scaleY(7);
+  }
+}
+
+[data-motion="full"] .hw-bar {
+  animation: hw-bar 1.6s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+/* ---------------------------------- Màn hình khóa ---------------------------------- */
+@keyframes hw-call-ring {
+  from {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+[data-motion="full"] .hw-call-ring {
+  animation: hw-call-ring 2.4s ease-out infinite;
+}
+
+@keyframes hw-call-answer {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  68%,
+  84% {
+    transform: rotate(-12deg) scale(1.07);
+  }
+  76%,
+  92% {
+    transform: rotate(12deg) scale(1.07);
+  }
+}
+
+[data-motion="full"] .hw-call-answer {
+  animation: hw-call-answer 1.8s ease-in-out infinite;
+}
+
+@keyframes hw-typing {
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+  60% {
+    transform: none;
+  }
+}
+
+.hw-typing {
+  opacity: 0.5;
+}
+
+[data-motion="full"] .hw-typing {
+  animation: hw-typing 1.3s ease-in-out infinite;
+}
+
+/* ---------------------------------- Thiệp nổi ---------------------------------- */
+@keyframes hw-stand {
+  from {
+    transform: rotateX(-92deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    transform: rotateX(9deg);
+  }
+}
+
+.hw-stand {
+  transform-origin: 50% 100%;
+}
+
+[data-motion="full"] .hw-stand {
+  animation: hw-stand 1.3s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+@keyframes hw-fold-left {
+  from {
+    transform: rotateY(62deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: rotateY(7deg);
+  }
+}
+
+@keyframes hw-fold-right {
+  from {
+    transform: rotateY(-62deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: rotateY(-7deg);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  [data-motion="full"] :is(.hw-fold-left, .hw-fold-right) {
+    transform-origin: left;
+    animation: hw-fold-left linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+  [data-motion="full"] .hw-fold-right {
+    transform-origin: right;
+    animation-name: hw-fold-right;
+  }
+}
+
+/* ---------------------------------- Chữ lớn ---------------------------------- */
+@keyframes hw-marquee {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+[data-motion="full"] .hw-marquee {
+  animation: hw-marquee 16s linear infinite;
+}
+
+/* ---------------------------------- Thủy mặc ---------------------------------- */
+.hw-ink-edge {
+  mask: url("/art/ink-edge.webp") center / 100% 100% no-repeat;
+}
+
+.hw-ink-drop {
+  background: var(--hw-primary);
+  mask: url("/art/ink-drop.webp") center / 100% 100% no-repeat;
+}
+
+@keyframes hw-ink-in {
+  from {
+    filter: blur(22px) grayscale(1) contrast(2);
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+[data-motion="full"] .hw-ink-in {
+  animation: hw-ink-in 2.4s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+
+@keyframes hw-ripple {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+[data-motion="full"] .hw-ripple {
+  animation: hw-ripple 2.4s ease-out infinite;
+}
+
+@keyframes hw-chop {
+  from {
+    transform: scale(2.4) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+.hw-chop {
+  transform: rotate(-4deg);
+}
+
+[data-motion="full"] .hw-chop {
+  animation: hw-chop 0.45s cubic-bezier(0.5, 0, 0.9, 0.6) 1.9s both;
+}
+
+@keyframes hw-ridge {
+  to {
+    transform: translateX(-3%) scaleX(1.06);
+  }
+}
+
+[data-motion="full"] .hw-ridge {
+  transform-origin: 50% 100%;
+  animation: hw-ridge 14s ease-in-out infinite alternate;
+}
+[data-motion="full"] .hw-ridge-1 {
+  animation-duration: 19s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes hw-bob {
+  from {
+    transform: translateY(-2.5px) rotate(-1.6deg);
+  }
+  to {
+    transform: translateY(2.5px) rotate(1.6deg);
+  }
+}
+
+[data-motion="full"] .hw-bob {
+  transform-origin: 50% 80%;
+  transform-box: fill-box;
+  animation: hw-bob 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes hw-sail {
+  to {
+    translate: 56cqw 0;
+  }
+}
+
+[data-motion="full"] .hw-sail {
+  animation: hw-sail 46s ease-in-out infinite alternate;
+}
+
+@keyframes hw-unroll {
+  from {
+    clip-path: inset(0 -1rem 94% -1rem);
+  }
+  to {
+    clip-path: inset(0 -1rem -3rem -1rem);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  [data-motion="full"] .hw-scroll {
+    view-timeline: --hw-scroll;
+  }
+  [data-motion="full"] .hw-scroll-sheet {
+    animation: hw-unroll linear both;
+    animation-timeline: --hw-scroll;
+    animation-range: cover 8% cover 60%;
+  }
+}
+
+/* ---------------------------------- Vòng ảnh ---------------------------------- */
+@keyframes hw-orbit {
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+.hw-orbit {
+  animation: hw-orbit 46s linear infinite;
+}
+
+@keyframes hw-float {
+  from {
+    transform: translateY(-9px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(9px) rotate(2deg);
+  }
+}
+
+[data-motion="full"] .hw-float {
+  animation: hw-float 4s ease-in-out infinite alternate;
+}
+
+/* ---------------------------------- Đĩa than ---------------------------------- */
+.hw-vinyl {
+  background: repeating-radial-gradient(circle, #17161a 0 1.5px, #26242a 2px 3px);
+}
+
+.hw-vinyl-light {
+  background: conic-gradient(
+    from 20deg,
+    transparent 0 8%,
+    rgb(255 255 255 / 0.2) 13%,
+    transparent 19% 58%,
+    rgb(255 255 255 / 0.16) 63%,
+    transparent 69%
+  );
+  mask: radial-gradient(circle, transparent 28%, #000 28.5%);
+}
+
+[data-motion="full"] .hw-play {
+  animation: hw-spin 7s linear infinite;
+}
+
+@keyframes hw-tonearm {
+  from {
+    transform: rotate(-26deg);
+  }
+}
+
+.hw-tonearm {
+  transform-origin: 70% 11%;
+}
+
+[data-motion="full"] .hw-tonearm {
+  animation: hw-tonearm 1.5s cubic-bezier(0.5, 0, 0.2, 1) 0.5s both;
+}
+
+@keyframes hw-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+[data-motion="full"] .hw-progress {
+  animation: hw-progress 3.4s cubic-bezier(0.3, 0, 0.1, 1) 0.8s both;
+}
+
+/* ---------------------------------- Đèn hoa đăng ---------------------------------- */
+.hw-lantern-glow {
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--hw-accent) 70%, transparent));
+  overflow: visible;
+}
+
+.hw-moonlight {
+  background: radial-gradient(circle, color-mix(in srgb, var(--hw-accent) 46%, transparent), transparent 68%);
+}
+
+.hw-river {
+  background:
+    repeating-linear-gradient(178deg, transparent 0 9px, color-mix(in srgb, var(--hw-accent) 13%, transparent) 10px 11px, transparent 12px 21px),
+    linear-gradient(to bottom, transparent, color-mix(in srgb, var(--hw-primary) 34%, var(--hw-bg)));
+  mask-image: linear-gradient(to bottom, transparent, #000 34%);
+}
+
+@keyframes hw-flicker {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  30% {
+    opacity: 0.45;
+  }
+  55% {
+    opacity: 0.9;
+  }
+}
+
+[data-motion="full"] .hw-flicker {
+  animation: hw-flicker 2.7s ease-in-out infinite;
+}
+
+@keyframes hw-hang {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
+
+[data-motion="full"] .hw-hang {
+  transform-origin: 50% 0;
+  animation: hw-hang 3.8s ease-in-out infinite alternate;
 }

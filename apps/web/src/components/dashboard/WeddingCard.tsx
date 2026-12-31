@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, ExternalLink, MessageCircleHeart, PenLine, Rocket, Users } from "lucide-react";
+import { ArrowUpRight, PenLine, Users } from "lucide-react";
 import type { WeddingStatus } from "@happywed/database";
 import type { CeremonyMode } from "@happywed/themes";
 import { Badge, Button, Card } from "@happywed/ui";
@@ -43,80 +43,74 @@ export function WeddingCard({ wedding }: { wedding: WeddingCardData }) {
   const checkoutLabel = getCheckoutLabel(wedding);
   const isViewable = wedding.status !== "ARCHIVED";
 
+  const guestsHref = `/dashboard/weddings/${wedding.id}/guests`;
+
   return (
-    <Card className="flex flex-col overflow-hidden">
-      <img
-        src={wedding.previewImage}
-        alt={`Mẫu ${wedding.themeName}`}
-        loading="lazy"
-        className="aspect-[1200/630] w-full bg-stone-100 object-cover"
-      />
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex flex-wrap gap-1.5">
+    <Card className="flex flex-col overflow-hidden border-transparent transition-shadow duration-300 hover:shadow-lift">
+      <div className="relative">
+        <img
+          src={wedding.previewImage}
+          alt={`Mẫu ${wedding.themeName}`}
+          loading="lazy"
+          className="aspect-[1200/630] w-full bg-fill object-cover"
+        />
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <Badge variant={status.variant}>{status.label}</Badge>
           {packageTier !== "FREE" && <Badge variant="accent">{PACKAGE_NAMES[packageTier]}</Badge>}
-          <Badge variant="outline">{CEREMONY_LABELS[wedding.ceremonyMode]}</Badge>
         </div>
-
+        {isViewable && (
+          <a
+            href={`/${wedding.slug}`}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Xem thiệp ${coupleName}`}
+            title="Xem thiệp"
+            className="glass absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            <ArrowUpRight className="h-5 w-5" />
+          </a>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
         <div>
-          <h3 className="text-2xl font-light break-words [font-family:var(--font-display-serif)]">
-            {coupleName}
-          </h3>
-          <p className="mt-0.5 text-sm text-stone-600">{wedding.themeName}</p>
-          {isViewable ? (
-            <a
-              href={`/${wedding.slug}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1 inline-block text-xs break-all text-stone-500 underline hover:text-stone-900"
-            >
-              /{wedding.slug}
-            </a>
-          ) : (
-            <p className="mt-1 text-xs break-all text-stone-500">/{wedding.slug}</p>
-          )}
+          <h3 className="headline text-2xl leading-snug break-words">{coupleName}</h3>
+          <p className="mt-1 text-sm text-ink-3">
+            {wedding.themeName} · {CEREMONY_LABELS[wedding.ceremonyMode]}
+          </p>
+          <p className="mt-1 text-sm break-all text-ink-3">/{wedding.slug}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600">
-          <span className="inline-flex items-center gap-1">
-            <Users className="h-3.5 w-3.5" /> {wedding.guestCount} khách mời
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <MessageCircleHeart className="h-3.5 w-3.5" /> {wedding.wishCount} lời chúc
-          </span>
-          {retention && (
-            <span className="inline-flex items-center gap-1">
-              <CalendarClock className="h-3.5 w-3.5" /> {retention}
-            </span>
-          )}
-          <span>Cập nhật {DATE_FORMAT.format(wedding.updatedAt)}</span>
-        </div>
+        <dl className="grid grid-cols-2 gap-2">
+          <Link href={guestsHref} className="rounded-2xl bg-mist px-4 py-3 transition-colors hover:bg-fill">
+            <dt className="text-xs text-ink-3">Khách mời</dt>
+            <dd className="text-xl font-semibold tracking-[-0.02em] tabular-nums">{wedding.guestCount}</dd>
+          </Link>
+          <Link href={guestsHref} className="rounded-2xl bg-mist px-4 py-3 transition-colors hover:bg-fill">
+            <dt className="text-xs text-ink-3">Lời chúc</dt>
+            <dd className="text-xl font-semibold tracking-[-0.02em] tabular-nums">{wedding.wishCount}</dd>
+          </Link>
+        </dl>
+        <p className="text-xs leading-relaxed text-ink-3">
+          Cập nhật {DATE_FORMAT.format(wedding.updatedAt)}
+          {retention && <span className="block">{retention}</span>}
+        </p>
 
-        <div className="mt-auto flex flex-wrap gap-2 border-t border-stone-100 pt-4">
+        <div className="mt-auto flex flex-wrap gap-2">
           {checkoutLabel && (
-            <Button size="sm" asChild>
-              <Link href={`/dashboard/weddings/${wedding.id}/checkout`}>
-                <Rocket className="h-3.5 w-3.5" /> {checkoutLabel}
-              </Link>
+            <Button size="sm" variant="brand" asChild>
+              <Link href={`/dashboard/weddings/${wedding.id}/checkout`}>{checkoutLabel}</Link>
             </Button>
           )}
-          <Button size="sm" variant="outline" asChild>
+          <Button size="sm" variant={checkoutLabel ? "secondary" : "primary"} asChild>
             <Link href={`/builder/${wedding.id}`}>
               <PenLine className="h-3.5 w-3.5" /> Chỉnh sửa
             </Link>
           </Button>
-          <Button size="sm" variant="outline" asChild>
-            <Link href={`/dashboard/weddings/${wedding.id}/guests`}>
+          <Button size="sm" variant="secondary" asChild>
+            <Link href={guestsHref}>
               <Users className="h-3.5 w-3.5" /> Khách mời
             </Link>
           </Button>
-          {isViewable && (
-            <Button size="sm" variant="outline" asChild>
-              <a href={`/${wedding.slug}`} target="_blank" rel="noreferrer">
-                <ExternalLink className="h-3.5 w-3.5" /> Xem thiệp
-              </a>
-            </Button>
-          )}
           <DuplicateWeddingButton weddingId={wedding.id} coupleName={coupleName} />
         </div>
       </div>

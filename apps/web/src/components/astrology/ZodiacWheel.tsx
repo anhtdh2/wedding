@@ -1,6 +1,6 @@
 const SIGNS = "♈♉♊♋♌♍♎♏♐♑♒♓";
 /** Kim, Mộc, Thủy, Hỏa, Thổ. */
-const NGU_HANH_COLORS = ["#C9CCD1", "#4F7A54", "#2F5D8C", "#C2452D", "#C08A3E"];
+const NGU_HANH_COLORS = ["#B9BDC6", "#2F9E5B", "#1F6FD6", "#C8102E", "#E0A021"];
 
 function pointAt(turn: number, radius: number): [x: string, y: string] {
   const angle = (turn - 0.25) * 2 * Math.PI;
@@ -10,7 +10,7 @@ function pointAt(turn: number, radius: number): [x: string, y: string] {
 /** Decoration: the twelve signs turning slowly around the five elements. */
 export function ZodiacWheel({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="-100 -100 200 200" className={`text-stone-700 ${className}`}>
+    <svg aria-hidden="true" viewBox="-100 -100 200 200" className={`text-ink-3 ${className}`}>
       <g className="animate-[spin_120s_linear_infinite] motion-reduce:animate-none">
         <circle r="97" fill="none" stroke="currentColor" strokeWidth="0.5" />
         <circle r="70" fill="none" stroke="currentColor" strokeWidth="0.3" />

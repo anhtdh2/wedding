@@ -7,8 +7,8 @@ export function AdminHeading({
 }) {
   return (
     <div className="mb-6">
-      <h1 className="text-3xl font-light [font-family:var(--font-display-serif)]">{title}</h1>
-      {description && <p className="mt-1 text-sm text-stone-600">{description}</p>}
+      <h1 className="headline text-3xl tracking-[-0.035em] sm:text-4xl">{title}</h1>
+      {description && <p className="mt-2 text-ink-3">{description}</p>}
     </div>
   );
 }

@@ -65,13 +65,13 @@ export default async function PublicWeddingPage(props: {
 
   if (record.isExpired || !record.content) {
     return (
-      <div className="flex min-h-[100dvh] items-center justify-center bg-[#FAF8F5] px-6 text-center">
-        <div className="max-w-md space-y-3 rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
-          <p className="text-xs tracking-[0.12em] text-stone-500">{BRAND_NAME}</p>
-          <h1 className="text-2xl font-light [font-family:var(--font-display-serif)]">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-canvas px-6 text-center">
+        <div className="max-w-md space-y-3 rounded-2xl border border-line bg-white p-8 shadow-sm">
+          <p className="text-xs tracking-[0.12em] text-ink-3">{BRAND_NAME}</p>
+          <h1 className="text-2xl headline">
             {record.ogTitle}
           </h1>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-ink-2">
             Thiệp này đã hết hạn lưu trên {BRAND_NAME}. Bạn nhắn cô dâu chú rể nếu muốn xem lại nhé.
           </p>
         </div>
